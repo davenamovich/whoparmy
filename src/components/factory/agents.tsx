@@ -71,6 +71,8 @@ const KIND_LABELS: Record<string, string> = {
   CAMPAIGN: "Campaign pack",
   VIDEO: "Video (engine)",
   ASSESS: "Assessment offer (bridge)",
+  LEADMAGNET: "Lead magnet ideas + build brief (bridge)",
+  ARCHITECT: "Custom agent design (bridge)",
   CUSTOM: "Custom job (its own instructions)",
 };
 
@@ -485,7 +487,7 @@ export function AgentsView() {
               const kindOptions: string[] =
                 tools.length > 0
                   ? [...new Set([...tools.map((t) => t.kind), ...(h.instructions ? ["CUSTOM"] : [])])]
-                  : ["SCOUT", "MEME", "HOOK", "QA", "CAMPAIGN", "VIDEO", "ASSESS", ...(h.instructions ? ["CUSTOM"] : [])];
+                  : ["SCOUT", "MEME", "HOOK", "QA", "CAMPAIGN", "VIDEO", "ASSESS", "LEADMAGNET", "ARCHITECT", ...(h.instructions ? ["CUSTOM"] : [])];
               const effectiveKind = kindOptions.includes(form.kind) ? form.kind : kindOptions[0];
               const tab = hireTabs[h.id] ?? "overview";
               const hireJobs = jobs.filter((j) => j.hireId === h.id);
@@ -537,6 +539,8 @@ export function AgentsView() {
                             {KIND_LABELS[k] ?? k}
                             {k === "VIDEO" ? " — brief = topic, or JSON {format,…}" : ""}
                             {k === "ASSESS" ? " — your Muse makes the /before pack on your key" : ""}
+                            {k === "LEADMAGNET" ? " — your Muse makes the research and build brief on your key" : ""}
+                            {k === "ARCHITECT" ? " — your Muse makes the agent design on your key" : ""}
                           </option>
                         ))}
                       </select>
@@ -554,7 +558,7 @@ export function AgentsView() {
                       </select>
                       <Input
                         className="flex-1"
-                        placeholder={effectiveKind === "ASSESS" ? "Your business website — the Assessor hands it to your Muse through the bridge" : "Brief — what should the agent make?"}
+                        placeholder={effectiveKind === "ASSESS" || effectiveKind === "LEADMAGNET" || effectiveKind === "ARCHITECT" ? "Your business or job brief — your Muse handles it through the bridge" : "Brief — what should the agent make?"}
                         value={form.brief}
                         onChange={(e) => setJobForms((f) => ({ ...f, [h.id]: { ...form, brief: e.target.value } }))}
                       />

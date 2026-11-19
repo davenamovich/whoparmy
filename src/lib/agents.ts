@@ -62,6 +62,9 @@ export const AGENT_CATALOG: AgentTemplate[] = [
   { key: "scout", name: "Trend Scout", role: "Watches trends and drafts angles for your niche, every day.", tierKey: "volume", minBudget: 10_000, defaultKind: "SCOUT" },
   { key: "meme-smith", name: "Meme Smith", role: "Turns briefs into meme packs and captions on order.", tierKey: "mid", minBudget: 25_000, defaultKind: "MEME" },
   { key: "assessor", name: "The Assessor", role: "Bridge agent: hands your own Muse the Assessor command — it makes your free /before pack on your own credits and writes your $999 assessment offer.", tierKey: "mid", minBudget: 25_000, defaultKind: "ASSESS" },
+  // ─── Factory agents (Dave, 2026-11-19) ────────────────────────────
+  { key: "lead-magnet", name: "Lead Magnet Factory", role: "Bridge agent: hands your own Muse the Lead Magnet Factory run — it researches your niche, generates scored lead-magnet app ideas, and writes the build brief for the one you pick.", tierKey: "mid", minBudget: 25_000, defaultKind: "LEADMAGNET" },
+  { key: "agent-architect", name: "Agent Architect", role: "Bridge agent: hands your own Muse the Architect run — it interviews you, designs a custom agent for the job, and writes its spec plus a Day-1 setup prompt. Goes beyond your first blueprint: design additional agents any time.", tierKey: "mid", minBudget: 25_000, defaultKind: "ARCHITECT" },
   { key: "hook-smith", name: "Hook Smith", role: "Writes the hooks and headlines that ship — flagship tier.", tierKey: "final", minBudget: 50_000, defaultKind: "HOOK" },
   { key: "qa-editor", name: "QA Editor", role: "Claude-grade quality pass on your best pieces. Rare and expensive by design.", tierKey: "quality", minBudget: 100_000, defaultKind: "QA" },
   // ─── SMB Agent Factory templates (Dave, 2026-11-18) ──────────────
@@ -162,6 +165,17 @@ export const JOB_TIERS: Record<string, (typeof MODEL_TIERS)[number]["key"]> = {
   // generates nothing, so the order cost is 0 and no plan meter is
   // drawn. The tier only satisfies kind validation.
   ASSESS: "mid",
+  // LEADMAGNET is a bridge handoff (Dave 2026-11-19): the member's
+  // own Muse does the research and writes the build brief on the
+  // member's own credits — Whoparmy generates nothing, so the order
+  // cost is 0 and no plan meter is drawn. The tier only satisfies kind
+  // validation.
+  LEADMAGNET: "mid",
+  // ARCHITECT is a bridge handoff (Dave 2026-11-19): the member's own
+  // Muse interviews them and writes the agent spec on the member's own
+  // credits — Whoparmy generates nothing, so the order cost is 0 and no
+  // plan meter is drawn. The tier only satisfies kind validation.
+  ARCHITECT: "mid",
   // CUSTOM (SMB Agent Factory, 2026-11-18): the job runs on the
   // hire's own standing instructions instead of a fixed kind prompt.
   CUSTOM: "mid",

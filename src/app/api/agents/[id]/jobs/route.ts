@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const kind = (body.kind ?? "MEME").toUpperCase();
     if (!(kind in JOB_TIERS)) {
-      return NextResponse.json({ error: "Job kind must be SCOUT, MEME, HOOK, QA, CAMPAIGN, VIDEO, ASSESS or CUSTOM." }, { status: 400 });
+      return NextResponse.json({ error: "Job kind must be SCOUT, MEME, HOOK, QA, CAMPAIGN, VIDEO, ASSESS, LEADMAGNET, ARCHITECT or CUSTOM." }, { status: 400 });
     }
     // A CUSTOM job runs on the hire's own instructions — an agent
     // without any has nothing to run on.
@@ -61,8 +61,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     // Meme output draws on the plan's monthly meme meter (house lane).
     // VIDEO draws on the same meter (1–3 units by format steps).
-    // ASSESS is NOT metered: it's a bridge handoff — the member's own
-    // Muse makes the pack on the member's own credits (v2).
+    // ASSESS, LEADMAGNET and ARCHITECT are NOT metered: they are bridge
+    // handoffs — the member's own Muse does the work on the member's own
+    // credits.
     if (kind === "MEME" || kind === "CAMPAIGN" || kind === "VIDEO") {
       const plan = getPlan(user.plan);
       const usedMemes = await countMonthlyUsage(user.id);
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       }
     }
 
-    const cost = kind === "VIDEO" || kind === "ASSESS" ? 0 : tierCost(JOB_TIERS[kind]) * pieces;
+    const cost = kind === "VIDEO" || kind === "ASSESS" || kind === "LEADMAGNET" || kind === "ARCHITECT" ? 0 : tierCost(JOB_TIERS[kind]) * pieces;
     const remaining = hire.tokenBudget - hire.tokensUsed;
     if (cost > remaining) {
       return NextResponse.json(

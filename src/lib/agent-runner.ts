@@ -214,6 +214,75 @@ export async function runAgentJob(jobId: string): Promise<void> {
     return;
   }
 
+  // Factory jobs are BRIDGE HANDOFFS (Dave, 2026-11-19): Whoparmy
+  // generates nothing. The member's OWN Muse exchanges the member's
+  // bridge code and does the work on the member's OWN P&R credits.
+  if (job.kind === "LEADMAGNET" || job.kind === "ARCHITECT") {
+    const refund = db.hiredAgent.update({
+      where: { id: hire.id },
+      data: { tokensUsed: { decrement: job.tokenCost } },
+    });
+    try {
+      let input = job.brief.trim();
+      try {
+        const parsed = JSON.parse(job.brief) as Record<string, unknown>;
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.input === "string" && parsed.input.trim()) input = parsed.input.trim();
+          else if (typeof parsed.businessUrl === "string" && parsed.businessUrl.trim()) input = parsed.businessUrl.trim();
+          else if (typeof parsed.url === "string" && parsed.url.trim()) input = parsed.url.trim();
+        }
+      } catch {
+        // plain-text brief → the business or job input itself
+      }
+      const command = job.kind === "LEADMAGNET"
+        ? `You are my Lead Magnet Factory agent, connected to my Plunder & Riffle account through my bridge at whop.plunderandriffle.com. My credits are mine — never ask me for an API key; it stays on the engine side and I will never paste it anywhere. Work and answer in ${languageLabel(job.language)}.\n\n` +
+          `1. My bridge code is {BRIDGE_CODE} (one-time, expires in 15 minutes). Exchange it: POST https://whop.plunderandriffle.com/api/bridge/exchange with {"code": "{BRIDGE_CODE}"}. You get a bridge token (7 days) and the MCP URL. Use the token as the Bearer credential for every MCP call through https://whop.plunderandriffle.com/api/bridge/mcp. Never print the token back to me, and never store it past this run.\n` +
+          `2. My business and niche brief is: ${input.slice(0, 1500)}. Research my business and niche first through the bridge MCP using research_brand — it is free. Work only from what the research found; invent nothing.\n` +
+          `3. Generate 6 lead-magnet app ideas that solve problems SMBs in this niche already pay to fix. Score each for lead value and give a one-line why. Present the ranked list and let me pick one.\n` +
+          `4. For the idea I pick, write a complete build brief: what it does, who it is for, what it captures, pages/sections, and the CTA into my Whop offer. The brief is the deliverable of this run. Do not spend anything and do not build anything without my explicit go.`
+        : `You are my Agent Architect, connected to my Plunder & Riffle account through my bridge at whop.plunderandriffle.com. My credits are mine — never ask me for an API key; it stays on the engine side and I will never paste it anywhere. Work and answer in ${languageLabel(job.language)}.\n\n` +
+          `1. My bridge code is {BRIDGE_CODE} (one-time, expires in 15 minutes). Exchange it: POST https://whop.plunderandriffle.com/api/bridge/exchange with {"code": "{BRIDGE_CODE}"}. You get a bridge token (7 days) and the MCP URL. Use the token as the Bearer credential for every MCP call through https://whop.plunderandriffle.com/api/bridge/mcp. Never print the token back to me, and never store it past this run.\n` +
+          `2. Interview me about the job I need done, one question at a time, asking only what is needed. My starting brief is: ${input.slice(0, 1500)}.\n` +
+          `3. Design ONE custom agent for that job: name, role, standing instructions, tools picked from what actually exists today (P&R MCP tools via the bridge and web research), memory notes, and honest integration state. Say plainly when a wanted tool does not exist instead of inventing it.\n` +
+          `4. Deliver (a) the agent spec and (b) a Day-1 setup prompt I can paste back into Muse to build and manage that agent. Do not spend anything without a quote and my explicit "go".`;
+      const title = job.kind === "LEADMAGNET" ? "THE LEAD MAGNET FACTORY — BRIDGE HANDOFF" : "THE AGENT ARCHITECT — BRIDGE HANDOFF";
+      const text =
+        `${title}\n` +
+        `Whoparmy doesn't make this one. Your own Muse does it, through your bridge, on your own Plunder & Riffle credits. Nothing spends on the house key and nothing is generated inside Whoparmy.\n\n` +
+        `1) Get your bridge code: open https://whop.plunderandriffle.com/muse-week (the Operator + Agency bridge), pick any offer, and generate your command to reveal your one-time code.\n` +
+        `2) Paste the command below to your Muse, swapping {BRIDGE_CODE} for your fresh code (it expires in 15 minutes and works once).\n` +
+        `3) Your Muse follows the brief above and waits for your explicit go before any spend or build. The deliverable comes back from your Muse — approve it there.\n\n` +
+        `── PASTE TO YOUR CLAUDE ──\n${command}\n── END ──`;
+      await db.$transaction([
+        db.agentJob.update({
+          where: { id: job.id },
+          data: {
+            status: "DONE",
+            tokenCost: 0,
+            result: JSON.stringify({
+              text: text.slice(0, 20_000),
+              provider: "bridge",
+              bridgeUrl: "https://whop.plunderandriffle.com/muse-week",
+            }),
+          },
+        }),
+        refund,
+      ]);
+    } catch (err) {
+      await db.$transaction([
+        db.agentJob.update({
+          where: { id: job.id },
+          data: {
+            status: "FAILED",
+            result: JSON.stringify({ error: err instanceof Error ? err.message.slice(0, 500) : "Factory bridge job failed", provider: "bridge" }),
+          },
+        }),
+        refund,
+      ]).catch(() => {});
+    }
+    return;
+  }
+
   // ASSESS jobs — v2 is a BRIDGE HANDOFF (Dave, 2026-11-18: "just do a
   // bridge — users will be using their own pages and keys"). Whoparmy
   // generates nothing: the job returns a paste-ready bridge command,

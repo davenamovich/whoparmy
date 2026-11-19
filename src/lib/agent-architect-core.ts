@@ -23,6 +23,8 @@ export const FACTORY_TOOLS: FactoryTool[] = [
   { id: "qa", label: "QA & editing pass", kind: "QA", blurb: "Claude-grade review: flags the weak, returns a tightened final." },
   { id: "video", label: "Video lane (P&R engine)", kind: "VIDEO", blurb: "Engine video previews from a topic brief, delivered to the library." },
   { id: "assessor", label: "Assessment offer (bridge)", kind: "ASSESS", blurb: "Hands your own Muse the /before-pack + $999 assessment-offer run, on your credits." },
+  { id: "lead-magnet", label: "Lead magnet factory (bridge)", kind: "LEADMAGNET", blurb: "Hands your own Muse the lead-magnet research, ranked ideas, and build-brief run, on your credits." },
+  { id: "agent-architect", label: "Agent architect (bridge)", kind: "ARCHITECT", blurb: "Hands your own Muse the interview, custom-agent spec, and Day-1 setup-prompt run, on your credits." },
 ];
 
 export function factoryToolById(id: string): FactoryTool | undefined {
@@ -125,11 +127,12 @@ export function parseArchitectConfig(raw: string, brief: string): AgentConfig {
     `You are ${name}, an AI employee for the owner's business. The owner's brief: ${brief.trim().slice(0, 800)}\nWork each job brief concretely and specifically for this business. Use only facts the owner or the research provided — invent nothing. Everything you produce is a draft for the owner's approval: never claim to have published, sent, or contacted anything.`;
   // A custom agent's home kind is CUSTOM — its jobs run on its own
   // instructions. The only exceptions are the two lanes that are not
-  // LLM passes at all: VIDEO (engine) and ASSESS (bridge handoff),
+  // LLM passes at all: VIDEO (engine), ASSESS, LEADMAGNET and ARCHITECT
+  // (bridge handoffs),
   // when the architect actually picked them.
   const defaultKindRaw = clampText(obj.defaultKind, 20).toUpperCase();
   const defaultKind =
-    (defaultKindRaw === "VIDEO" || defaultKindRaw === "ASSESS") &&
+    (defaultKindRaw === "VIDEO" || defaultKindRaw === "ASSESS" || defaultKindRaw === "LEADMAGNET" || defaultKindRaw === "ARCHITECT") &&
     finalTools.some((t) => t.kind === defaultKindRaw)
       ? defaultKindRaw
       : "CUSTOM";
