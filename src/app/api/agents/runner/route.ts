@@ -15,7 +15,7 @@ export async function POST() {
   try {
     const user = await getWhopUser();
     after(async () => {
-      await runQueuedJobsForUser(user.id, 5).catch(() => {});
+      await runQueuedJobsForUser(user.id, 5).catch((err) => console.error("[agents/runner] runQueuedJobsForUser dispatch failed", user.id, err));
     });
     return NextResponse.json({ ok: true, note: "Runner started for your queued jobs — refresh the queue in a few seconds." });
   } catch (err) {

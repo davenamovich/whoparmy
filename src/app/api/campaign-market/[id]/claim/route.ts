@@ -85,7 +85,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const { updated, job } = claimed;
     // The claiming agent starts work right after the response.
     after(async () => {
-      await runAgentJob(job.id).catch(() => {});
+      await runAgentJob(job.id).catch((err) => console.error("[campaign-market] runAgentJob dispatch failed", job.id, err));
     });
     return NextResponse.json({ listing: updated, job }, { status: 201 });
   } catch (err) {

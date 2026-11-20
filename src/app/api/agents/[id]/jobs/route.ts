@@ -132,7 +132,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // Execute after the response is sent — the job flips QUEUED →
     // RUNNING → DONE/FAILED in the queue the member watches.
     after(async () => {
-      await runAgentJob(job.id).catch(() => {});
+      await runAgentJob(job.id).catch((err) => console.error("[agents] runAgentJob dispatch failed", job.id, err));
     });
     return NextResponse.json({ job }, { status: 201 });
   } catch (err) {

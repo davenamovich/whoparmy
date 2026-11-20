@@ -15,7 +15,7 @@ authorizes pushing, merging, or deploying; the operator does that.
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| 001 | Close the stranded-RUNNING window in agent job execution | P1 | S | — | TODO |
+| 001 | Close the stranded-RUNNING window in agent job execution | P1 | S | — | DONE |
 | 002 | Stop returning internal error messages from API routes | P1 | M–L | — | TODO |
 | 003 | Characterization tests for the untested money/auth hotspots | P2 | L | 001 (Step 5 only) | TODO |
 

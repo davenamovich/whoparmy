@@ -6,6 +6,7 @@ import { recordUsage } from "@/lib/pr-engine";
 import { languageLabel } from "@/lib/languages";
 import { getLadder, starimgConfig } from "@/lib/llm-policy";
 import { narrativePromptBlock } from "@/lib/narrative-hooks";
+import { withClaimGuard } from "@/lib/job-guard";
 
 /**
  * ─── AGENT RUNNER — executes the job queue for real ─────────────────
@@ -145,9 +146,11 @@ export async function runAgentJob(jobId: string): Promise<void> {
   });
   if (claimed.count === 0) return;
 
-  const job = await db.agentJob.findUnique({ where: { id: jobId }, include: { hire: true } });
-  if (!job) return;
-  const hire = job.hire;
+  await withClaimGuard(
+    async () => {
+      const job = await db.agentJob.findUnique({ where: { id: jobId }, include: { hire: true } });
+      if (!job) return;
+      const hire = job.hire;
 
   // VIDEO jobs (Dave, 2026-11-17) run on the P&R engine's video lane,
   // not the LLM: the brief is either JSON ({format, ...params}) or a
@@ -155,7 +158,7 @@ export async function runAgentJob(jobId: string): Promise<void> {
   // and lands its preview in the member's library; the hire's token
   // charge is refunded because video is accounted in VIDEO usage
   // against the plan allowance, not hire tokens.
-  if (job.kind === "VIDEO") {
+      if (job.kind === "VIDEO") {
     // Delta refund of the order-time reservation (never an absolute
     // value from the load-time snapshot — other jobs settle meanwhile).
     const refund = db.hiredAgent.update({
@@ -211,8 +214,8 @@ export async function runAgentJob(jobId: string): Promise<void> {
         refund,
       ]).catch(() => {});
     }
-    return;
-  }
+        return;
+      }
 
   // Factory jobs are BRIDGE HANDOFFS (Dave, 2026-11-19): Whoparmy
   // generates nothing. The member's OWN Muse exchanges the member's
@@ -402,9 +405,9 @@ export async function runAgentJob(jobId: string): Promise<void> {
     return;
   }
 
-  const tierKey = JOB_TIERS[job.kind] ?? "mid";
+      const tierKey = JOB_TIERS[job.kind] ?? "mid";
 
-  try {
+      try {
     // Dave's language rule: any language in, selected language out. The
     // instruction scaffold stays English; the output is pinned to the
     // job's selected language no matter what language the brief used.
@@ -477,7 +480,7 @@ export async function runAgentJob(jobId: string): Promise<void> {
       await awardXp(job.userId, "PACK_GENERATED", `agent:${hire.name}`.slice(0, 80)).catch(() => {});
       await recordUsage(job.userId, "TEXT", job.pieces, "agent-job");
     }
-  } catch (err) {
+      } catch (err) {
     // Failed work is never charged: refund the full order-time
     // charge — same exactly-once rule as settlement: only the caller
     // that moves the job out of RUNNING refunds, by delta, floored.
@@ -512,7 +515,43 @@ export async function runAgentJob(jobId: string): Promise<void> {
         console.error("[market] listing settle (FAILED) failed", job.id, err),
       );
     }
-  }
+      }
+    },
+    async () => {
+      await db.$transaction(async (tx) => {
+        const job = await tx.agentJob.findUnique({
+          where: { id: jobId },
+          select: { hireId: true, tokenCost: true },
+        });
+        if (!job) return;
+        const claimed = await tx.agentJob.updateMany({
+          where: { id: jobId, status: "RUNNING" },
+          data: {
+            status: "FAILED",
+            result: JSON.stringify({
+              error: "The run failed before it could start — its fuel was refunded.",
+              provider: "runner-guard",
+            }),
+          },
+        });
+        if (claimed.count !== 1) return;
+        const fresh = await tx.hiredAgent.findUnique({
+          where: { id: job.hireId },
+          select: { tokensUsed: true, tokenBudget: true, status: true },
+        });
+        if (!fresh) return;
+        const refundedUsed = Math.max(0, fresh.tokensUsed - job.tokenCost);
+        await tx.hiredAgent.update({
+          where: { id: job.hireId },
+          data: {
+            tokensUsed: refundedUsed,
+            status: fresh.status === "PAUSED" ? "PAUSED" : refundedUsed >= fresh.tokenBudget ? "DEPLETED" : "ACTIVE",
+          },
+        });
+      });
+    },
+    (msg, err) => console.error(msg, jobId, err),
+  );
 }
 
 /**
