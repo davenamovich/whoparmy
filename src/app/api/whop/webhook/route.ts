@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { Prisma } from "@prisma/client";
@@ -148,7 +149,7 @@ export async function POST(req: NextRequest) {
     // retry schedule — 400 tells Whop this delivery is bad, not transient.
     const isSignatureError = err instanceof Error && err.name === "WebhookVerificationError";
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Webhook processing failed" },
+      { error: apiError(err, "Webhook processing failed").error },
       { status: isSignatureError ? 400 : 500 },
     );
   }

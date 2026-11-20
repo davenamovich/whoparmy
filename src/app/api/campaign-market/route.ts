@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -17,7 +18,7 @@ export async function GET() {
     });
     return NextResponse.json({ listings, myUserId: user.id });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load marketplace" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load marketplace").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -69,6 +70,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ listing }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Posting failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Posting failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

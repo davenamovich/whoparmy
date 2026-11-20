@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getGameState } from "@/lib/game";
@@ -22,7 +23,7 @@ export async function GET() {
     return NextResponse.json({ game: state });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load War Room" },
+      { error: apiError(err, "Failed to load War Room").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

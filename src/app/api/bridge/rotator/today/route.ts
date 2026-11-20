@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getRotatorDestination } from "@/lib/rotator";
 
@@ -15,7 +16,7 @@ export async function GET() {
     );
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Rotator unavailable" },
+      { error: apiError(err, "Rotator unavailable").error },
       { status: 500 },
     );
   }

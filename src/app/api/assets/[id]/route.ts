@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -26,7 +27,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     });
     return NextResponse.json({ asset: serializeAsset(updated) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to update asset" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to update asset").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -42,6 +43,6 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
     await db.asset.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to delete asset" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to delete asset").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

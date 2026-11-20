@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getRotatorState, placeRotatorBid } from "@/lib/rotator";
@@ -15,7 +16,7 @@ export async function GET() {
     return NextResponse.json({ rotator: await getRotatorState(user.id) });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load the rotator" },
+      { error: apiError(err, "Could not load the rotator").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }
@@ -35,7 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ rotator: await getRotatorState(user.id) });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not place that bid" },
+      { error: apiError(err, "Could not place that bid").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

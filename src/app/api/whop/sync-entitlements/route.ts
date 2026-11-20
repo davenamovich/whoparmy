@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUserWithMode, UnauthorizedError } from "@/lib/auth";
@@ -70,7 +71,7 @@ export async function POST(_req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Entitlement sync failed" },
+      { error: apiError(err, "Entitlement sync failed").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

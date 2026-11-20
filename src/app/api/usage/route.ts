@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -70,7 +71,7 @@ export async function GET(_req: NextRequest) {
     };
     return NextResponse.json(payload);
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load usage" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load usage").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -107,6 +108,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, plan: body.plan, planSource: "manual" });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to set plan" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to set plan").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

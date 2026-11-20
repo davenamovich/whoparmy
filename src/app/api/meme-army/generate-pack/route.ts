@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { chatCompletion, parseJsonSafe, recordUsage } from "@/lib/pr-engine";
@@ -97,7 +98,7 @@ Respond with STRICT JSON only: {"items":[{"kind":string,"title":string,"body":st
     return NextResponse.json({ pack: items, language: primary });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? `Pack generation failed: ${err.message}` : "Pack generation failed" },
+      { error: apiError(err, "Pack generation failed").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

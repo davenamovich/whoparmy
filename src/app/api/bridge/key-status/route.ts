@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -80,7 +81,7 @@ export async function POST() {
       });
     }
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Key check failed" },
+      { error: apiError(err, "Key check failed").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

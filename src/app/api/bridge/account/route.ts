@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getBridgeAccountView } from "@/lib/muse-bridge";
@@ -20,7 +21,7 @@ export async function GET() {
     );
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load your bridge account" },
+      { error: apiError(err, "Could not load your bridge account").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

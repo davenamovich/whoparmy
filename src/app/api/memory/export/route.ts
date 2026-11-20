@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -31,7 +32,7 @@ export async function GET() {
     try {
       return { ok: true, value: await p };
     } catch (err) {
-      console.error("[memory export] section failed", err instanceof Error ? err.message : err);
+      console.error("[memory export] section failed", apiError(err, "Unknown error").error);
       return { ok: false, value: fallback };
     }
   };

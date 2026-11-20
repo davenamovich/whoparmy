@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -30,7 +31,7 @@ export async function GET() {
     const missions = await db.mission.findMany({ where: { botId: bot.id }, orderBy: { createdAt: "desc" } });
     return NextResponse.json({ missions: missions.map(serializeMission) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load missions" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load missions").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -68,6 +69,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ mission: serializeMission(mission) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create mission" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to create mission").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

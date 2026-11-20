@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionOperator } from "@/lib/site-gate";
 import { stackById } from "@/lib/stacks";
@@ -120,7 +121,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not mint a bridge code" },
+      { error: apiError(err, "Could not mint a bridge code").error },
       { status: 500 },
     );
   }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { BridgeError, hasLinkedCreditAccount, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { CLIP_TOOLS, callClipTool, isClipTool } from "@/lib/clips/tools";
@@ -119,7 +120,7 @@ export async function POST(req: NextRequest) {
     return rpcError(id, -32601, `Method not supported by the bridge: ${method ?? ""}`);
   } catch (err) {
     if (err instanceof BridgeError) return rpcError(id, -32603, err.message);
-    return rpcError(id, -32603, err instanceof Error ? err.message : "Bridge error");
+    return rpcError(id, -32603, apiError(err, "Bridge error").error);
   }
 }
 

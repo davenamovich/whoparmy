@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUserWithMode } from "@/lib/auth";
 import { getAssessmentsProduct, checkAssessmentAccess, isWhopApiConfigured } from "@/lib/whop";
@@ -46,7 +47,7 @@ export async function GET() {
     });
   } catch (err) {
     return NextResponse.json(
-      { ...base, viewer: { signedIn: null, hasAccess: null, accessLevel: null, error: String(err instanceof Error ? err.message : err).slice(0, 200) } },
+      { ...base, viewer: { signedIn: null, hasAccess: null, accessLevel: null, error: String(apiError(err, "Unknown error").error).slice(0, 200) } },
       { status: 200 },
     );
   }

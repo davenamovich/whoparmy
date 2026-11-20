@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getBridgeState, saveBridgeLinks } from "@/lib/bridge";
@@ -15,7 +16,7 @@ export async function GET() {
     return NextResponse.json({ bridge: await getBridgeState(user.id) });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load your links" },
+      { error: apiError(err, "Could not load your links").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }
@@ -42,7 +43,7 @@ export async function PUT(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not save your links" },
+      { error: apiError(err, "Could not save your links").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

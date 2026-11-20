@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse, after } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { runQueuedJobsForUser } from "@/lib/agent-runner";
@@ -19,6 +20,6 @@ export async function POST() {
     });
     return NextResponse.json({ ok: true, note: "Runner started for your queued jobs — refresh the queue in a few seconds." });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Runner failed to start" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Runner failed to start").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

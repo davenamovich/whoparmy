@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUserWithMode, UnauthorizedError } from "@/lib/auth";
 import { getPlan } from "@/lib/plans";
@@ -54,7 +55,7 @@ export async function GET() {
       });
     }
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to resolve session" },
+      { error: apiError(err, "Failed to resolve session").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

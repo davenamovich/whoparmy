@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUserWithMode, UnauthorizedError } from "@/lib/auth";
@@ -127,7 +128,7 @@ export async function GET() {
     if (err instanceof Error && err.message === "OPERATOR_ONLY") {
       return NextResponse.json({ error: "The LLM console is operator-only." }, { status: 403 });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load LLM console" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load LLM console").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -158,7 +159,7 @@ export async function PATCH(req: NextRequest) {
     if (err instanceof Error && err.message === "OPERATOR_ONLY") {
       return NextResponse.json({ error: "The LLM console is operator-only." }, { status: 403 });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Policy update failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Policy update failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -176,6 +177,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof Error && err.message === "OPERATOR_ONLY") {
       return NextResponse.json({ error: "The LLM console is operator-only." }, { status: 403 });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Policy reset failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Policy reset failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

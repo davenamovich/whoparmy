@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { architectAgent } from "@/lib/agent-architect";
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "The architect couldn't design that agent — try again." },
+      { error: apiError(err, "The architect couldn't design that agent — try again.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

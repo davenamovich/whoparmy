@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -141,7 +142,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not open a board." },
+      { error: apiError(err, "Could not open a board.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }
@@ -250,7 +251,7 @@ export async function PATCH(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "That move did not go through." },
+      { error: apiError(err, "That move did not go through.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

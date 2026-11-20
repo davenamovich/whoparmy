@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getTrending } from "@/lib/trends";
@@ -19,6 +20,6 @@ export async function GET(req: NextRequest) {
     const { topics, updatedAt } = await getTrending(lang);
     return NextResponse.json({ topics, updatedAt });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load trending" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load trending").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser } from "@/lib/auth";
 import { getPanel, requestPanel } from "@/lib/panel";
@@ -16,7 +17,7 @@ export async function GET() {
     if (err instanceof Error && err.name === "UnauthorizedError") {
       return NextResponse.json({ error: "Sign in required" }, { status: 401 });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed." }, { status: 500 });
+    return NextResponse.json({ error: apiError(err, "Failed.").error }, { status: 500 });
   }
 }
 
@@ -28,6 +29,6 @@ export async function POST() {
     if (err instanceof Error && err.name === "UnauthorizedError") {
       return NextResponse.json({ error: "Sign in required" }, { status: 401 });
     }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed." }, { status: 500 });
+    return NextResponse.json({ error: apiError(err, "Failed.").error }, { status: 500 });
   }
 }

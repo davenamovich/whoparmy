@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { mnemosExport, mnemosPersonFor } from "@/lib/mnemos-bridge";
@@ -19,7 +20,7 @@ export async function GET() {
     return NextResponse.json({ available: facts.length > 0, facts: facts.slice(0, 100) });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Memory couldn't be read" },
+      { error: apiError(err, "Memory couldn't be read").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

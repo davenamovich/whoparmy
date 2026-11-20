@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -21,6 +22,6 @@ export async function GET(req: NextRequest) {
     );
     return NextResponse.json({ campaigns: withCounts });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load campaigns" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load campaigns").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

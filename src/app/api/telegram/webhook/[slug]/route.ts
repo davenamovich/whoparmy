@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { chatCompletion, parseJsonSafe } from "@/lib/pr-engine";
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
   } catch (err) {
     // No dedupe row is written, and the 500 invites Telegram's
     // retry — the retry can succeed once the fault clears.
-    console.error("[meme-army webhook]", err instanceof Error ? err.message : err);
+    console.error("[meme-army webhook]", apiError(err, "Unknown error").error);
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 

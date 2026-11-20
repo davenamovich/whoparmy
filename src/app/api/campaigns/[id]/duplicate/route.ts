@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -35,6 +36,6 @@ export async function POST(_req: NextRequest, ctx: { params: Promise<{ id: strin
 
     return NextResponse.json({ campaign: serializeCampaign(copy) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to duplicate campaign" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to duplicate campaign").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

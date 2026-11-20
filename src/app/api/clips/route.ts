@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -61,7 +62,7 @@ export async function GET() {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load the queue." },
+      { error: apiError(err, "Could not load the queue.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }
@@ -129,7 +130,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "That batch did not go in." },
+      { error: apiError(err, "That batch did not go in.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

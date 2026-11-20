@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getMemberEngineKey, mcpCall } from "@/lib/muse-bridge";
@@ -133,7 +134,7 @@ export async function POST(req: NextRequest) {
           );
         }
       } catch (err) {
-        summary.errors.push(`${clip.id}: ${err instanceof Error ? err.message : "poll failed"}`);
+        summary.errors.push(`${clip.id}: ${apiError(err, "poll failed").error}`);
       }
     }
 
@@ -229,7 +230,7 @@ export async function POST(req: NextRequest) {
         });
         summary.claimed += 1;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "create_sitdown failed";
+        const message = apiError(err, "create_sitdown failed").error;
         // One retry is allowed by attempts; the row goes back to queued until
         // MAX_ATTEMPTS, then it fails for a human.
         const finalFailure = job.attempts + 1 >= 2;
@@ -252,7 +253,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok, ...summary });
   } catch (err) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "Tick failed.", ...summary },
+      { ok: false, error: apiError(err, "Tick failed.").error, ...summary },
       { status: 500 },
     );
   }

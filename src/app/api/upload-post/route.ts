@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser } from "@/lib/auth";
 import {
@@ -46,7 +47,7 @@ async function stateFor(userId: string): Promise<StateBody> {
     base.profiles = await upFetchProfiles(conn.apiKey);
   } catch (err) {
     base.profiles = [];
-    base.profilesError = err instanceof Error ? err.message : "Couldn't load your profiles.";
+    base.profilesError = apiError(err, "Couldn't load your profiles.").error;
   }
   return base;
 }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ asset: updated ? serializeAsset(updated) : null });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Regeneration failed — you were not charged." },
+      { error: apiError(err, "Regeneration failed — you were not charged.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

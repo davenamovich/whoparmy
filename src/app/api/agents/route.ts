@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -64,7 +65,7 @@ export async function GET() {
       trafficPools,
     });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load agents" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load agents").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -127,6 +128,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ hire }, { status: 201 });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Rental failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Rental failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUserWithMode } from "@/lib/auth";
 import { adminCancelDay, adminConfirmWinner, listRotatorDaysForAdmin } from "@/lib/rotator";
@@ -27,7 +28,7 @@ export async function GET() {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load auctions" },
+      { error: apiError(err, "Could not load auctions").error },
       { status: 403 },
     );
   }
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ detail: result.detail, days: await listRotatorDaysForAdmin() });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Admin action failed" },
+      { error: apiError(err, "Admin action failed").error },
       { status: 403 },
     );
   }

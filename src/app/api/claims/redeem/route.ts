@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUserWithMode, UnauthorizedError } from "@/lib/auth";
 import { claimSecret, redeemClaim } from "@/lib/claims";
@@ -32,6 +33,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(result);
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Claim failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Claim failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

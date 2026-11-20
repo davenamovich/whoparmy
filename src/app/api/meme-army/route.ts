@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, getWhopUserWithMode, UnauthorizedError } from "@/lib/auth";
@@ -65,7 +66,7 @@ export async function GET() {
     };
     return NextResponse.json(response);
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load Meme Army" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load Meme Army").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -144,7 +145,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ bot: serializeBot(updated) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to update Meme Army" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to update Meme Army").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -19,7 +20,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
       assets: assets.map(serializeAsset),
     });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load campaign" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load campaign").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -34,6 +35,6 @@ export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: str
     await db.campaign.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to delete campaign" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to delete campaign").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { startResearchJob } from "@/lib/research-jobs";
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ job });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not start research." },
+      { error: apiError(err, "Could not start research.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -178,7 +179,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ jobId: job.id, campaignId: campaign.id });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to start generation." },
+      { error: apiError(err, "Failed to start generation.").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

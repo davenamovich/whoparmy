@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopConfig, exchangeWhopCode, fetchWhopUserInfo } from "@/lib/whop";
 import { readPkceCookie, clearPkceCookie, setSessionCookie, resolveRedirectUri, canonicalOrigin } from "@/lib/session";
@@ -63,6 +64,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.redirect(`${origin}/?welcome=whop`, { status: 302 });
   } catch (err) {
-    return fail(err instanceof Error ? err.message : "Whop sign-in failed.");
+    return fail(apiError(err, "Whop sign-in failed.").error);
   }
 }

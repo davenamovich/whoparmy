@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { revokeBridgeToken, verifyBridgeToken } from "@/lib/muse-bridge";
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not revoke the token" },
+      { error: apiError(err, "Could not revoke the token").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

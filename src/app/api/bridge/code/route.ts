@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import {
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not generate a bridge code" },
+      { error: apiError(err, "Could not generate a bridge code").error },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );
   }

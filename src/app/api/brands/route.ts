@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -12,7 +13,7 @@ export async function GET() {
     const brands = await db.brandProfile.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } });
     return NextResponse.json({ brands: brands.map(serializeBrand) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load brands" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to load brands").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
 
@@ -69,6 +70,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ brand: serializeBrand(brand) });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create brand" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Failed to create brand").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }

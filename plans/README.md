@@ -16,7 +16,7 @@ authorizes pushing, merging, or deploying; the operator does that.
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
 | 001 | Close the stranded-RUNNING window in agent job execution | P1 | S | — | DONE |
-| 002 | Stop returning internal error messages from API routes | P1 | M–L | — | TODO |
+| 002 | Stop returning internal error messages from API routes | P1 | M–L | — | DONE |
 | 003 | Characterization tests for the untested money/auth hotspots | P2 | L | 001 (Step 5 only) | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
@@ -66,3 +66,23 @@ and `bun audit` received a registry 403 in the audit environment —
 dependency posture is unverified, not clean. The repo also has no
 README/AGENTS.md/CONTEXT.md/DESIGN.md/PRODUCT.md or ADRs, so no intent
 docs were available to suppress by-design findings against.
+
+## Execution notes (2026-11-19, advisor/improve-execution)
+
+- 002 landed with **2 sites deliberately unmigrated**, per the plan's
+  Step 4 / STOP rules (remaining `instanceof Error ? err.message` count
+  is 2, both listed here):
+  - `src/app/api/admin/stacks/status/route.ts:24` — `setStackStatus`
+    throws an untyped `Error("Unknown stack: ${id}")` whose message is
+    user-intended validation text returned at 400. Typing that error at
+    its source (`src/lib/stacks.ts`) is a separate change — operator's
+    decision.
+  - `src/app/api/whop/sync-entitlements/route.ts:48` — the `reason`
+    interpolated into "Entitlement sync couldn't verify your access: …"
+    is deliberately the actual (untyped) Whop error; genericizing it
+    would silently kill that behavior.
+- Flagged for the operator: the `BridgeError` message at
+  `src/lib/muse-bridge.ts:285` mentions `WHOP_BRIDGE_KEY is unset`. It
+  passes through `apiError` unchanged (typed errors pass through by
+  design); scrubbing the env-var name from that string is a separate
+  lib change if wanted.

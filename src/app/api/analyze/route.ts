@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-error";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { buildProfileFromSignals, researchWebsite } from "@/lib/pr-engine";
 import { runBrandAnalysis } from "@/lib/brand-research";
@@ -68,10 +69,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? `Business analysis failed: ${err.message}. You can continue with a manual description instead.`
-            : "Business analysis failed. You can continue with a manual description instead.",
+        error: apiError(err, "Business analysis failed. You can continue with a manual description instead.").error,
       },
       { status: err instanceof UnauthorizedError ? 401 : 500 },
     );

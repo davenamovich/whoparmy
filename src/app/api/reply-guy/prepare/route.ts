@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextResponse } from "next/server";
 import { getWhopUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     meme = { imageUrl: made.imageUrl, pageUrl: made.pageUrl };
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "The meme engine didn't answer. Nothing was charged." },
+      { error: apiError(err, "The meme engine didn't answer. Nothing was charged.").error },
       { status: 502 },
     );
   }

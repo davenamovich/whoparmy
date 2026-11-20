@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
@@ -57,6 +58,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const updated = await db.hiredAgent.update({ where: { id }, data: { status: body.status } });
     return NextResponse.json({ hire: updated });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Update failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
+    return NextResponse.json({ error: apiError(err, "Update failed").error }, { status: err instanceof UnauthorizedError ? 401 : 500 });
   }
 }
