@@ -14,6 +14,8 @@
  * remember yet).
  */
 
+import { parseMnemosToolResult } from "@/lib/mnemos-core";
+
 const DEFAULT_URL = "https://mnemos-production-b0402c80.up.railway.app/mcp";
 
 export function mnemosPersonFor(userId: string): string {
@@ -82,12 +84,7 @@ async function callToolOnce(
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      result?: { content?: { text?: string }[]; isError?: boolean };
-    };
-    if (data.result?.isError) return null;
-    const text = data.result?.content?.map((c) => c.text ?? "").join("\n").trim();
-    return text || null;
+    return parseMnemosToolResult(await res.json());
   } catch {
     return null; // memory is an enhancement, never a blocker
   }

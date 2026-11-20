@@ -11,6 +11,7 @@ import { museWeekCommand } from "@/lib/muse-week-command";
 import { draftBlueprint, getBlueprint } from "@/lib/blueprint";
 import { dailyBriefing } from "@/lib/briefing";
 import { craftSetupPrompt } from "@/lib/setup-prompt";
+import { parseRalphReply } from "@/lib/ralph-core";
 
 /**
  * ─── RALPH — the one-click dispatcher inside Whoparmy ───────────────
@@ -425,18 +426,17 @@ export async function ralphFreeText(userId: string, locale: string, text: string
       const raw = data.choices?.[0]?.message?.content?.trim();
       if (!raw) continue;
       try {
-        const parsed = JSON.parse(raw.replace(/^```json?|```$/g, "").trim()) as { reply?: string; actions?: string[]; remember?: string | null };
-        const reply = (parsed.reply ?? "").trim();
-        if (!reply) continue;
-        const actions = (parsed.actions ?? []).filter((a): a is RalphActionId => (RALPH_MENU as string[]).includes(a)).slice(0, 3);
-        if (parsed.remember && parsed.remember.trim().length > 3) {
+        const parsed = parseRalphReply(raw, RALPH_MENU);
+        if (!parsed) continue;
+        if (parsed.kind === "fallback") return parsed;
+        if (parsed.remember) {
           // Awaited, not fire-and-forget: an un-awaited promise can be
           // cut when the route response completes, and then Ralph has
           // told the member "I'll remember" about a fact that never
           // landed. The capture is quick; honesty is worth the second.
-          await mnemosCapture(person, parsed.remember.trim().slice(0, 500), "Fact the member told Ralph in chat");
+          await mnemosCapture(person, parsed.remember, "Fact the member told Ralph in chat");
         }
-        return { text: reply, actions: actions.length ? actions : ["make_content", "free_audit", "memory"] };
+        return { text: parsed.text, actions: parsed.actions };
       } catch {
         return { text: raw.slice(0, 1200), actions: ["make_content", "free_audit", "memory"] };
       }

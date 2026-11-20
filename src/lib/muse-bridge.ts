@@ -3,6 +3,9 @@ import { createHash, randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isDesignatedOperator } from "@/lib/auth";
+import { applySettlement, canReserve, RESERVATION_STALE_MS, sweepStaleReservation } from "@/lib/bridge-budget-core";
+
+export { RESERVATION_STALE_MS } from "@/lib/bridge-budget-core";
 
 /**
  * ─── Muse bridge connector (Dave, 2026-11-17) ───────────────────────
@@ -57,7 +60,6 @@ export const BRIDGE_CODE_TTL_MS = 15 * 60_000; // copy → paste → Muse's firs
 export const WEEK_BUDGET_CREDITS = 7 * 115;
 export const MAX_BUDGET_CREDITS = 5000;
 /** A budget reservation older than this is presumed abandoned and swept. */
-export const RESERVATION_STALE_MS = 15 * 60_000;
 
 // ─── The offers (Dave, 2026-11-17: add both variants) ───────────────
 // Three sizes of the same special offer, all Operator + Agency. The
@@ -611,13 +613,13 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
       await db.$transaction(async (tx) => {
         const tok = await tx.bridgeToken.findUnique({ where: { id: session.tokenId } });
         if (!tok) return;
-        const pending = Math.max(0, tok.pendingCredits - reserve);
+        const settlement = applySettlement(tok, reserve, amount);
         await tx.bridgeToken.update({
           where: { id: tok.id },
           data: {
-            pendingCredits: pending,
-            pendingSince: pending > 0 ? tok.pendingSince : null,
-            spentCredits: tok.spentCredits + amount,
+            pendingCredits: settlement.pendingCredits,
+            pendingSince: settlement.clearPendingSince ? null : tok.pendingSince,
+            spentCredits: settlement.spentCredits,
           },
         });
       });
@@ -641,13 +643,9 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
     const reservation = await db.$transaction(async (tx) => {
       const tok = await tx.bridgeToken.findUnique({ where: { id: session.tokenId } });
       if (!tok || tok.revokedAt || tok.expiresAt.getTime() <= now) return { ok: false as const, dead: true, spent: 0 };
-      let pending = tok.pendingCredits;
-      let pendingSince = tok.pendingSince;
-      if (pending > 0 && pendingSince && now - pendingSince.getTime() > RESERVATION_STALE_MS) {
-        pending = 0;
-        pendingSince = null;
-      }
-      if (tok.spentCredits + pending + reserve > tok.budgetCredits) {
+      const swept = sweepStaleReservation(tok.pendingCredits, tok.pendingSince, now);
+      const { pending, pendingSince } = swept;
+      if (!canReserve({ spent: tok.spentCredits, pending, reserve, budget: tok.budgetCredits })) {
         return { ok: false as const, dead: false, spent: tok.spentCredits + pending };
       }
       await tx.bridgeToken.update({

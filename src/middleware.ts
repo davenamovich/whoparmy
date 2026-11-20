@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiFloorDecision } from "@/lib/api-floor";
 
 /**
  * Two jobs:
@@ -23,46 +24,16 @@ import { NextRequest, NextResponse } from "next/server";
  * verify, and read-only public status/teaser/redirect surfaces
  * (including /api/showcase, the public live-generation feed proxy).
  */
-const PUBLIC_API_PREFIXES = [
-  "/api/auth/",
-  "/api/whop/webhook",
-  "/api/whop/status",
-  "/api/bridge/exchange",
-  "/api/bridge/mcp",
-  "/api/bridge/partners",
-  "/api/bridge/rotator/go",
-  "/api/clips/worker/",
-  "/api/telegram/webhook/",
-  "/api/telegram/pair/verify",
-  "/api/showcase",
-  // The trends ingest route carries its own credential (x-trends-key)
-  // and rejects bad keys with 401 inside the handler; the middleware
-  // floor must not block it first (2026-11-19: the daily X-trends cron
-  // failed with 401 "Sign in required" until this line was added).
-  "/api/trends/ingest",
-  // Expert Panel runner door (2026-11-19): carries its own key
-  // (x-panel-key vs PANEL_RUNNER_KEY), checked inside the handler.
-  // The member-facing /api/panel stays behind the session floor.
-  "/api/panel/runner",
-  // The public game API carries its own credential (the server-held session
-  // id); picks are validated server-side and claim minting is server-only, so
-  // the auth floor must not block anonymous players (routes reject bad sessions themselves).
-  "/api/doors/pickaphone",
-  "/api/doors/btcgame",
-];
-
 // Same value as SESSION_COOKIE in lib/whop.ts — duplicated because
 // middleware (edge) cannot import the server lib.
 const SESSION_COOKIE_NAME = "pr_session";
 
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  if (
-    path.startsWith("/api/") &&
-    process.env.ALLOW_OPERATOR_FALLBACK !== "1" &&
-    !PUBLIC_API_PREFIXES.some((p) => path.startsWith(p)) &&
-    !req.cookies.get(SESSION_COOKIE_NAME)?.value
-  ) {
+  if (apiFloorDecision(path, {
+    fallbackAllowed: process.env.ALLOW_OPERATOR_FALLBACK === "1",
+    hasSessionCookie: Boolean(req.cookies.get(SESSION_COOKIE_NAME)?.value),
+  }) === "block") {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
   const headers = new Headers(req.headers);

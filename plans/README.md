@@ -17,7 +17,7 @@ authorizes pushing, merging, or deploying; the operator does that.
 |------|-------|----------|--------|------------|--------|
 | 001 | Close the stranded-RUNNING window in agent job execution | P1 | S | — | DONE |
 | 002 | Stop returning internal error messages from API routes | P1 | M–L | — | DONE |
-| 003 | Characterization tests for the untested money/auth hotspots | P2 | L | 001 (Step 5 only) | TODO |
+| 003 | Characterization tests for the untested money/auth hotspots | P2 | L | 001 (Step 5 only) | DONE |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
 
@@ -86,3 +86,13 @@ docs were available to suppress by-design findings against.
   passes through `apiError` unchanged (typed errors pass through by
   design); scrubbing the env-var name from that string is a separate
   lib change if wanted.
+- 003 execution: the first executor process was killed externally
+  after Steps 1–3 (verified green at 177 tests before continuing); a
+  continuation run finished Steps 4–5 but hit its time limit before
+  reporting, so all done criteria were verified by the coordinator
+  directly (187 tests, tsc/eslint clean). Two trivial deviations,
+  both behavior-identical: an operand-order swap in the charge-settle
+  line of agent-runner.ts, and the per-prefix explanatory comments
+  were not carried over when PUBLIC_API_PREFIXES moved into
+  api-floor.ts (the middleware header comment still documents the
+  rationale).

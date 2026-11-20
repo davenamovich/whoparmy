@@ -7,6 +7,7 @@ import { languageLabel } from "@/lib/languages";
 import { getLadder, starimgConfig } from "@/lib/llm-policy";
 import { narrativePromptBlock } from "@/lib/narrative-hooks";
 import { withClaimGuard } from "@/lib/job-guard";
+import { computeRefundState } from "@/lib/job-settle-core";
 
 /**
  * ─── AGENT RUNNER — executes the job queue for real ─────────────────
@@ -456,7 +457,7 @@ export async function runAgentJob(jobId: string): Promise<void> {
         select: { tokensUsed: true, tokenBudget: true, status: true },
       });
       if (!fresh) return;
-      const newUsed = Math.max(0, fresh.tokensUsed + delta);
+      const newUsed = Math.max(0, delta + fresh.tokensUsed);
       await tx.hiredAgent.update({
         where: { id: hire.id },
         data: {
@@ -501,12 +502,12 @@ export async function runAgentJob(jobId: string): Promise<void> {
         select: { tokensUsed: true, tokenBudget: true, status: true },
       });
       if (!fresh) return;
-      const refundedUsed = Math.max(0, fresh.tokensUsed - job.tokenCost);
+      const refund = computeRefundState(fresh, job.tokenCost);
       await tx.hiredAgent.update({
         where: { id: hire.id },
         data: {
-          tokensUsed: refundedUsed,
-          status: fresh.status === "PAUSED" ? "PAUSED" : refundedUsed >= fresh.tokenBudget ? "DEPLETED" : "ACTIVE",
+          tokensUsed: refund.tokensUsed,
+          status: refund.status,
         },
       });
     }).catch(() => {});
@@ -540,12 +541,12 @@ export async function runAgentJob(jobId: string): Promise<void> {
           select: { tokensUsed: true, tokenBudget: true, status: true },
         });
         if (!fresh) return;
-        const refundedUsed = Math.max(0, fresh.tokensUsed - job.tokenCost);
+        const refund = computeRefundState(fresh, job.tokenCost);
         await tx.hiredAgent.update({
           where: { id: job.hireId },
           data: {
-            tokensUsed: refundedUsed,
-            status: fresh.status === "PAUSED" ? "PAUSED" : refundedUsed >= fresh.tokenBudget ? "DEPLETED" : "ACTIVE",
+            tokensUsed: refund.tokensUsed,
+            status: refund.status,
           },
         });
       });
@@ -584,12 +585,12 @@ export async function recoverStrandedJobs(userId: string): Promise<number> {
         select: { tokensUsed: true, tokenBudget: true, status: true },
       });
       if (fresh && job.tokenCost > 0) {
-        const refundedUsed = Math.max(0, fresh.tokensUsed - job.tokenCost);
+        const refund = computeRefundState(fresh, job.tokenCost);
         await tx.hiredAgent.update({
           where: { id: job.hireId },
           data: {
-            tokensUsed: refundedUsed,
-            status: fresh.status === "PAUSED" ? "PAUSED" : refundedUsed >= fresh.tokenBudget ? "DEPLETED" : "ACTIVE",
+            tokensUsed: refund.tokensUsed,
+            status: refund.status,
           },
         });
       }
