@@ -1215,3 +1215,22 @@ CREATE INDEX "RotatorEnforcement_scope_scopeId_idx" ON "RotatorEnforcement"("sco
 -- CreateIndex
 CREATE INDEX "RotatorEnforcement_liftedAt_idx" ON "RotatorEnforcement"("liftedAt");
 
+-- CreateTable
+CREATE TABLE "AgentWallet" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "agentId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "provider" TEXT NOT NULL DEFAULT 'bankr',
+    "walletAddress" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "verifiedAt" DATETIME,
+    CONSTRAINT "AgentWallet_agentId_fkey" FOREIGN KEY ("agentId") REFERENCES "HiredAgent" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "AgentWallet_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "AgentWallet_agentId_key" ON "AgentWallet"("agentId");
+
+-- CreateIndex
+CREATE INDEX "AgentWallet_userId_idx" ON "AgentWallet"("userId");
+

@@ -4,6 +4,7 @@ import { adminCancelDay, adminConfirmWinner, listRotatorDaysForAdmin } from "@/l
 import { applyEnforcement, liftEnforcement, listActiveEnforcements, getRotatorHopDayReport } from "@/lib/rotator-v2";
 import { rotatorV2Enabled } from "@/lib/rotator-v2-core";
 import { getAffiliateOverview } from "@/lib/bridge";
+import { bindAgentWallet, listAgentWallets, unbindAgentWallet } from "@/lib/agent-wallet";
 
 /**
  * The daily rotator auction — ADMIN surface (operators only).
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
     const response: Record<string, unknown> = {
       days: await listRotatorDaysForAdmin(),
       affiliate: await getAffiliateOverview(),
+      wallets: await listAgentWallets(),
     };
     if (rotatorV2Enabled(process.env)) {
       response.enforcements = await listActiveEnforcements();
@@ -44,7 +46,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await requireOperator();
-    const body = (await req.json()) as { action?: string; date?: string; userId?: string; scope?: unknown; scopeId?: unknown; level?: unknown; reason?: unknown; id?: unknown };
+    const body = (await req.json()) as { action?: string; date?: string; userId?: string; scope?: unknown; scopeId?: unknown; level?: unknown; reason?: unknown; id?: unknown; agentId?: unknown; walletAddress?: unknown; provider?: unknown; verified?: unknown };
+    if (body.action === "bindWallet" || body.action === "unbindWallet") {
+      const result = body.action === "bindWallet"
+        ? await bindAgentWallet({ agentId: body.agentId, walletAddress: body.walletAddress, provider: body.provider, verified: body.verified })
+        : await unbindAgentWallet(body.agentId);
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+      return NextResponse.json({ detail: result.detail, wallets: await listAgentWallets() });
+    }
     if (body.action === "enforce" || body.action === "liftEnforcement") {
       if (!rotatorV2Enabled(process.env)) return NextResponse.json({ error: "Not found" }, { status: 404 });
       const result = body.action === "enforce"

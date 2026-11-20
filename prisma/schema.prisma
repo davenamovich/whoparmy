@@ -53,6 +53,7 @@ model User {
   gameProfile  GameProfile?
   xpEvents     XpEvent[]
   hiredAgents  HiredAgent[]
+  agentWallets AgentWallet[]
   agentJobs    AgentJob[]
   listings     CampaignListing[]
   doorsSessions DoorsSession[]
@@ -265,6 +266,7 @@ model HiredAgent {
   jobs AgentJob[]
   trafficDays AgentTrafficDay[]
   agentRotator AgentRotator?
+  agentWallet AgentWallet?
 
   @@index([userId])
 }
@@ -548,6 +550,25 @@ model AgentRotator {
   agent HiredAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   links AgentRotatorLink[]
+
+  @@index([userId])
+}
+
+// ─── Agent wallet attribution — settlement bookkeeping only ─────────
+// Binds an agent identity to a public receive/identity address for
+// settlement attribution. The sub-ID is agentId. This stores no keys,
+// seed phrases, or signing material ever.
+model AgentWallet {
+  id            String    @id @default(cuid())
+  agentId       String    @unique
+  userId        String
+  provider      String    @default("bankr")
+  walletAddress String
+  createdAt     DateTime  @default(now())
+  verifiedAt    DateTime?
+
+  agent HiredAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
