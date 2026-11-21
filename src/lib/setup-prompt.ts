@@ -53,9 +53,15 @@ export function composeSetupPrompt(args: {
   link: string | null;
   savedLinks?: SavedOfferLink[];
   languageLabel?: string;
+  pointsEarned?: number;
+  bannedList?: string;
+  memoryScope?: string;
 }): string {
   return composeEnginePrompt({
     ...args,
+    // Prompt v2: the member's agent memory is scoped to their
+    // business unless a caller supplies a scope of its own.
+    memoryScope: args.memoryScope ?? `${args.business} — agent memory`,
     teamSection: teamBoardSection(args.blueprint, args.business, "## 7. Stand up my team board"),
   });
 }
