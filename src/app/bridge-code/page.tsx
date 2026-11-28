@@ -9,6 +9,7 @@ import { bridgeAgentBrief, permanentAgentBrief } from "@/lib/bridge-agent-brief"
 import { deriveWhopConnection, type WhopConnectionTone } from "@/lib/whop-connection";
 import { deriveWhopHeader } from "@/lib/whop-header";
 import { TelegramLinkCard } from "@/components/factory/telegram-link";
+import { ReferralLinkCard } from "@/components/referral-link-card";
 import type { ByokRewards } from "@/lib/byok-reward";
 
 interface BridgeAccount {
@@ -225,6 +226,7 @@ export default function BridgeCodePage() {
           <p className="text-muted-foreground">Give the code — or just the link — to your agent. The link shows the same instructions; viewing it does not use the code.</p>
         </CardContent>
       </Card>
+      <ReferralLinkCard ready={gate === "open"} connected={Boolean(session?.connected)} />
       <Card>
         <CardHeader><CardTitle className="text-lg">Permanent connection — for your Muse</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
