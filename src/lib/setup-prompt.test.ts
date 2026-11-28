@@ -68,7 +68,7 @@ describe("composeEnginePrompt v3", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));
     assert.match(step1, /Mnemos memory/);
-    const memory = p.slice(p.indexOf("## Step 7 — Your memory"), p.indexOf("## Step 8"));
+    const memory = p.slice(p.indexOf("## Step 8 — Your memory"), p.indexOf("## Step 9"));
     assert.match(memory, /recall it first and work from it/i);
     assert.match(memory, /confirmed goals, brand voice, offer and audience, the five unlock states, and my never-use list/i);
     assert.match(memory, /never credentials, keys, codes, or tokens; those live in secure storage, never in memory/i);
@@ -110,8 +110,8 @@ describe("composeEnginePrompt v3", () => {
     assert.match(p, /P&R credits are engine fuel[\s\S]*different from Starimg API tokens[\s\S]*The Panel is NOT a currency/);
     assert.match(p, /Panel calls burn MY tokens at premium-model rates/);
     assert.ok(p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)") > p.indexOf("## Step 4 — I set up your five keys with you"));
-    assert.ok(p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)") < p.indexOf("## Step 7 — Your memory"));
-    assert.ok(p.includes("## Step 10 — Report, then stop"));
+    assert.ok(p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)") < p.indexOf("## Step 8 — Your memory"));
+    assert.ok(p.includes("## Step 11 — Report, then stop"));
     const step0 = p.slice(p.indexOf("## Step 0 — Your Muse email"), p.indexOf("## Step 1 — Learn my business"));
     assert.match(step0, /Ask me what email I want to use/);
     assert.match(step0, /use my Gmail if I'd rather/);
@@ -177,7 +177,7 @@ describe("composeEnginePrompt v3", () => {
 
   it("labels connect-page figures when this connection has no balance tool", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    const step5 = p.slice(p.indexOf("## Step 9 — First proof"), p.indexOf("## Step 10"));
+    const step5 = p.slice(p.indexOf("## Step 10 — First proof"), p.indexOf("## Step 11"));
     assert.match(step5, /exact credit cost and balance only when a balance tool is present in THIS connection's tool list/i);
     assert.match(step5, /label any figure from the connect page explicitly as ‘the connect page says/);
     assert.match(step5, /never present page wording as an exact quote/i);
@@ -316,7 +316,7 @@ describe("composeEnginePrompt v3", () => {
 
   it("numbers the steps without a gap (Step 5 is the Panel, Step 6 is Core Skills)", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    const order = ["## Step 0", "## Step 1", "## Step 2", "## Step 3", "## Before any key", "## Step 4", "## Step 5 — Unlock the Panel", "## Step 6 — Upgrade my core skills", "## Step 7 — Your memory", "## Step 8", "## Step 9", "## Step 10"];
+    const order = ["## Step 0", "## Step 1", "## Step 2", "## Step 3", "## Before any key", "## Step 4", "## Step 5 — Unlock the Panel", "## Step 6 — Upgrade my core skills", "## Step 7 — Your free compute + voice lab (Kaggle + TTS)", "## Step 8 — Your memory", "## Step 9", "## Step 10", "## Step 11"];
     let last = -1;
     for (const h of order) { const i = p.indexOf(h); assert.ok(i > last, h); last = i; }
   });
@@ -325,8 +325,8 @@ describe("composeEnginePrompt v3", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     assert.match(p, /## Step 6 — Upgrade my core skills/);
     assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") > p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)"));
-    assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") < p.indexOf("## Step 7 — Your memory"));
-    const step = p.slice(p.indexOf("## Step 6 — Upgrade my core skills"), p.indexOf("## Step 7 — Your memory"));
+    assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") < p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS)"));
+    const step = p.slice(p.indexOf("## Step 6 — Upgrade my core skills"), p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS)"));
     assert.match(step, /space-demo-and-replicate/);
     assert.match(step, /Design Engine contract and kit patterns/);
     assert.match(step, /taste finish gate/);
@@ -337,6 +337,23 @@ describe("composeEnginePrompt v3", () => {
     assert.match(step, /never silently mid-task/);
     assert.match(step, /turns a tester into a builder/);
     assert.match(step, /here\.now replication kit/);
+  });
+
+  it("adds the Kaggle + TTS step after Core Skills, before Memory (Dave, 2026-11-28)", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    assert.match(p, /## Step 7 — Your free compute \+ voice lab \(Kaggle \+ TTS\)/);
+    assert.ok(p.indexOf("## Step 7 — Your free compute") > p.indexOf("## Step 6 — Upgrade my core skills"));
+    assert.ok(p.indexOf("## Step 7 — Your free compute") < p.indexOf("## Step 8 — Your memory"));
+    const step = p.slice(p.indexOf("## Step 7 — Your free compute"), p.indexOf("## Step 8 — Your memory"));
+    assert.match(step, /Learn first/);
+    assert.match(step, /free GPU|GPU.*no cost|lends you a real GPU/);
+    assert.match(step, /phone verification/);
+    assert.match(step, /secure entry only/);
+    assert.match(step, /Never chat, file, echo, or put the token in memory or Mnemos/);
+    assert.match(step, /TTS \(text-to-speech\) proof/);
+    assert.match(step, /Fish Audio from Step 4 stays my everyday voice/);
+    assert.match(step, /never tell me it worked without the file/);
+    assert.match(step, /Skip.*always works/);
   });
 
   it("gives Step 1 the honest Mnemos fallback where the save is asked", () => {

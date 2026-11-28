@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Check, Copy, Loader2 } from "lucide-react";
 import { SiteHeader } from "@/components/shell/site-header";
+import { JoeSays } from "@/components/joe-says";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { BUILD_QUIZ, buildStep1Complete, type BuildQuizAnswers, type BuildStep1Status } from "@/lib/build-agent";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -59,8 +60,8 @@ interface CreateResult {
   bridgeEligible: boolean;
 }
 
-const step = "rounded-[10px] border border-border bg-card p-5 sm:p-6 space-y-3";
-const label = "font-mono text-[11px] font-semibold tracking-[0.18em] text-primary uppercase";
+const step = "rounded-3xl border border-border bg-card p-5 sm:p-6 space-y-3 shadow-[var(--de-shadow-soft)]";
+const label = "font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--de-teal-dark)] uppercase";
 const BUILD_INTAKE_STASH = "build:intake";
 
 function readBuildIntake(): { website?: unknown; brandName?: unknown; noWebsite?: unknown } | null {
@@ -211,6 +212,8 @@ export default function BuildPage() {
   const [brandName, setBrandName] = useState("");
   const [noWebsite, setNoWebsite] = useState(false);
   const [answers, setAnswers] = useState<BuildQuizAnswers>({});
+  const [qIndex, setQIndex] = useState(0);
+  const [showSummary, setShowSummary] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<CreateResult | null>(null);
@@ -226,7 +229,7 @@ export default function BuildPage() {
       if (data.state.website) setWebsite(data.state.website);
       if (data.state.brandName) setBrandName(data.state.brandName);
       if (data.state.noWebsite || data.state.researchStatus === "no-website") setNoWebsite(true);
-      if (data.state.quizAnswers) setAnswers(data.state.quizAnswers);
+      if (data.state.quizAnswers) { setAnswers(data.state.quizAnswers); setShowSummary(true); }
     }
     return data.state;
   }, [walkthroughTouched]);
@@ -316,9 +319,10 @@ export default function BuildPage() {
     if (data?.state) setState(data.state as FlowState);
   }
 
-  async function saveQuiz() {
+  async function saveQuiz(): Promise<boolean> {
     const data = await call("/api/build-agent/quiz", { method: "POST", body: JSON.stringify({ answers }) }, "quiz");
     if (data?.state) setState(data.state as FlowState);
+    return Boolean(data);
   }
 
   async function buildAgent() {
@@ -335,7 +339,7 @@ export default function BuildPage() {
   const agentName = created?.agent.name ?? null;
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="paper min-h-screen w-full">
       <div className="mx-auto max-w-2xl px-5 py-14 sm:py-20 space-y-10">
         <SiteHeader />
 
@@ -347,7 +351,8 @@ export default function BuildPage() {
           <>
             <section className="space-y-3">
               <p className={label}>Whop Army · Build an agent</p>
-              <h1 className="font-display text-4xl sm:text-5xl font-black leading-[1.02] tracking-tight">We research. You answer 7 questions. Your agent gets built.</h1>
+              <JoeSays>Name&apos;s Joe. I do the talking, your agent does the typing — that&apos;s the deal. A little research, seven short questions, and we build the agent that keeps your marketing going while you&apos;re busy doing the actual work.</JoeSays>
+              <h1 className="font-display text-4xl sm:text-5xl font-black leading-[1.02] tracking-tight">We research. You answer 7 quick questions. Your agent gets built.</h1>
               <p className="text-muted-foreground leading-relaxed">
                 {session.connected
                   ? "Deep research on your business, a short quiz, and an agent designed from both — then the prompt and bridge code that let your own Muse build out your Spaces, so you hit the ground running."
@@ -363,19 +368,13 @@ export default function BuildPage() {
 
             {session.connected && <>
               <MuseStartCard />
-
-              <UpdateTokenCard />
-              <section className={step} aria-label="Your Links">
-                <p className={label}>Your Links</p>
-                <p className="font-semibold">Your saved offer links, on your profile</p>
-                <p className="text-sm text-muted-foreground">See every link your Muse has saved for you through the bridge — the same links your shares and sign-up buttons use.</p>
-                <p><a className="text-sm font-semibold underline underline-offset-4" href="/your-links">View your links</a></p>
-              </section>
             </>}
 
             {/* ─── Step 1 · Research ─────────────────────────────── */}
             <section className={step} aria-label="Step 1: research">
               <p className={label}>1 · Deep research</p>
+              <JoeSays>Give it one web address. I brought one link once — it brought back the whole week, planned. That&apos;s what research does for your agent.</JoeSays>
+              <p className="text-sm leading-relaxed"><strong>Learn first:</strong> deep research means your agent reads your real website and public presence before it writes a word — so everything it makes sounds like you, not like a template.</p>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Your website is the starting point — the same deep research every Whop Army agent works from. It
                 takes about two minutes. No website yet? Tick the box — your agent starts from your business name
@@ -446,57 +445,110 @@ export default function BuildPage() {
             </section>
 
             {session.connected && <>
-            {/* ─── Step 2 · Quiz ─────────────────────────────────── */}
+            {/* ─── Step 2 · Quiz — one question at a time (Dave, 2026-11-28: quiz style, not a sea of text) ── */}
             <section className={step} aria-label="Step 2: quiz">
-              <p className={label}>2 · The short quiz — 7 questions</p>
-              {BUILD_QUIZ.map((q) => (
-                <fieldset key={q.id} className="space-y-2">
-                  <legend className="text-sm font-semibold">{q.prompt}</legend>
-                  {q.kind === "choice" ? (
-                    <div className="flex flex-wrap gap-2">
-                      {q.options!.map((o) => {
-                        const active = answers[q.id as keyof BuildQuizAnswers] === o.id;
-                        return (
-                          <button
-                            key={o.id}
-                            type="button"
-                            title={o.hint}
-                            onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
-                            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                              active ? "border-primary bg-primary text-primary-foreground font-semibold" : "border-border hover:border-primary/60"
-                            }`}
-                          >
-                            {o.label}
-                          </button>
-                        );
-                      })}
+              <p className={label}>2 · The short quiz — 7 questions, one at a time</p>
+              <JoeSays>No wrong answers here, friend. Short and true beats long and fancy — your agent works from these every single day.</JoeSays>
+              <p className="text-sm leading-relaxed"><strong>Learn first:</strong> each answer teaches your agent one thing it will use every day — who it serves, what it does first, how it sounds, and what it must never do. Short answers beat perfect ones; you can edit any of them later.</p>
+              {showSummary && quizSaved ? (
+                <div className="space-y-2.5">
+                  {BUILD_QUIZ.map((q, i) => {
+                    const v = answers[q.id as keyof BuildQuizAnswers] as string | undefined;
+                    const shown = q.kind === "choice" ? (q.options?.find((o) => o.id === v)?.label ?? v ?? "—") : (v ?? "—");
+                    return (
+                      <div key={q.id} className="flex items-start justify-between gap-3 rounded-2xl border border-border px-4 py-3">
+                        <div>
+                          <p className="text-sm font-semibold">{q.prompt}</p>
+                          <p className="text-sm text-muted-foreground">{shown}</p>
+                        </div>
+                        <Button size="sm" variant="outline" className="rounded-full" onClick={() => { setQIndex(i); setShowSummary(false); }}>Edit</Button>
+                      </div>
+                    );
+                  })}
+                  <p className="text-sm text-muted-foreground">
+                    {state?.researchStatus === "no-website"
+                      ? "Saved. Your agent is designed from these answers plus your business name — no website research was run."
+                      : "Saved. Your agent is designed from these answers plus the research."}
+                  </p>
+                </div>
+              ) : (
+                (() => {
+                  const q = BUILD_QUIZ[qIndex]!;
+                  const value = answers[q.id as keyof BuildQuizAnswers] as string | undefined;
+                  const answered = Boolean(value && value.trim());
+                  const isLast = qIndex === BUILD_QUIZ.length - 1;
+                  return (
+                    <div className="space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                          <span>Question {qIndex + 1} of {BUILD_QUIZ.length}</span>
+                          <span>{Math.round((qIndex / BUILD_QUIZ.length) * 100)}%</span>
+                        </div>
+                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={qIndex + 1} aria-valuemin={1} aria-valuemax={BUILD_QUIZ.length} aria-label={`Question ${qIndex + 1} of ${BUILD_QUIZ.length}`}>
+                          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((qIndex + 1) / BUILD_QUIZ.length) * 100}%` }} />
+                        </div>
+                      </div>
+                      <fieldset className="space-y-3">
+                        <legend className="font-display text-2xl font-extrabold tracking-tight">{q.prompt}</legend>
+                        {q.kind === "choice" ? (
+                          <div className="grid gap-2.5 pt-1">
+                            {q.options!.map((o) => {
+                              const active = value === o.id;
+                              return (
+                                <button
+                                  key={o.id}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
+                                  className={`rounded-2xl border px-4 py-3 text-left transition-colors ${active ? "border-primary bg-primary/10 shadow-[var(--de-shadow-soft)]" : "border-border bg-card hover:border-primary/60"}`}
+                                >
+                                  <span className="flex items-center justify-between gap-2 text-[15px] font-semibold">
+                                    {o.label}
+                                    {active ? <Check className="h-4 w-4 shrink-0 text-[var(--de-teal-dark)]" /> : null}
+                                  </span>
+                                  <span className="mt-0.5 block text-sm font-normal text-muted-foreground">{o.hint}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="pt-1">
+                            <Input
+                              value={value ?? ""}
+                              onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                              placeholder={q.placeholder}
+                              maxLength={q.maxLength}
+                              aria-label={q.prompt}
+                              className="h-12 rounded-2xl text-[15px]"
+                            />
+                            {!q.required ? <p className="mt-1.5 text-xs text-muted-foreground">Optional — skip it if nothing comes to mind.</p> : null}
+                          </div>
+                        )}
+                      </fieldset>
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <Button variant="outline" className="rounded-full" disabled={qIndex === 0 || busy !== null} onClick={() => setQIndex((i) => Math.max(0, i - 1))}>Back</Button>
+                        {!isLast ? (
+                          <Button className="rounded-full" disabled={busy !== null || (q.required && !answered)} onClick={() => setQIndex((i) => Math.min(BUILD_QUIZ.length - 1, i + 1))}>
+                            Continue <ArrowRight className="ml-1.5 h-4 w-4" />
+                          </Button>
+                        ) : (
+                          <Button className="rounded-full" disabled={busy !== null || BUILD_QUIZ.some((qq) => qq.required && !((answers[qq.id as keyof BuildQuizAnswers] as string | undefined)?.trim()))} onClick={() => { void saveQuiz().then((ok) => { if (ok) setShowSummary(true); }); }}>
+                            {busy === "quiz" ? <Loader2 className="h-4 w-4 animate-spin" /> : quizSaved ? "Save & see my answers" : "Save my answers"}
+                          </Button>
+                        )}
+                      </div>
+                      {quizSaved ? <p className="text-xs text-muted-foreground">Your saved answers are on file — finishing here updates them.</p> : null}
                     </div>
-                  ) : (
-                    <Input
-                      value={(answers[q.id as keyof BuildQuizAnswers] as string | undefined) ?? ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                      placeholder={q.placeholder}
-                      maxLength={q.maxLength}
-                      aria-label={q.prompt}
-                    />
-                  )}
-                </fieldset>
-              ))}
-              <Button onClick={() => void saveQuiz()} disabled={busy !== null} variant={quizSaved ? "outline" : "default"}>
-                {busy === "quiz" ? <Loader2 className="h-4 w-4 animate-spin" /> : quizSaved ? "Quiz saved — update it" : "Save my answers"}
-              </Button>
-              {quizSaved ? (
-                <p className="text-sm text-muted-foreground">
-                  {state?.researchStatus === "no-website"
-                    ? "Saved. Your agent is designed from these answers plus your business name — no website research was run."
-                    : "Saved. Your agent is designed from these answers plus the research."}
-                </p>
-              ) : null}
+                  );
+                })()
+              )}
             </section>
 
             {/* ─── Step 3 · Build + delivery ─────────────────────── */}
             <section className={step} aria-label="Step 3: build your agent">
               <p className={label}>3 · Build your agent</p>
+              <JoeSays>One paste into your Muse and it does the rest — accounts, keys, the works. You just say yes or no. Nothing goes out without your yes. Ever.</JoeSays>
+              <p className="text-sm leading-relaxed"><strong>Learn first:</strong> the prompt is the whole setup in one paste — your Muse reads it and builds everything in your own account, asking only at passwords, codes and payments. Nothing here runs on our servers for you; your agent is yours.</p>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 One tap designs your agent from the {state?.researchStatus === "no-website" ? "name + quiz" : "research + quiz"}, creates it on your account (its public profile
                 stays off until you publish it), writes your personalized build prompt, and mints your bridge code.
@@ -575,9 +627,19 @@ export default function BuildPage() {
                     <li>Open Super Muse in your Muse (it comes with your membership — the prompt is built on it).</li>
                     <li>Paste the prompt — or open the connect link — and give it your “go” on the quoted budget.</li>
                     <li>Watch your Spaces get built out, pre-populated from your research, with your first work waiting for your approval.</li>
+                    <li>After setup, your Muse adds your free compute + voice lab: a Kaggle step (free GPU for heavy jobs) with TTS — a self-hosted voice for longer narration, next to your Fish Audio voice. Skip is always a choice.</li>
                   </ol>
                 </div>
               ) : null}
+            </section>
+
+            {/* ─── Account tools — moved below the build flow (friction pass, 2026-11-28) ── */}
+            <UpdateTokenCard />
+            <section className={step} aria-label="Your Links">
+              <p className={label}>Your Links</p>
+              <p className="font-semibold">Your saved offer links, on your profile</p>
+              <p className="text-sm text-muted-foreground">See every link your Muse has saved for you through the bridge — the same links your shares and sign-up buttons use.</p>
+              <p><a className="text-sm font-semibold underline underline-offset-4" href="/your-links">View your links</a></p>
             </section>
             </>}
           </>

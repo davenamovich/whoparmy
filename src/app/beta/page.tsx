@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { agent37SwitchAction, enrollLane, type BetaLane } from "@/lib/beta-core";
 import { stashRefFromUrl } from "@/lib/ref-stash";
+import { JoeSays } from "@/components/joe-says";
 
 const CONNECT = "/api/auth/whop?next=" + encodeURIComponent("/beta?lane=muse");
 const AGENT37_CONNECT = "/api/auth/whop?next=" + encodeURIComponent("/beta?lane=agent37");
@@ -42,7 +43,7 @@ async function api(action: string, body: Record<string, unknown> = {}) {
   return j;
 }
 
-const card = "rounded-[10px] border border-border bg-card p-5";
+const card = "rounded-3xl border border-border bg-card p-5 shadow-[var(--de-shadow-soft)]";
 const h2 = "text-2xl font-bold";
 const note = "mt-3 text-sm text-muted-foreground";
 
@@ -53,6 +54,7 @@ export default function BetaPage() {
   const [busy, setBusy] = useState("");
   const [prompt, setPrompt] = useState("");
   const [entryLane, setEntryLane] = useState<BetaLane | null>(null);
+  const [enrollStep, setEnrollStep] = useState(0);
   const [switchCollect, setSwitchCollect] = useState(false);
   const [f, setF] = useState<Record<string, string>>({});
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -66,7 +68,9 @@ export default function BetaPage() {
 
   useEffect(() => {
     stashRefFromUrl();
-    setEntryLane(enrollLane(new URLSearchParams(window.location.search).get("lane")));
+    const laneParam = enrollLane(new URLSearchParams(window.location.search).get("lane"));
+    setEntryLane(laneParam);
+    if (laneParam) setEnrollStep(1);
     load().catch((e) => setError(e.message));
   }, [load]);
 
@@ -79,7 +83,7 @@ export default function BetaPage() {
 
   if (signedOut) {
     return (
-      <main className="min-h-screen bg-background text-foreground">
+      <main className="paper min-h-screen w-full">
         <div className="mx-auto max-w-6xl px-5 py-8">
           <header className="flex items-center justify-between border-b border-border pb-5">
             <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-primary">&amp;</span> RIFFLE</a>
@@ -87,18 +91,19 @@ export default function BetaPage() {
           </header>
 
           <section className="py-14 md:py-20">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">Plunder &amp; Riffle — Open Beta</p>
+            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--de-teal-dark)] uppercase">Plunder &amp; Riffle — Open Beta</p>
             <h1 className="mt-6 max-w-4xl font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">Your business, worked on from <span className="text-primary">Day 0.</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">We are the test: Plunder &amp; Riffle itself is the offer under test. Bring a business. Choose Muse for a Day 0 build, or Agent37 to have your business researched and your standing brief loaded when your instance is provisioned.</p>
+            <div className="mt-6 max-w-2xl"><JoeSays>We&apos;re the test, friend — the real thing, tried in the open, numbers and all. Bring a business, pick your door, and the work starts Day 0. I&apos;ll walk you through it.</JoeSays></div>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg"><a href={CONNECT}>Continue with Whop</a></Button>
-              <Button asChild size="lg" variant="outline"><a href={AGENT37_CONNECT}>No Muse of your own? Start on Agent37</a></Button>
+              <Button asChild size="lg" className="h-12 rounded-full px-7 font-bold shadow-[var(--de-shadow-soft)]"><a href={CONNECT}>Continue with Whop</a></Button>
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-full px-7 font-semibold"><a href={AGENT37_CONNECT}>No Muse of your own? Start on Agent37</a></Button>
             </div>
             <p className="mt-4 max-w-2xl text-sm text-muted-foreground">Muse door: sign in with Whop; no email is collected on this page. Agent37 door: sign in with Whop, then enter your existing email address because everything is created for it. No API key is collected here.</p>
 
             <div className="mt-14 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1.3fr_auto_1fr]" aria-label="How the beta works: your business in, real work out">
-              <div className="rounded-[10px] border border-border bg-card p-5">
-                <p className="font-mono text-xs font-medium tracking-[0.14em] text-primary">IN</p>
+              <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--de-shadow-soft)]">
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-teal-dark)]">IN</p>
                 <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                   <li>Your business</li>
                   <li>Your niche</li>
@@ -106,14 +111,14 @@ export default function BetaPage() {
                 </ul>
               </div>
               <div aria-hidden="true" className="hidden items-center text-xl text-primary md:flex">→</div>
-              <div className="rounded-[10px] border border-accent bg-card p-5 text-center">
+              <div className="rounded-3xl border border-accent bg-card p-5 shadow-[var(--de-shadow-soft)] text-center">
                 <p className="font-mono text-xs font-medium tracking-[0.14em] text-accent">ENGINE</p>
                 <p className="mt-3 font-display text-lg font-bold">Your agent</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">backed by the Plunder &amp; Riffle crew — Lead · Scout · Maker · Promoter · Analyst</p>
               </div>
               <div aria-hidden="true" className="hidden items-center text-xl text-primary md:flex">→</div>
-              <div className="rounded-[10px] border border-border bg-card p-5">
-                <p className="font-mono text-xs font-medium tracking-[0.14em] text-primary">OUT</p>
+              <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--de-shadow-soft)]">
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-teal-dark)]">OUT</p>
                 <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
                   {entryLane === "agent37" ? (
                     <>
@@ -139,7 +144,7 @@ export default function BetaPage() {
                 ["$0.20", "smallest task worth doing — your agent does the work"],
                 ["$0", "revenue so far. The test stays honest."],
               ].map(([num, label]) => (
-                <div key={label} className="rounded-[10px] border border-border bg-card p-5">
+                <div key={label} className="rounded-3xl border border-border bg-card p-5 shadow-[var(--de-shadow-soft)]">
                   <p className="font-mono text-3xl font-semibold text-foreground">{num}</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{label}</p>
                 </div>
@@ -162,7 +167,7 @@ export default function BetaPage() {
                 </ul>
                 <p className="mt-5"><a href={CONNECT} className="font-semibold text-accent underline">Continue with Whop →</a></p>
               </div>
-              <div className="rounded-[10px] border border-accent bg-card p-5">
+              <div className="rounded-3xl border border-accent bg-card p-5 shadow-[var(--de-shadow-soft)]">
                 <span className="inline-block rounded-full border border-accent px-3 py-1 font-mono text-[11px] font-medium tracking-[0.12em] text-accent">NO MUSE OF YOUR OWN?</span>
                 <h3 className="mt-4 text-2xl font-bold">Start on Agent37</h3>
                 <p className={note}>Your own agent on Agent37, running where you live.</p>
@@ -194,7 +199,7 @@ export default function BetaPage() {
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-background text-foreground">
+      <main className="paper min-h-screen w-full">
         <div className="mx-auto max-w-6xl px-5 py-16">
           <p className="text-muted-foreground">Loading your beta HQ…</p>
           {error ? <p role="alert" className="mt-4 text-destructive">{error}</p> : null}
@@ -207,7 +212,7 @@ export default function BetaPage() {
   const panelOpen = Boolean(t?.bountyUnlocked && t?.panelCostAckAt);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="paper min-h-screen w-full">
       <div className="mx-auto max-w-6xl px-5 py-8">
         <header className="flex justify-between">
           <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-primary">&amp;</span> RIFFLE</a>
@@ -215,9 +220,10 @@ export default function BetaPage() {
         </header>
 
         <section className="py-12">
-          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">Agentic Beta HQ</p>
+          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--de-teal-dark)] uppercase">Agentic Beta HQ</p>
           <h1 className="mt-4 text-5xl font-extrabold">Your beta journey</h1>
           <p className="mt-4 max-w-2xl text-muted-foreground">The test stays honest: $0 revenue so far. Bounties are seeded token fuel, and this build never sends or posts anything.</p>
+          <div className="mt-5 max-w-2xl"><JoeSays>This is your journey board — fuel, bounty, the Panel, all written down plain. A test you can&apos;t read isn&apos;t a test. One step at a time, and I&apos;ll tell you what each one means.</JoeSays></div>
           {error ? <p role="alert" className="mt-4 text-destructive">{error}</p> : null}
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -251,21 +257,46 @@ export default function BetaPage() {
                 </>
               ) : (
                 <div className="mt-4 space-y-3">
-                  {entryLane === null ? (
-                    <div className="flex flex-wrap gap-2">
-                      <Button variant="outline" onClick={() => setEntryLane("muse")}>Have your own Muse</Button>
-                      <Button variant="outline" onClick={() => setEntryLane("agent37")}>No Muse of your own — Agent37</Button>
+                  <JoeSays>{enrollStep === 0 ? "First things first — which door is yours? Pick one and we walk from there." : enrollStep === 1 ? "Tell me what you're testing. A niche and a name for the board — that's all I need." : "Last one. Then you're in, and the fuel lands."}</JoeSays>
+                  <div>
+                    <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                      <span>Question {enrollStep + 1} of 3</span><span>{Math.round((enrollStep / 3) * 100)}%</span>
                     </div>
-                  ) : null}
-                  <Input placeholder="Your test niche (optional)" value={f.niche ?? ""} onChange={set("niche")} />
-                  <Input placeholder="Board handle (optional)" value={f.board ?? ""} onChange={set("board")} />
-                  {entryLane === "agent37" ? <Input type="email" placeholder="Your existing email address" value={f.deliveryEmail ?? data.deliveryEmail ?? data.userEmail ?? ""} onChange={set("deliveryEmail")} /> : null}
-                  <Button disabled={busy === "enroll" || entryLane === null} onClick={() => run("enroll", () => api("enroll", { lane: entryLane, deliveryEmail: f.deliveryEmail ?? data.deliveryEmail ?? data.userEmail, niche: f.niche ?? "", boardHandle: f.board ?? "" }))}>Enroll and seed 1M fuel</Button>
-                  <p className="text-sm text-muted-foreground">{entryLane === "agent37"
-                    ? "Your existing email address is the address everything is created for. Enrolling does not ask for a new email address."
-                    : entryLane === "muse"
-                    ? "Enrolling never asks for an email. After you enroll, craft your starter prompt below and paste it into your Muse — the prompt sets up your email first."
-                    : "Pick your door first — enroll unlocks once a lane is chosen. Nothing is preselected."}</p>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={enrollStep + 1} aria-valuemin={1} aria-valuemax={3} aria-label={`Question ${enrollStep + 1} of 3`}>
+                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((enrollStep + 1) / 3) * 100}%` }} />
+                    </div>
+                  </div>
+                  {enrollStep === 0 ? (
+                    <div className="grid gap-2.5">
+                      <button type="button" aria-pressed={entryLane === "muse"} onClick={() => { setEntryLane("muse"); setEnrollStep(1); }} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${entryLane === "muse" ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
+                        <span className="block text-[15px] font-semibold">Have your own Muse</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">Your own Muse, set up on Day 0 through the bridge.</span>
+                      </button>
+                      <button type="button" aria-pressed={entryLane === "agent37"} onClick={() => { setEntryLane("agent37"); setEnrollStep(1); }} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${entryLane === "agent37" ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/60"}`}>
+                        <span className="block text-[15px] font-semibold">No Muse of your own — Agent37</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">Your own agent on Agent37, running where you live.</span>
+                      </button>
+                    </div>
+                  ) : enrollStep === 1 ? (
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">Your door: <strong className="text-foreground">{entryLane === "agent37" ? "Agent37" : "Muse"}</strong> — <button type="button" className="underline underline-offset-4" onClick={() => setEnrollStep(0)}>change</button></p>
+                      <Input placeholder="Your test niche (optional)" value={f.niche ?? ""} onChange={set("niche")} />
+                      <Input placeholder="Board handle (optional)" value={f.board ?? ""} onChange={set("board")} />
+                      <div className="flex items-center justify-between gap-3">
+                        <Button variant="outline" className="rounded-full" onClick={() => setEnrollStep(0)}>Back</Button>
+                        <Button className="rounded-full" onClick={() => setEnrollStep(2)}>Continue</Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {entryLane === "agent37" ? <Input type="email" placeholder="Your existing email address" value={f.deliveryEmail ?? data.deliveryEmail ?? data.userEmail ?? ""} onChange={set("deliveryEmail")} /> : null}
+                      <Button className="rounded-full" disabled={busy === "enroll" || entryLane === null} onClick={() => run("enroll", () => api("enroll", { lane: entryLane, deliveryEmail: f.deliveryEmail ?? data.deliveryEmail ?? data.userEmail, niche: f.niche ?? "", boardHandle: f.board ?? "" }))}>Enroll and seed 1M fuel</Button>
+                      <p className="text-sm text-muted-foreground">{entryLane === "agent37"
+                        ? "Your existing email address is the address everything is created for. Enrolling does not ask for a new email address."
+                        : "Enrolling never asks for an email. After you enroll, craft your starter prompt below and paste it into your Muse — the prompt sets up your email first, then your free Kaggle compute + TTS voice lab after setup."}</p>
+                      <Button variant="outline" className="rounded-full" onClick={() => setEnrollStep(1)}>Back</Button>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
