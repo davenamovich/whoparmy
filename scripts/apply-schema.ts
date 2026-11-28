@@ -124,7 +124,56 @@ const ADDITIVE_COLUMNS: Array<{ table: string; column: string; ddl: string }> = 
   { table: "User", column: "freeAgentListingUsed", ddl: 'ALTER TABLE "User" ADD COLUMN "freeAgentListingUsed" BOOLEAN NOT NULL DEFAULT false' },
   { table: "MarketplaceSubmission", column: "reviewApproved", ddl: 'ALTER TABLE "MarketplaceSubmission" ADD COLUMN "reviewApproved" BOOLEAN NOT NULL DEFAULT false' },
   { table: "MarketplaceSubmission", column: "publishedAt", ddl: 'ALTER TABLE "MarketplaceSubmission" ADD COLUMN "publishedAt" DATETIME' },
+  // Telegram pairing (2026-11-28): production's TelegramPairCode table
+  // predates the codeHash shape (created by the reverted 2026-11-18 house
+  // bot attempt), so CREATE TABLE IF NOT EXISTS never updated it and
+  // prisma.telegramPairCode.create() failed P2022 ("column codeHash does
+  // not exist") — the member-facing "Couldn't create a pairing code"
+  // error. Every model column rides here so the boot converges the table.
+  { table: "TelegramPairCode", column: "userId", ddl: 'ALTER TABLE "TelegramPairCode" ADD COLUMN "userId" TEXT NOT NULL DEFAULT \'\'' },
+  { table: "TelegramPairCode", column: "codeHash", ddl: 'ALTER TABLE "TelegramPairCode" ADD COLUMN "codeHash" TEXT NOT NULL DEFAULT \'\'' },
+  { table: "TelegramPairCode", column: "expiresAt", ddl: 'ALTER TABLE "TelegramPairCode" ADD COLUMN "expiresAt" DATETIME NOT NULL DEFAULT \'1970-01-01 00:00:00\'' },
+  { table: "TelegramPairCode", column: "usedAt", ddl: 'ALTER TABLE "TelegramPairCode" ADD COLUMN "usedAt" DATETIME' },
+  { table: "TelegramPairCode", column: "createdAt", ddl: 'ALTER TABLE "TelegramPairCode" ADD COLUMN "createdAt" DATETIME NOT NULL DEFAULT \'1970-01-01 00:00:00\'' },
 ];
+
+// ─── TelegramPairCode legacy-shape rebuild (2026-11-28) ───────────
+// Production's table was created by the reverted 2026-11-18 house-bot
+// attempt (commit b37e45c) with a plaintext `code` column (TEXT NOT
+// NULL, no default) and no codeHash. The current model stores only the
+// hash, so every mint failed: first P2022 (codeHash missing), and even
+// with codeHash added the legacy `code` NOT NULL would reject the
+// insert. Additive columns cannot fix a NOT NULL column, so when the
+// legacy shape is detected (a `code` column exists — the current shape
+// has none) the table is rebuilt: legacy rows (all long-expired 24h
+// codes) are preserved under a renamed table, and a fresh table takes
+// the exact schema.sql shape plus its indexes. Idempotent: after the
+// rebuild there is no `code` column, so this never runs twice.
+{
+  const cols = db.query(`PRAGMA table_info("TelegramPairCode")`).all() as Array<{ name: string }>;
+  if (cols.length > 0 && cols.some((c) => c.name === "code")) {
+    db.exec(`ALTER TABLE "TelegramPairCode" RENAME TO "TelegramPairCode_legacy_20261118"`);
+    // The schema.sql exec above already created this table's indexes
+    // under their canonical names, and the rename carried them onto the
+    // legacy table (SQLite index names are global). Free the names so
+    // the fresh table below gets its own.
+    db.exec(`DROP INDEX IF EXISTS "TelegramPairCode_codeHash_key"`);
+    db.exec(`DROP INDEX IF EXISTS "TelegramPairCode_userId_idx"`);
+    db.exec(`CREATE TABLE "TelegramPairCode" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "codeHash" TEXT NOT NULL,
+    "expiresAt" DATETIME NOT NULL,
+    "usedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "TelegramPairCode_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+)`);
+    db.exec(`CREATE UNIQUE INDEX "TelegramPairCode_codeHash_key" ON "TelegramPairCode"("codeHash")`);
+    db.exec(`CREATE INDEX "TelegramPairCode_userId_idx" ON "TelegramPairCode"("userId")`);
+    console.log("[boot] rebuilt TelegramPairCode from the legacy plaintext-code shape (legacy rows kept in TelegramPairCode_legacy_20261118)");
+  }
+}
+
 for (const { table, column, ddl } of ADDITIVE_COLUMNS) {
   const cols = db.query(`PRAGMA table_info("${table}")`).all() as Array<{ name: string }>;
   if (cols.length > 0 && !cols.some((c) => c.name === column)) {
