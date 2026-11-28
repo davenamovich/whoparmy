@@ -44,7 +44,7 @@ function WhopConnectionPill({ session, account }: { session: SessionState | null
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${WHOP_DOT_CLASS[state.tone]}`} aria-hidden />
       <span className="font-medium">{state.text}</span>
-      {welcome && <span className="font-semibold text-emerald-400">{welcome}</span>}
+      {welcome && <span className="font-semibold text-emerald-700">{welcome}</span>}
       {state.tone === "disconnected" && <Button size="sm" variant="outline" asChild><a href="/api/auth/whop?next=/bridge-code">Connect with Whop</a></Button>}
       {session?.connected && <Button size="sm" variant="outline" disabled={signingOut} onClick={async () => {
         setSigningOut(true);
@@ -177,20 +177,20 @@ export default function BridgeCodePage() {
     }
   };
 
-  if (gate === "loading") return <main className="mx-auto max-w-3xl space-y-6 px-4 py-12"><WhopConnectionPill session={session} account={account} /><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Checking your connection…</p></main>;
+  if (gate === "loading") return <main className="paper min-h-screen w-full px-4 py-12"><div className="mx-auto max-w-3xl space-y-6"><WhopConnectionPill session={session} account={account} /><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Checking your connection…</p></div></main>;
 
   if (gate === "teaser") return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
+    <main className="paper min-h-screen w-full px-4 py-12"><div className="mx-auto max-w-3xl space-y-6">
       <WhopConnectionPill session={session} account={account} />
       <h1 className="text-3xl font-bold">Connect your agent</h1>
       <p className="text-muted-foreground">Step 1 of 2 — sign in with Whop, then your pairing code connects any AI agent you use — Muse, ChatGPT, or another — to your Plunder &amp; Riffle account, on your own credits.</p>
       <Button asChild><a href="/api/auth/whop?next=/bridge-code">Connect with Whop</a></Button>
-    </main>
+    </div></main>
   );
 
   const instructions = code ? bridgeAgentBrief(code) : "";
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
+    <main className="paper min-h-screen w-full px-4 py-12"><div className="mx-auto max-w-3xl space-y-6">
       <WhopConnectionPill session={session} account={account} />
       <div>
         <h1 className="text-3xl font-bold">Connect your agent</h1>
@@ -219,7 +219,7 @@ export default function BridgeCodePage() {
               </ul>
             </section>
           )}
-          {account && !account.connected && <p className="flex items-start gap-2 text-amber-500"><Lock className="mt-0.5 h-4 w-4 shrink-0" />{account.errorCode === "NO_WHOP_ID" ? "Sign in with Whop (not the operator fallback) so your account can be linked to its credits." : account.error ?? "The bridge is not reachable yet."}</p>}
+          {account && !account.connected && <p className="flex items-start gap-2 text-amber-700"><Lock className="mt-0.5 h-4 w-4 shrink-0" />{account.errorCode === "NO_WHOP_ID" ? "Sign in with Whop (not the operator fallback) so your account can be linked to its credits." : account.error ?? "The bridge is not reachable yet."}</p>}
           {account && account.tokens.length > 0 && <div className="space-y-1 pt-2"><p className="font-medium">Connected agents</p>{account.tokens.map((t) => <p key={t.id} className="flex items-center justify-between gap-2 text-muted-foreground"><span>{t.active ? "Active" : "Dead"} · spent {t.spentCredits} of {t.budgetCredits} credits · expires {new Date(t.expiresAt).toLocaleDateString()}</span>{t.active && <Button size="sm" variant="ghost" onClick={() => revoke(t.id)}><ShieldOff className="mr-1 h-3.5 w-3.5" /> Revoke</Button>}</p>)}</div>}
         </CardContent>
       </Card>
@@ -241,7 +241,7 @@ export default function BridgeCodePage() {
               <Button variant="outline" onClick={() => copy("link", `https://whop.plunderandriffle.com/connect/${code}`)}>{copied === "link" ? "Copied" : "Copy agent link"}</Button>
             </div>
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-4 text-xs leading-relaxed">{instructions}</pre>
-            {agentConnected ? <p className="flex items-center gap-2 font-semibold text-emerald-500"><CheckCircle2 className="h-4 w-4" /> You&apos;re connected. Your agent is working for you — it shows up above under your credits.</p> : <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Waiting for your agent to connect… paste the message into it and send “start”.</p>}
+            {agentConnected ? <p className="flex items-center gap-2 font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> You&apos;re connected. Your agent is working for you — it shows up above under your credits.</p> : <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Waiting for your agent to connect… paste the message into it and send “start”.</p>}
             <Button variant="outline" onClick={generateCode} disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Fresh code (kills the old one)</Button>
           </>}
           <p className="text-muted-foreground">Give the code — or just the link — to your agent. The link shows the same instructions; viewing it does not use the code.</p>
@@ -257,7 +257,7 @@ export default function BridgeCodePage() {
           <Button onClick={generatePermanentConnection} disabled={permanentBusy}>Get my permanent connection</Button>
           {permanentBrief && <>
             <p>Give this brief to your Muse once. It claims a durable key and keeps it in its own secure storage — this connection does not expire weekly.</p>
-            <p className="text-amber-500">Anyone holding this brief can claim your key — give it only to your own agent.</p>
+            <p className="text-amber-700">Anyone holding this brief can claim your key — give it only to your own agent.</p>
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-4 text-xs leading-relaxed">{permanentBrief}</pre>
             <Button variant="outline" onClick={() => copy("permanent", permanentBrief)}>{copied === "permanent" ? "Copied" : "Copy permanent connection brief"}</Button>
           </>}
@@ -269,6 +269,6 @@ export default function BridgeCodePage() {
       </Card>
       {/* Moved from /muse-week at Dave's order (2026-11-28). */}
       <TelegramLinkCard />
-    </main>
+    </div></main>
   );
 }

@@ -58,7 +58,7 @@ const beats: Beat[] = [
       <div className="space-y-2">
         <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5 text-sm">
           <span className="truncate font-mono text-[13px]">whop.plunderandriffle.com/connect/…</span>
-          <span className="ml-2 flex shrink-0 items-center gap-1 font-semibold text-emerald-500"><Check className="size-3.5" /> Copied</span>
+          <span className="ml-2 flex shrink-0 items-center gap-1 font-semibold text-emerald-600"><Check className="size-3.5" /> Copied</span>
         </div>
         <div className="rounded-lg bg-secondary px-3 py-2.5 text-[13px]">
           <strong>Your agent:</strong> You&apos;re connected. I work on your accounts, on your credits — and nothing goes out without your yes.
@@ -103,7 +103,7 @@ export function StoryboardStage() {
           <div aria-hidden="true" className="absolute -left-[13px] top-[22%] h-[14%] w-1 rounded-[3px] bg-[#2c2c2e]" />
           <div aria-hidden="true" className="absolute -left-[13px] top-[calc(22%_+_14%_+_8px)] h-[14%] w-1 rounded-[3px] bg-[#2c2c2e]" />
           <div aria-hidden="true" className="absolute -right-[13px] top-[28%] h-[18%] w-1 rounded-[3px] bg-[#2c2c2e]" />
-          <div className="relative h-full w-full overflow-hidden rounded-[44px] border-[10px] border-[#1c1c1e] bg-black shadow-[0_0_0_1px_#3a3a3c,0_30px_80px_rgba(0,0,0,0.8),inset_0_0_0_1px_#48484a]">
+          <div className="relative h-full w-full overflow-hidden rounded-[44px] border-[10px] border-[#1c1c1e] bg-black shadow-[0_0_0_1px_#3a3a3c,0_24px_60px_rgba(16,20,24,0.28),inset_0_0_0_1px_#48484a]">
             <div aria-hidden="true" className="absolute left-1/2 top-[10px] z-30 h-[26px] w-[36%] -translate-x-1/2 rounded-[20px] bg-[#1c1c1e]" />
             <div className="flex h-full flex-col overflow-hidden rounded-[34px] bg-card">
               <div className="border-b border-border px-4 pb-3.5 pt-10 text-[13px] font-semibold">

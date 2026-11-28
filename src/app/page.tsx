@@ -64,9 +64,27 @@ const faqs = [
   },
 ];
 
+const poweredBy = [
+  { name: "Muse", role: "your agent, the workhouse" },
+  { name: "Whop", role: "the front door" },
+  { name: "Plunder & Riffle", role: "the engine" },
+  { name: "Opus", role: "the hard critique" },
+  { name: "Fable", role: "the creative angle" },
+  { name: "Codex", role: "the builder" },
+];
+
+function Ribbon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1200 36" preserveAspectRatio="none" className="mt-14 h-9 w-full">
+      <path d="M0 22 C 150 4, 300 34, 450 16 S 750 4, 900 20 S 1100 30, 1200 12" fill="none" stroke="#e8a33d" strokeWidth="5" strokeLinecap="round" />
+      <path d="M0 30 C 200 14, 380 36, 580 22 S 900 10, 1200 26" fill="none" stroke="#147d7a" strokeWidth="3" strokeLinecap="round" opacity="0.65" />
+    </svg>
+  );
+}
+
 function StartButton({ compact = false }: { compact?: boolean }) {
   return (
-    <Button asChild size="lg" className={compact ? "h-10 rounded-lg px-4 font-semibold" : "h-12 rounded-lg px-7 text-base font-semibold"}>
+    <Button asChild size="lg" className={compact ? "h-10 rounded-full px-5 font-semibold shadow-[var(--de-shadow-soft)]" : "h-14 rounded-full px-9 text-base font-bold shadow-[var(--de-shadow-soft)]"}>
       <Link href="/build">Start your agent</Link>
     </Button>
   );
@@ -74,6 +92,7 @@ function StartButton({ compact = false }: { compact?: boolean }) {
 
 export default function HomePage() {
   return (
+    <div className="paper min-h-screen w-full">
     <div className="mx-auto w-full max-w-[1180px] px-5 pb-[72px]">
       <RefStash />
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
@@ -90,7 +109,7 @@ export default function HomePage() {
       <main>
         <div className="grid items-center gap-10 pt-11 md:grid-cols-[1.05fr_0.95fr] md:gap-11">
           <div>
-            <h1 className="font-display text-[34px] leading-[1.05] font-extrabold tracking-tight md:text-[44px]">
+            <h1 className="font-display text-[40px] leading-[1.02] font-extrabold tracking-tight md:text-[56px]">
               Your marketing stops every time you get busy.
             </h1>
             <p className="mt-4 max-w-[56ch] text-lg text-muted-foreground">
@@ -98,7 +117,7 @@ export default function HomePage() {
             </p>
             <div className="mt-6"><StartButton /></div>
             <p className="mt-3 text-sm text-muted-foreground">Free to join on Whop. Set up in one sitting.</p>
-            <p className="mt-5 inline-block rounded-3xl border border-accent/30 bg-accent/10 px-3 py-1.5 text-[13px] font-semibold text-foreground">
+            <p className="mt-5 inline-block rounded-full border border-accent/40 bg-white px-4 py-1.5 text-[13px] font-semibold text-foreground shadow-[var(--de-shadow-soft)]">
               For small businesses of one to five people — where you&apos;re the marketing department
             </p>
             <p className="mt-5 text-sm text-muted-foreground">
@@ -108,11 +127,26 @@ export default function HomePage() {
           <StoryboardStage />
         </div>
 
+        <section aria-label="Powered by" className="mt-16">
+          <h2 className="text-center font-mono text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">Powered by</h2>
+          <ul className="mt-4 flex flex-wrap items-stretch justify-center gap-2.5">
+            {poweredBy.map((item) => (
+              <li key={item.name} className="flex items-baseline gap-2 rounded-full border border-border bg-white py-2.5 pr-5 pl-5 shadow-[var(--de-shadow-soft)]">
+                <span className="font-display text-[15px] font-extrabold whitespace-nowrap">{item.name}</span>
+                <span className="text-[13px] whitespace-nowrap text-muted-foreground">{item.role}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-center text-[13px] text-muted-foreground">The stack behind your agent — Muse does the work, Whop brings the people, the Panel sharpens it, Codex builds it, P&amp;R runs it.</p>
+        </section>
+
+        <Ribbon />
+
         <section id="how-it-works" className="mt-[72px]">
           <h2 className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">How it works</h2>
           <ol className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step.title} className="rounded-[10px] border border-border bg-card p-[22px]">
+              <li key={step.title} className="rounded-3xl border border-border bg-card p-[22px] shadow-[var(--de-shadow-soft)]">
                 <span aria-hidden="true" className="font-display text-sm font-extrabold text-primary">0{index + 1}</span>
                 <h3 className="mt-2 font-display text-[19px] font-extrabold">{step.title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{step.body}</p>
@@ -128,7 +162,7 @@ export default function HomePage() {
           <h2 className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">The deal, plainly</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {trust.map((item) => (
-              <div key={item.title} className="rounded-[10px] border border-border bg-card p-[22px]">
+              <div key={item.title} className="rounded-3xl border border-border bg-card p-[22px] shadow-[var(--de-shadow-soft)]">
                 <h3 className="font-display text-[17px] font-extrabold leading-snug">{item.title}</h3>
                 <p className="mt-1.5 text-sm text-muted-foreground">{item.body}</p>
               </div>
@@ -140,7 +174,7 @@ export default function HomePage() {
           <h2 className="text-center font-display text-[26px] font-extrabold">Questions</h2>
           <div className="mt-6 space-y-3">
             {faqs.map((faq) => (
-              <details key={faq.q} className="group rounded-[10px] border border-border bg-card px-5 py-4">
+              <details key={faq.q} className="group rounded-3xl border border-border bg-card px-5 py-4 shadow-[var(--de-shadow-soft)]">
                 <summary className="cursor-pointer list-none font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
                   {faq.q}
                 </summary>
@@ -150,12 +184,13 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mt-20 rounded-[10px] border border-border bg-card px-5 py-12 text-center">
+        <section className="mt-20 rounded-[32px] bg-[var(--de-ink)] px-5 py-12 text-center text-[var(--de-ink-on-dark)]">
           <h2 className="font-display text-[30px] leading-tight font-extrabold">Busy is not a marketing plan.</h2>
-          <p className="mt-2.5 mb-6 text-muted-foreground">Your agent is. It sets itself up — you just approve what it makes.</p>
+          <p className="mt-2.5 mb-6 text-[var(--de-steel-on-dark)]">Your agent is. It sets itself up — you just approve what it makes.</p>
           <StartButton />
         </section>
       </main>
+    </div>
     </div>
   );
 }
