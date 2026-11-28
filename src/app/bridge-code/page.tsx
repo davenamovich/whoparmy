@@ -106,6 +106,17 @@ export default function BridgeCodePage() {
     if (gate === "open") void loadPermanentStatus().finally(() => setPermanentBusy(false));
   }, [gate, loadPermanentStatus]);
 
+  const agentConnected = Boolean(account?.tokens.some((t) => t.active));
+
+  // Reach-style waiting state: while a pairing code is out and no agent has
+  // claimed it yet, quietly re-check the account so "You're connected"
+  // appears on this screen without a manual reload.
+  useEffect(() => {
+    if (!code || agentConnected) return;
+    const t = setInterval(() => { void loadAccount(); }, 8000);
+    return () => clearInterval(t);
+  }, [code, agentConnected, loadAccount]);
+
   const generateCode = async () => {
     setBusy(true);
     try {
@@ -118,7 +129,7 @@ export default function BridgeCodePage() {
       setCopied(null);
       await loadAccount();
     } catch (err) {
-      toast({ title: "Bridge code failed", description: err instanceof Error ? err.message : "Try again", variant: "destructive" });
+      toast({ title: "Pairing code failed", description: err instanceof Error ? err.message : "Try again", variant: "destructive" });
     } finally { setBusy(false); }
   };
 
@@ -171,8 +182,8 @@ export default function BridgeCodePage() {
   if (gate === "teaser") return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
       <WhopConnectionPill session={session} account={account} />
-      <h1 className="text-3xl font-bold">Your bridge code</h1>
-      <p className="text-muted-foreground">Any AI agent you use — Muse, ChatGPT, or another — connects to your Plunder &amp; Riffle account with this code, on your own credits.</p>
+      <h1 className="text-3xl font-bold">Connect your agent</h1>
+      <p className="text-muted-foreground">Step 1 of 2 — sign in with Whop, then your pairing code connects any AI agent you use — Muse, ChatGPT, or another — to your Plunder &amp; Riffle account, on your own credits.</p>
       <Button asChild><a href="/api/auth/whop?next=/bridge-code">Connect with Whop</a></Button>
     </main>
   );
@@ -181,7 +192,10 @@ export default function BridgeCodePage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-12">
       <WhopConnectionPill session={session} account={account} />
-      <h1 className="text-3xl font-bold">Your bridge code</h1>
+      <div>
+        <h1 className="text-3xl font-bold">Connect your agent</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Step 1 of 2 — add Plunder &amp; Riffle to your agent with your pairing code. Step 2 happens in your agent: it says what this is, waits for your yes, and sets itself up.</p>
+      </div>
       <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Lock className="h-5 w-5" /> Your credits</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -206,21 +220,28 @@ export default function BridgeCodePage() {
             </section>
           )}
           {account && !account.connected && <p className="flex items-start gap-2 text-amber-500"><Lock className="mt-0.5 h-4 w-4 shrink-0" />{account.errorCode === "NO_WHOP_ID" ? "Sign in with Whop (not the operator fallback) so your account can be linked to its credits." : account.error ?? "The bridge is not reachable yet."}</p>}
-          {account && account.tokens.length > 0 && <div className="space-y-1 pt-2"><p className="font-medium">Bridge tokens</p>{account.tokens.map((t) => <p key={t.id} className="flex items-center justify-between gap-2 text-muted-foreground"><span>{t.active ? "Active" : "Dead"} · spent {t.spentCredits} of {t.budgetCredits} credits · expires {new Date(t.expiresAt).toLocaleDateString()}</span>{t.active && <Button size="sm" variant="ghost" onClick={() => revoke(t.id)}><ShieldOff className="mr-1 h-3.5 w-3.5" /> Revoke</Button>}</p>)}</div>}
+          {account && account.tokens.length > 0 && <div className="space-y-1 pt-2"><p className="font-medium">Connected agents</p>{account.tokens.map((t) => <p key={t.id} className="flex items-center justify-between gap-2 text-muted-foreground"><span>{t.active ? "Active" : "Dead"} · spent {t.spentCredits} of {t.budgetCredits} credits · expires {new Date(t.expiresAt).toLocaleDateString()}</span>{t.active && <Button size="sm" variant="ghost" onClick={() => revoke(t.id)}><ShieldOff className="mr-1 h-3.5 w-3.5" /> Revoke</Button>}</p>)}</div>}
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><KeyRound className="h-5 w-5" /> Your bridge code</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><KeyRound className="h-5 w-5" /> Your pairing code</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
-          {!code ? <><p>This code works once, expires in 24 hours, and generating a fresh one kills the previous unused code.</p><Button onClick={generateCode} disabled={busy || !account?.connected}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Generate my bridge code</Button></> : <>
-            <p className="break-all font-mono text-2xl font-bold">{code}</p>
+          <ol className="list-none space-y-1.5">
+            <li><strong>1.</strong> Copy the message below.</li>
+            <li><strong>2.</strong> Paste it into your agent and send <strong>“start”</strong>.</li>
+            <li><strong>3.</strong> Your agent speaks first — it says what Plunder &amp; Riffle is, waits for your yes, then sets itself up and tells you what&apos;s left.</li>
+          </ol>
+          {!code ? <><p>This code works once, expires in 24 hours, and generating a fresh one kills the previous unused code.</p><Button onClick={generateCode} disabled={busy || !account?.connected}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Generate my pairing code</Button></> : <>
+            <p className="text-muted-foreground">Your code is</p>
+            <p className="break-all font-mono text-3xl font-bold tracking-[0.12em]">{code}</p>
             <p className="text-muted-foreground">Expires {expiresAt ? new Date(expiresAt).toLocaleString() : "in 24 hours"} · budget {budgetCredits ?? "—"} credits</p>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => copy("code", code)}>{copied === "code" ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied === "code" ? "Copied" : "Copy code"}</Button>
+              <Button onClick={() => copy("instructions", instructions)}>{copied === "instructions" ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied === "instructions" ? "Copied — now paste it to your agent" : "Copy the message for my agent"}</Button>
+              <Button variant="outline" onClick={() => copy("code", code)}>{copied === "code" ? "Copied" : "Copy code only"}</Button>
               <Button variant="outline" onClick={() => copy("link", `https://whop.plunderandriffle.com/connect/${code}`)}>{copied === "link" ? "Copied" : "Copy agent link"}</Button>
-              <Button variant="outline" onClick={() => copy("instructions", instructions)}>{copied === "instructions" ? "Copied" : "Copy instructions for my agent"}</Button>
             </div>
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-4 text-xs leading-relaxed">{instructions}</pre>
+            {agentConnected ? <p className="flex items-center gap-2 font-semibold text-emerald-500"><CheckCircle2 className="h-4 w-4" /> You&apos;re connected. Your agent is working for you — it shows up above under your credits.</p> : <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Waiting for your agent to connect… paste the message into it and send “start”.</p>}
             <Button variant="outline" onClick={generateCode} disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Fresh code (kills the old one)</Button>
           </>}
           <p className="text-muted-foreground">Give the code — or just the link — to your agent. The link shows the same instructions; viewing it does not use the code.</p>
