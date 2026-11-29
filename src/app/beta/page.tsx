@@ -86,13 +86,13 @@ export default function BetaPage() {
       <main className="paper min-h-screen w-full">
         <div className="mx-auto max-w-6xl px-5 py-8">
           <header className="flex items-center justify-between border-b border-border pb-5">
-            <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-primary">&amp;</span> RIFFLE</a>
+            <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-amber-700">&amp;</span> RIFFLE</a>
             <a href={CONNECT} className="font-semibold text-accent underline">Continue with Whop</a>
           </header>
 
           <section className="py-14 md:py-20">
             <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--de-teal-dark)] uppercase">Plunder &amp; Riffle — Open Beta</p>
-            <h1 className="mt-6 max-w-4xl font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">Your business, worked on from <span className="text-primary">Day 0.</span></h1>
+            <h1 className="mt-6 max-w-4xl font-display text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">Your business, worked on from <span className="text-amber-700">Day 0.</span></h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">We are the test: Plunder &amp; Riffle itself is the offer under test. Bring a business. Choose Muse for a Day 0 build, or Agent37 to have your business researched and your standing brief loaded when your instance is provisioned.</p>
             <div className="mt-6 max-w-2xl"><JoeSays>We&apos;re the test, friend — the real thing, tried in the open, numbers and all. Bring a business, pick your door, and the work starts Day 0. I&apos;ll walk you through it.</JoeSays></div>
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -157,7 +157,7 @@ export default function BetaPage() {
             <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">Muse isn&apos;t everywhere yet. That doesn&apos;t shut you out — it just picks your door.</p>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               <div className={card}>
-                <span className="inline-block rounded-full border border-primary px-3 py-1 font-mono text-[11px] font-medium tracking-[0.12em] text-primary">MUSE — 7 COUNTRIES</span>
+                <span className="inline-block rounded-full border border-amber-700 px-3 py-1 font-mono text-[11px] font-medium tracking-[0.12em] text-amber-700">MUSE — 7 COUNTRIES</span>
                 <h3 className="mt-4 text-2xl font-bold">Start with Muse</h3>
                 <p className={note}>If Muse is live where you live, this is your door: your own Muse, set up on Day 0 through the bridge. Muse is live in:</p>
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Countries where Muse is available">
@@ -215,7 +215,7 @@ export default function BetaPage() {
     <main className="paper min-h-screen w-full">
       <div className="mx-auto max-w-6xl px-5 py-8">
         <header className="flex justify-between">
-          <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-primary">&amp;</span> RIFFLE</a>
+          <a href="/" className="font-display text-xs font-extrabold tracking-[0.14em]">PLUNDER <span className="text-amber-700">&amp;</span> RIFFLE</a>
           <span className="text-sm text-muted-foreground">Signed in with Whop</span>
         </header>
 
