@@ -306,7 +306,7 @@ export default function BetaPage() {
               {t ? (
                 <>
                   <p className={note}>Fuel: {t.fuelUsed.toLocaleString()} / {t.fuelGranted.toLocaleString()} used · Bounty: {t.bountyUsed.toLocaleString()} / {t.bountyGranted.toLocaleString()} used</p>
-                  <p className="mt-2 text-sm">Bounty unlock: {t.bountyUnlocked ? "Day 0 verified — 10M unlocked" : t.lane === "agent37" ? "The 10M bounty unlocks on a human-verified Day 0 build" : "Record a Facebook Page and at least one post"}</p>
+                  <p className="mt-2 text-sm">Bounty unlock: {t.bountyUnlocked ? "Day 0 verified — 10M unlocked" : t.lane === "agent37" ? "The 10M bounty unlocks on a human-verified Day 0 build" : "Your Muse creates your niche Facebook Page and first posts — the house verifies Day 0"}</p>
                   <p className="mt-2 text-sm">Panel: {panelOpen ? "Unlocked" : t.bountyUnlocked ? "Acknowledge the panel cost to unlock" : "Locked until bounty unlock"} · Core Skills: {panelOpen ? "Unlocked" : "Locked until Panel"}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {!t.bountyUnlocked ? null : !t.panelCostAckAt ? (
@@ -356,35 +356,23 @@ export default function BetaPage() {
           {t && t.lane !== "agent37" ? (
             <section className={`mt-4 ${card}`}>
               <h2 className={h2}>Day 0 · Your niche Facebook Page</h2>
-              <p className={note}>The universal deliverable: a Facebook Page for your niche, with first posts live. Recording it here (with at least one post) unlocks the 10M bounty.</p>
-              <div className="mt-4 grid gap-3 md:grid-cols-3">
-                <Input placeholder="Page name" value={f.pageName ?? t.pageName ?? ""} onChange={set("pageName")} />
-                <Input placeholder="Facebook Page URL" value={f.pageUrl ?? t.facebookPageUrl ?? ""} onChange={set("pageUrl")} />
-                <Input placeholder="Posts posted (count)" type="number" value={f.posts ?? String(t.postsPosted ?? 0)} onChange={set("posts")} />
-              </div>
-              <Button className="mt-4" disabled={busy === "day0"} onClick={() => run("day0", () => api("day0", { facebookPageRecorded: Boolean(f.pageUrl ?? t.facebookPageUrl), facebookPageUrl: f.pageUrl ?? t.facebookPageUrl ?? "", pageName: f.pageName ?? t.pageName, postsPosted: Number(f.posts ?? t.postsPosted ?? 0) }))}>Record Day 0</Button>
+              <p className={note}>Your Muse creates this page — a Facebook Page for your niche, with the first posts live. That&apos;s Muse&apos;s job, not yours: there is nothing here for you to build or record. When the page is live, the house verifies Day 0 and the 10M bounty unlocks.</p>
+              {t.facebookPageUrl || t.pageName ? (
+                <p className="mt-3 text-sm">{t.pageName ? <>{t.pageName} · </> : null}{t.facebookPageUrl ? <a href={t.facebookPageUrl} className="font-semibold text-accent underline" target="_blank" rel="noreferrer">View the page</a> : null} · {t.postsPosted} post(s) live</p>
+              ) : (
+                <p className={note}>Not created yet — your Muse builds it as part of your Day 0 setup.</p>
+              )}
+              {t.day0VerifiedAt ? <p className={note}>Day 0 verified by the house on {new Date(t.day0VerifiedAt).toLocaleDateString("en-US")} — the 10M bounty is unlocked.</p> : null}
             </section>
           ) : null}
 
           <section className={`mt-4 ${card}`}>
             <h2 className={h2}>Campaigns &amp; task board</h2>
-            <p className={note}>Micro-tasks pay from the campaign pool on an approved report. Bounty floor $0.20. Funding a pool is a record here — no payment is processed.</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-4">
-              <Input placeholder="Company" value={f.company ?? ""} onChange={set("company")} />
-              <Input placeholder="Product / offer" value={f.product ?? ""} onChange={set("product")} />
-              <Input placeholder="Pool (cents)" type="number" value={f.pool ?? ""} onChange={set("pool")} />
-              <Button disabled={busy === "campaign"} onClick={() => run("campaign", () => api("campaign", { company: f.company ?? "", product: f.product ?? "", brandName: f.company ?? "", fundedCents: Number(f.pool ?? 0), defaultBountyCents: 20 }))}>Create campaign</Button>
-            </div>
+            <p className={note}>Micro-tasks pay from the campaign pool on an approved report. Bounty floor $0.20. The tasks here are Muse&apos;s work — Muse writes them from the campaign and the research. You are never asked to invent tasks your Muse is going to do: claim one and your agent does it, and the report is the proof. Funding a pool is a record here — no payment is processed.</p>
             {data.campaigns.map((cmp) => (
               <article key={cmp.id} className="mt-4 border-t border-border/60 pt-4">
                 <h3 className="font-bold">{cmp.brandName} · {cmp.product}</h3>
                 <p className="text-sm text-muted-foreground">Pool ${(cmp.fundedCents / 100).toFixed(2)} · {cmp.tasks.length} tasks</p>
-                <div className="mt-3 grid gap-3 md:grid-cols-4">
-                  <Input placeholder="Task title" value={f[`tt-${cmp.id}`] ?? ""} onChange={set(`tt-${cmp.id}`)} />
-                  <Input placeholder="Bounty (cents, ≥20)" type="number" value={f[`tb-${cmp.id}`] ?? ""} onChange={set(`tb-${cmp.id}`)} />
-                  <Input placeholder="Slots" type="number" value={f[`ts-${cmp.id}`] ?? "1"} onChange={set(`ts-${cmp.id}`)} />
-                  <Button size="sm" variant="outline" disabled={busy === cmp.id} onClick={() => run(cmp.id, () => api("task", { campaignId: cmp.id, title: f[`tt-${cmp.id}`] ?? "", bountyCents: Number(f[`tb-${cmp.id}`] ?? 20), slots: Number(f[`ts-${cmp.id}`] ?? 1) }))}>Add task</Button>
-                </div>
               </article>
             ))}
             <h3 className="mt-6 font-bold">Open tasks</h3>
