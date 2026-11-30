@@ -88,8 +88,11 @@ function ByokPill({ account }: { account: BridgeAccount | null }) {
         ))}
       </ul>
       {!full && missing.length > 0 && (
-        <p className="text-muted-foreground">Still to save: {missing.join(", ")} — ask your agent to save them, or add them on the engine&apos;s Hub Keys page.</p>
+        <p className="text-muted-foreground">Still to save: {missing.join(", ")} — add them yourself on <a className="font-medium text-foreground underline underline-offset-2" href="/keys">Your keys</a>. Your agent never has to handle them.</p>
       )}
+      <p>
+        <Button size="sm" variant="outline" asChild><a href="/keys"><KeyRound className="mr-2 h-4 w-4" /> Enter your keys</a></Button>
+      </p>
     </div>
   );
 }

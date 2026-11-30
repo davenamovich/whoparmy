@@ -13,6 +13,8 @@ import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byo
 import type { ByokRewards } from "@/lib/byok-reward";
 import { syncByokRewards } from "@/lib/byok-reward-server";
 import { claimFreeDay, getFreeDay, getFreeDayForUser } from "@/lib/free-day-server";
+import { verifyProviderKey, type KeyVerifyResult } from "@/lib/bridge-key-verify";
+import type { PasteProvider } from "@/lib/bridge-key-save";
 import { MarketplaceError } from "@/lib/marketplace-server";
 export type { BridgeByokView } from "@/lib/bridge-byok";
 
@@ -417,6 +419,36 @@ function resultPayload(reply: McpReply): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Save one of the member's own provider keys on their engine record
+ * (Dave, 2026-11-30 — the /keys page). The member pasted the key in
+ * their browser on this app; it arrives here from the signed-in
+ * member's own API route and goes straight into the engine's
+ * save_my_key on the member's derived key. The value is never logged,
+ * never stored in this app's DB, and never returned — the result is
+ * the fresh BYOK state re-read via check_my_unlock, or null when the
+ * engine save did not land (the caller then reports the read-back
+ * state as it stands, never a guessed success).
+ */
+export async function saveMemberProviderKey(
+  user: User,
+  provider: PasteProvider,
+  value: string,
+): Promise<{ byok: BridgeByokView; verified: KeyVerifyResult } | null> {
+  const member = await getMemberEngineKey(user, { fresh: true });
+  const reply = await mcpCall(member.key, "tools/call", {
+    name: "save_my_key",
+    arguments: { provider, value },
+  });
+  if (reply.error || reply.result?.isError) return null;
+  const byok = await getMemberByok(member.key);
+  if (!byok) return null;
+  // Verify-on-save: one cheap live call to the provider with the key
+  // that was just saved, while the value is still in hand server-side.
+  const verified = await verifyProviderKey(provider, value);
+  return { byok, verified };
 }
 
 /** The member's live P&R balance on their own key (-1 = unlimited). */
