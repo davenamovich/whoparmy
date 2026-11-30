@@ -10,6 +10,7 @@ import { getGateState, getSessionOperator } from "@/lib/site-gate";
 import { isGateExempt } from "@/lib/gate-paths";
 import { PageViewBeacon } from "@/components/analytics/page-view-beacon";
 import { PostHogProvider } from "@/components/analytics/posthog-provider";
+import { prChatbotConfig } from "@/lib/pr-chatbot-config";
 
 // Self-hosted Geist fonts (latin variable woff2, downloaded 2026-11-16 from
 // Google Fonts). next/font/google fetches at build time, which fails on
@@ -113,6 +114,21 @@ export default async function RootLayout({
           {children}
         </NextIntlClientProvider>
         <Toaster />
+        {/* Live chat widget (Website Chatbot Pack, 2026-11-30): config first
+            (inline, runs during parse), then the deferred client from
+            /public — the defer guarantees the config is set before the
+            client executes. Not rendered on /gate, same rule as the i18n
+            dictionary above: the gate page carries nothing member-facing. */}
+        {pathname !== "/gate" && (
+          <>
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.PR_CHATBOT_CONFIG=${JSON.stringify(prChatbotConfig)};`,
+              }}
+            />
+            <script src="/pr-chatbot-live.js" defer />
+          </>
+        )}
       </body>
     </html>
   );
