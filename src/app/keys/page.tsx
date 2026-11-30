@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, ExternalLink, KeyRound, Loader2 } from "lucide-react";
 import { KEY_SLOTS, PASTE_PROVIDER_SPECS, PROVIDER_SAVED_FLAG, keyProgress, type PasteProvider } from "@/lib/bridge-key-save";
+import { Agent37Panel } from "@/components/keys/agent37-panel";
 
 /**
  * Your keys (Dave, 2026-11-30): the member-facing key-saving surface.
@@ -214,6 +215,8 @@ export default function KeysPage() {
             </Card>
           );
         })}
+
+        <Agent37Panel />
 
         <p className="text-sm text-muted-foreground">
           Back to <a className="font-medium underline underline-offset-2" href="/bridge-code">Connect your agent</a> — your BYOK light there reads this same state.
