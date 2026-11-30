@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apexRedirectUrl } from "@/lib/host-redirect";
 
 /**
  * Two jobs:
@@ -125,6 +126,11 @@ const SESSION_COOKIE_NAME = "pr_session";
 
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
+  // Domain flip (2026-11-30): page requests on the legacy whop subdomain
+  // 301 to the same path on the apex. /api/* is exempt inside the helper —
+  // bridge + webhook machine traffic keeps working on the old host.
+  const apexUrl = apexRedirectUrl(req.headers.get("host"), path, req.nextUrl.search);
+  if (apexUrl) return NextResponse.redirect(apexUrl, 301);
   // POST /api/apps (Slice 3) authenticates inside the handler —
   // session cookie OR a member's bridge bearer token (prb_…), the
   // same own-credential class as /api/bridge/mcp. Only that exact
