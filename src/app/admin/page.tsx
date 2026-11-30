@@ -11,6 +11,7 @@ import { RotatorSummaryCard } from "@/components/admin/rotator-summary-card";
 import { SettlementsCard } from "@/components/admin/settlements-card";
 import { BarryRotatorCard } from "@/components/admin/barry-rotator-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MemberLookupPanel } from "@/components/admin/member-lookup-panel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,6 +90,8 @@ export default async function AdminPage() {
       </header>
 
       <p className="mb-6 text-sm"><a className="underline" href="/admin/analytics">Open first-party analytics</a></p>
+
+      <MemberLookupPanel />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (

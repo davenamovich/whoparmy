@@ -137,7 +137,9 @@ export function AdminPanel({ gate, stacks }: { gate: GateState; stacks: StackRow
         </CardContent>
       </Card>
 
-      <GrantCredits />
+      <div id="grant-credits">
+        <GrantCredits />
+      </div>
 
       <Card>
         <CardContent className="pt-6">
