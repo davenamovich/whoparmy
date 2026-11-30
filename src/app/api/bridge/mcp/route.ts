@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { canUseForMcp, tokenKind } from "@/lib/update-token-core";
 import { BridgeError, hasLinkedCreditAccount, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { CLIP_TOOLS, callClipTool, isClipTool } from "@/lib/clips/tools";
+import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/tools";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -88,13 +89,21 @@ export async function POST(req: NextRequest) {
       // and never mix.
       const proxied = (await proxyToolsList(session)) as { tools?: unknown[] };
       const clipTools = session.scope === "clips" ? CLIP_TOOLS : [];
-      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...clipTools] });
+      // The Support Desk family is local too, and rides every non-clips
+      // connection: an agent with a problem should never need a second
+      // door to ask for help. (The formal standalone connection lives at
+      // /api/support/mcp on the same handlers.)
+      const supportTools = session.scope === "clips" ? [] : SUPPORT_TOOLS;
+      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...clipTools, ...supportTools] });
     }
     if (method === "tools/call") {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
       const name = typeof params.name === "string" ? params.name : "";
       if (!name) return rpcError(id, -32602, "Missing tool name");
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
+      if (isSupportTool(name)) {
+        return rpcResult(id, await callSupportTool(session.user, name, args, session.scope, session.tokenId));
+      }
       if (isClipTool(name)) {
         // Clip tools are local and were previously dispatched for ANY
         // bridge session with no scope or eligibility check at all.

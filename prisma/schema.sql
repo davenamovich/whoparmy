@@ -1693,3 +1693,19 @@ CREATE UNIQUE INDEX "BetaSkillCheck_testerId_skillKey_key" ON "BetaSkillCheck"("
 CREATE TABLE "BetaMeme" ("id" TEXT NOT NULL PRIMARY KEY,"testerId" TEXT NOT NULL,"campaignId" TEXT,"imageUrl" TEXT NOT NULL DEFAULT '',"caption" TEXT NOT NULL DEFAULT '',"status" TEXT NOT NULL DEFAULT 'submitted',"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "BetaMeme_testerId_fkey" FOREIGN KEY ("testerId") REFERENCES "BetaTester"("id") ON DELETE CASCADE,CONSTRAINT "BetaMeme_campaignId_fkey" FOREIGN KEY ("campaignId") REFERENCES "BetaCampaign"("id") ON DELETE SET NULL);
 CREATE TABLE "BetaPagePost" ("id" TEXT NOT NULL PRIMARY KEY,"testerId" TEXT NOT NULL,"caption" TEXT NOT NULL DEFAULT '',"link" TEXT,"status" TEXT NOT NULL DEFAULT 'queued',"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "BetaPagePost_testerId_fkey" FOREIGN KEY ("testerId") REFERENCES "BetaTester"("id") ON DELETE CASCADE);
 
+CREATE TABLE "SupportTicket" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "problem" TEXT NOT NULL,
+    "diagnostics" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'open',
+    "reply" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "repliedAt" DATETIME,
+    CONSTRAINT "SupportTicket_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX "SupportTicket_code_key" ON "SupportTicket"("code");
+CREATE INDEX "SupportTicket_userId_idx" ON "SupportTicket"("userId");
+CREATE INDEX "SupportTicket_status_idx" ON "SupportTicket"("status");

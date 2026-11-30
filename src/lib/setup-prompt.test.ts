@@ -428,6 +428,23 @@ describe("composeEnginePrompt v3", () => {
     assert.match(step9, /Creating from scratch is the last resort/);
   });
 
+  it("carries the Support section: bridge-only rule, the formal support MCP connection, and the diagnose-first drill", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    assert.match(p, /## Support — if anything goes wrong/);
+    assert.ok(p.indexOf("## Support — if anything goes wrong") > p.indexOf("## Starimg — instructions for you, Muse"));
+    assert.ok(p.indexOf("## Support — if anything goes wrong") < p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)"));
+    const s = p.slice(p.indexOf("## Support — if anything goes wrong"), p.indexOf("## Step 5 — Unlock the Panel"));
+    assert.match(s, /You never need a raw P&R API key/);
+    assert.match(s, /new accounts go through the bridge/);
+    assert.match(s, /https:\/\/whop\.plunderandriffle\.com\/api\/support\/mcp/);
+    assert.match(s, /the same token this connection already uses, no new key/);
+    assert.match(s, /support_diagnose/);
+    assert.match(s, /support_report/);
+    assert.match(s, /support_reply_check/);
+    assert.match(s, /call support_diagnose first/);
+    assert.match(s, /never a key value/);
+  });
+
   it("gives Step 1 the honest Mnemos fallback where the save is asked", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));

@@ -34,6 +34,7 @@ model User {
   telegramPairCodes      TelegramPairCode[]
   bridgeTokens           BridgeToken[]
   bridgeUpdateTokens     BridgeUpdateToken[]
+  supportTickets         SupportTicket[]
   researchJobs           ResearchJob[]
   videoJobs              VideoJob[]
   engineLinks            EngineLink[]
@@ -927,6 +928,28 @@ model BridgeToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// One support ticket filed by a member's agent through the support tools
+// (bridge family + the formal /api/support/mcp connection). Diagnostics
+// is a JSON snapshot of saved/not-saved state at filing time — it never
+// carries a key or token value.
+model SupportTicket {
+  id          String    @id @default(cuid())
+  userId      String
+  code        String    @unique
+  problem     String
+  diagnostics String?
+  status      String    @default("open") // open | answered | closed
+  reply       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  repliedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
 }
 
 // Permanent update-only bridge credential (pru_…). Only its SHA-256 is stored.
