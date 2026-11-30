@@ -162,6 +162,16 @@ describe("composeEnginePrompt v3", () => {
     assert.match(p, /Secure entry is the secure entry card Muse presents; you type or paste your key on that card only; it goes to secure storage and is never shown back\./);
   });
 
+  it("captures each member's own referral link in the sitting its account is created", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    const links = p.slice(p.indexOf("### 1. Your links"), p.indexOf("### 2. Your thinking key"));
+    assert.match(links, /Agent37 link is captured at the Agent37 unlock[\s\S]*Fish Audio link at the Fish unlock[\s\S]*DH Media comes later[\s\S]*step "salarium"/);
+    const agent37 = p.slice(p.indexOf("### 4. Your own agent (Agent37)"), p.indexOf("### 5. Fish Audio"));
+    assert.match(agent37, /account was created in this sitting[\s\S]*save_my_offer \(step "agent37_ref"\)/);
+    const fish = p.slice(p.indexOf("### 5. Fish Audio"), p.indexOf("\n## ", p.indexOf("### 5. Fish Audio") + 8));
+    assert.match(fish, /account was created in this sitting[\s\S]*save_my_offer \(step "fishaudio"\)/);
+  });
+
   it("puts Unlock 1 through the referrer, own-link, house-link, then paste fallback ladder", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     const start = p.indexOf("### 1. Your links");
