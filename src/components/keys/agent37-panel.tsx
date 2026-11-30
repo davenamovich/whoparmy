@@ -211,7 +211,17 @@ export function Agent37Panel() {
             )}
 
             <div className="space-y-1">
-              <label htmlFor="a37-bottoken" className="font-medium">BotFather token</label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="a37-bottoken" className="font-medium">BotFather token</label>
+                <a
+                  className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-sm font-medium hover:bg-accent"
+                  href="https://t.me/BotFather"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open BotFather <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
               <Input
                 id="a37-bottoken"
                 type="password"
@@ -220,7 +230,7 @@ export function Agent37Panel() {
                 value={botToken}
                 onChange={(e) => setBotToken(e.target.value)}
               />
-              <p className="text-muted-foreground">Write-only: it goes straight into the new machine's environment and is never shown back.</p>
+              <p className="text-muted-foreground">One tap opens BotFather in Telegram: send /newbot, name your bot, and paste the token it gives you here. Write-only: it goes straight into the new machine's environment and is never shown back.</p>
             </div>
 
             {!status?.ownKey.saved && (
