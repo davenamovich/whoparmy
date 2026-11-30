@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     q: "What if my agent can't use a pairing code?",
-    a: "The same screen offers a permanent connection brief for your Muse, and a copyable agent link that shows the same instructions. One of the three doors fits every agent.",
+    a: "The same screen offers a copyable agent link that shows the same instructions — either way lands on the same bridge connection. (The older permanent connection, where an agent held a durable key itself, is retired for new accounts; members who already have one keep it.)",
   },
   {
     q: "Do I have to do anything after setup?",

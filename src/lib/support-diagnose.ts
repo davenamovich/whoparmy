@@ -106,7 +106,7 @@ export function diagnoseSupport(facts: SupportFacts): SupportDiagnosis {
     findings.push({
       title: "Wrong door — use the bridge",
       detail:
-        "New accounts connect through the bridge, not with a raw P&R API key. The member gets a pairing code (or the permanent connection) at https://whop.plunderandriffle.com/bridge-code and the agent connects to the bridge MCP at https://whop.plunderandriffle.com/api/bridge/mcp with its bridge token. The member's engine key stays server-side and is never handed to an agent.",
+        "New accounts connect through the bridge, not with a raw P&R API key — the permanent connection is retired for new accounts. The member gets a pairing code at https://whop.plunderandriffle.com/bridge-code and the agent connects to the bridge MCP at https://whop.plunderandriffle.com/api/bridge/mcp with its bridge token. The member's engine key stays server-side and is never handed to an agent.",
       owner: "agent",
     });
   }

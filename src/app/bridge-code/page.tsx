@@ -310,10 +310,15 @@ export default function BridgeCodePage() {
       <Card>
         <CardHeader><CardTitle className="text-lg">Permanent connection — for your Muse</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
+          {permanentStatus && !permanentStatus.active ? <>
+            <p className="font-medium">Retired for new accounts.</p>
+            <p className="text-muted-foreground">The permanent connection — a durable key your agent holds itself — is closed. Your agent connects through the bridge with the pairing code above; that one connection carries everything, including the Support Desk. Members who already hold a permanent connection keep it, and it shows here.</p>
+          </> : <>
           <p>{permanentStatus?.active
             ? (permanentStatus.createdAt ? `Active since ${new Date(permanentStatus.createdAt).toLocaleDateString()}` : "Active")
-            : permanentStatus ? "Not set up yet" : permanentBusy ? "Checking status…" : "Could not read permanent connection status."}</p>
+            : permanentBusy ? "Checking status…" : "Could not read permanent connection status."}</p>
           <Button onClick={generatePermanentConnection} disabled={permanentBusy}>Get my permanent connection</Button>
+          </>}
           {permanentBrief && <>
             <p>Give this brief to your Muse once. It claims a durable key and keeps it in its own secure storage — this connection does not expire weekly.</p>
             <p className="text-amber-700">Anyone holding this brief can claim your key — give it only to your own agent.</p>
