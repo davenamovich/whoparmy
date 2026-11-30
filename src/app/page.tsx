@@ -103,6 +103,8 @@ export default function HomePage() {
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
           <Link href="/#outcomes" className="text-muted-foreground hover:text-foreground">Outcomes</Link>
           <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
+          <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Connect</Link>
+          <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Bridge</Link>
           <StartButton compact />
         </nav>
       </header>
@@ -118,6 +120,9 @@ export default function HomePage() {
             </p>
             <div className="mt-6"><StartButton /></div>
             <p className="mt-3 text-sm text-muted-foreground">Free to join on Whop. Set up in one sitting.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Connect your agent</Link> · <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Bridge &amp; pairing code</Link>
+            </p>
             <p className="mt-5 inline-block rounded-full border border-accent/40 bg-white px-4 py-1.5 text-[13px] font-semibold text-foreground shadow-[var(--de-shadow-soft)]">
               For small businesses of one to five people — where you&apos;re the marketing department
             </p>
@@ -155,7 +160,7 @@ export default function HomePage() {
             ))}
           </ol>
           <p className="mt-4 text-sm text-muted-foreground">
-            Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Get your pairing code</Link>
+            Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Connect your agent</Link> · <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Bridge &amp; pairing code</Link>
           </p>
         </section>
 
