@@ -37,8 +37,17 @@ const PUBLIC_API_PREFIXES = [
   // (x-battery-secret vs MARKETPLACE_BATTERY_SECRET), checked inside
   // the handler — same class as reconcile above.
   "/api/internal/marketplace/battery",
+  // Support Desk house API (2026-11-30): carries its own credential
+  // (x-support-secret vs SUPPORT_DESK_SECRET), checked inside the
+  // handler — same class as the battery drain above.
+  "/api/internal/support",
   "/api/bridge/exchange",
   "/api/bridge/mcp",
+  // Support Desk MCP (2026-11-30): the formal support connection —
+  // bridge-token auth inside the handler (verifyBridgeToken), same
+  // class as /api/bridge/mcp; the session floor must not block a
+  // member's Muse first.
+  "/api/support/mcp",
   // Marketplace submit/status (2026-11-24): bridge-token auth inside
   // the handlers (verifyAnyBridgeToken), same class as /api/bridge/mcp —
   // the session floor must not block a member's Muse first.
