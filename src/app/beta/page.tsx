@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SiteFooter } from "@/components/shell/site-footer";
+import { CopyBuildPrompt } from "@/components/spaces/copy-build-prompt";
 import { agent37SwitchAction, enrollLane, type BetaLane } from "@/lib/beta-core";
 import { stashRefFromUrl } from "@/lib/ref-stash";
 import { JoeSays } from "@/components/joe-says";
@@ -348,7 +349,7 @@ export default function BetaPage() {
                   if (!r.ok) throw new Error(j.error || "Could not craft the prompt");
                   setPrompt(j.prompt || "");
                 })}>Craft my starter prompt (from my research)</Button>
-                {prompt ? <textarea readOnly value={prompt} className="mt-3 h-48 w-full rounded-md border border-border bg-background p-3 text-xs" /> : null}
+                {prompt ? <div className="mt-3"><CopyBuildPrompt prompt={prompt} analyticsSurface="beta" /></div> : null}
               </div> : <p className={note}>Deep research on your business becomes your agent&apos;s standing brief on your own Agent37 instance, alongside its research file.</p>}
             </section>
           ) : null}

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BRIDGE_TOKEN_TTL_MS, BridgeError, exchangeBridgeCode } from "@/lib/muse-bridge";
+import { captureServerEvent } from "@/lib/posthog-events.server";
+import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -15,6 +17,10 @@ export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as { code?: unknown };
     const out = await exchangeBridgeCode(typeof body.code === "string" ? body.code : "");
+    try {
+      const tokenCount = await db.bridgeToken.count({ where: { userId: out.userId } });
+      if (tokenCount === 1) captureServerEvent(out.userId, "agent_connected");
+    } catch { /* Analytics must not change a successful exchange. */ }
     return NextResponse.json(
       {
         bridge_token: out.token,

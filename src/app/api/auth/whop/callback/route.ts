@@ -3,6 +3,7 @@ import { getWhopConfig, exchangeWhopCode, fetchWhopUserInfo } from "@/lib/whop";
 import { readPkceCookie, clearPkceCookie, setSessionCookie, resolveRedirectUri, canonicalOrigin } from "@/lib/session";
 import { upsertWhopUser } from "@/lib/auth";
 import { safeReturnPath } from "@/lib/gate-paths";
+import { captureServerEvent } from "@/lib/posthog-events.server";
 
 export const runtime = "nodejs";
 
@@ -70,6 +71,7 @@ export async function GET(req: NextRequest) {
 
     const user = await upsertWhopUser(userInfo);
     await setSessionCookie(user.id);
+    captureServerEvent(user.id, "signin_completed", { method: "whop" });
 
     return land("welcome", "whop");
   } catch (err) {

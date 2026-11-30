@@ -3,6 +3,8 @@ import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { getBuildFlow, refreshBuildResearch } from "@/lib/build-agent-server";
 import { getBridgeState } from "@/lib/bridge";
 import { shouldSuggestWalkthrough } from "@/lib/build-walkthrough-core";
+import { captureServerEventOnce, durationBucketSeconds } from "@/lib/posthog-events.server";
+import { getResearchJob } from "@/lib/research-jobs";
 
 export const runtime = "nodejs";
 
@@ -15,6 +17,10 @@ export async function GET() {
   try {
     const user = await getWhopUser();
     const state = await refreshBuildResearch(user);
+    if (state?.researchStatus === "done" && state.researchJobId) {
+      const job = await getResearchJob(user.id, state.researchJobId);
+      if (job?.status === "done") captureServerEventOnce(`research:${user.id}:${job.id}`, user.id, "research_completed", { duration_bucket: durationBucketSeconds(job.elapsedSec), mode: "build" });
+    }
     const bridgeState = await getBridgeState(user.id);
     const savedLinkCount = bridgeState.partners.filter((partner) => Boolean(partner.url)).length;
     return NextResponse.json({ state: state ?? (await getBuildFlow(user.id)), savedLinkCount, suggestWalkthrough: shouldSuggestWalkthrough(savedLinkCount) });

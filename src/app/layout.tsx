@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { getGateState, getSessionOperator } from "@/lib/site-gate";
 import { isGateExempt } from "@/lib/gate-paths";
 import { PageViewBeacon } from "@/components/analytics/page-view-beacon";
+import { PostHogProvider } from "@/components/analytics/posthog-provider";
 
 // Self-hosted Geist fonts (latin variable woff2, downloaded 2026-11-16 from
 // Google Fonts). next/font/google fetches at build time, which fails on
@@ -108,6 +109,7 @@ export default async function RootLayout({
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
           <PageViewBeacon />
+          <PostHogProvider />
           {children}
         </NextIntlClientProvider>
         <Toaster />

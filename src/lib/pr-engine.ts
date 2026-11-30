@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { db } from "@/lib/db";
+import { captureServerEventOnce } from "@/lib/posthog-events.server";
 import { FORMAT_MAP, CATEGORY_LABELS, type ContentCategory } from "@/lib/formats";
 import { LANGUAGE_MAP, languageLabel } from "@/lib/languages";
 import { OBJECTIVE_MAP, TONE_MAP } from "@/lib/formats";
@@ -578,7 +579,11 @@ function engineMemeBrief(opts: {
 export async function recordUsage(userId: string, kind: "TEXT" | "IMAGE" | "VIDEO" | "FAILED", count: number, meta?: string) {
   if (count <= 0) return;
   try {
+    const firstGeneration = (kind === "TEXT" || kind === "IMAGE")
+      ? await db.usageRecord.count({ where: { userId, kind: { in: ["TEXT", "IMAGE"] } } }) === 0
+      : false;
     await db.usageRecord.create({ data: { userId, kind, count, meta } });
+    if (firstGeneration) captureServerEventOnce(`first-generation:${userId}`, userId, "first_generation", { surface: meta?.toLowerCase().includes("clip") ? "clips" : "doors" });
     // Successful generations past the plan cap draw down the member's
     // free-generation pool (referral rewards). FAILED rows skip this —
     // failures never spend.

@@ -5,6 +5,7 @@ import { approveReport, betaCreateLane, betaTesterUpsertArgs, day0Verifiable, de
 import { getSessionOperator } from "@/lib/site-gate";
 import { startResearchJob, getResearchJob } from "@/lib/research-jobs";
 import { getPlan } from "@/lib/plans";
+import { captureServerEvent, captureServerEventOnce, durationBucketSeconds } from "@/lib/posthog-events.server";
 
 export const runtime = "nodejs";
 // Deep research (lib/research-jobs) runs ~2 minutes detached; the beta
@@ -182,6 +183,7 @@ export async function POST(req: NextRequest) {
           businessWebsite: typeof b.businessWebsite === "string" ? b.businessWebsite : undefined,
         },
       }));
+      if (!c.tester) captureServerEvent(c.userId, "signup_completed", { source: "beta" });
       return json({ tester: t }, 201);
     }
 
@@ -221,6 +223,7 @@ export async function POST(req: NextRequest) {
       if (!c.tester?.researchJobId) return json({ error: "No research job yet" }, 400);
       const job = await getResearchJob(c.userId, c.tester.researchJobId);
       if (!job) return json({ error: "Research job not found" }, 404);
+      if (job.status === "done") captureServerEventOnce(`research:${c.userId}:${job.id}`, c.userId, "research_completed", { duration_bucket: durationBucketSeconds(job.elapsedSec), mode: "beta" });
       let brandId: string | null = null;
       if (job.status === "done" && job.result) {
         brandId = await persistResearchToBrand(

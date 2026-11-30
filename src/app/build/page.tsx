@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { captureClientEvent } from "@/components/analytics/posthog-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Check, Copy, Loader2 } from "lucide-react";
@@ -85,6 +86,7 @@ function CopyButton({ text, children }: { text: string; children: React.ReactNod
         void navigator.clipboard
           .writeText(text)
           .then(() => {
+            if (children === "Copy the prompt") captureClientEvent("prompt_copied", { surface: "build" });
             setDone(true);
             setTimeout(() => setDone(false), 1600);
           })
@@ -590,8 +592,8 @@ export default function BuildPage() {
                       </p>
                       {created ? (
                         created.bridgeEligible && created.bridgeCode ? (
-                          <p>
-                            Bridge code: <span className="font-mono font-bold">{created.bridgeCode}</span>
+                          <p data-ph-mask>
+                            Bridge code: <span data-ph-mask className="font-mono font-bold">{created.bridgeCode}</span>
                             <br />
                             <span className="text-muted-foreground">
                               Connect link: <span className="font-mono">{created.connectLink}</span> — 7 days, on your
@@ -618,7 +620,7 @@ export default function BuildPage() {
                       <p className="text-sm font-semibold">Your build prompt</p>
                       <CopyButton text={prompt}>Copy the prompt</CopyButton>
                     </div>
-                    <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
+                    <pre data-ph-mask className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
                       {prompt}
                     </pre>
                   </div>
