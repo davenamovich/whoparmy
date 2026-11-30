@@ -141,7 +141,7 @@ async function replyCheck(user: User, args: Args): Promise<ClipToolResult> {
   }
   const lines = tickets.map((t) => {
     const head = `${t.code} · ${t.status} · filed ${t.createdAt.toISOString().slice(0, 10)} · "${t.problem.slice(0, 120)}"`;
-    return t.status === "answered" && t.reply ? `${head}\nHouse answer: ${t.reply}` : `${head}\nNo house answer yet — the ticket is ${t.status}.`;
+    return t.reply ? `${head}\nHouse answer: ${t.reply}` : `${head}\nNo house answer yet — the ticket is ${t.status}.`;
   });
   return text(lines.join("\n\n"));
 }
