@@ -316,7 +316,7 @@ describe("composeEnginePrompt v3", () => {
 
   it("numbers the steps without a gap (Step 5 is the Panel, Step 6 is Core Skills)", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    const order = ["## Step 0", "## Step 1", "## Step 2", "## Step 3", "## Before any key", "## Step 4", "## Step 5 — Unlock the Panel", "## Step 6 — Upgrade my core skills", "## Step 7 — Your free compute + voice lab (Kaggle + TTS)", "## Step 8 — Your memory", "## Step 9", "## Step 10", "## Step 11"];
+    const order = ["## Step 0", "## Step 1", "## Step 2", "## Step 3", "## Before any key", "## Step 4", "## Step 5 — Unlock the Panel", "## Step 6 — Upgrade my core skills", "## Step 7 — Your free compute + voice lab (Kaggle + TTS setup)", "## Step 8 — Your memory", "## Step 9", "## Step 10", "## Step 11"];
     let last = -1;
     for (const h of order) { const i = p.indexOf(h); assert.ok(i > last, h); last = i; }
   });
@@ -325,8 +325,8 @@ describe("composeEnginePrompt v3", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     assert.match(p, /## Step 6 — Upgrade my core skills/);
     assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") > p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)"));
-    assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") < p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS)"));
-    const step = p.slice(p.indexOf("## Step 6 — Upgrade my core skills"), p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS)"));
+    assert.ok(p.indexOf("## Step 6 — Upgrade my core skills") < p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS setup)"));
+    const step = p.slice(p.indexOf("## Step 6 — Upgrade my core skills"), p.indexOf("## Step 7 — Your free compute + voice lab (Kaggle + TTS setup)"));
     assert.match(step, /space-demo-and-replicate/);
     assert.match(step, /Design Engine contract and kit patterns/);
     assert.match(step, /taste finish gate/);
@@ -341,7 +341,7 @@ describe("composeEnginePrompt v3", () => {
 
   it("adds the Kaggle + TTS step after Core Skills, before Memory (Dave, 2026-11-28)", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    assert.match(p, /## Step 7 — Your free compute \+ voice lab \(Kaggle \+ TTS\)/);
+    assert.match(p, /## Step 7 — Your free compute \+ voice lab \(Kaggle \+ TTS setup\)/);
     assert.ok(p.indexOf("## Step 7 — Your free compute") > p.indexOf("## Step 6 — Upgrade my core skills"));
     assert.ok(p.indexOf("## Step 7 — Your free compute") < p.indexOf("## Step 8 — Your memory"));
     const step = p.slice(p.indexOf("## Step 7 — Your free compute"), p.indexOf("## Step 8 — Your memory"));
@@ -350,10 +350,35 @@ describe("composeEnginePrompt v3", () => {
     assert.match(step, /phone verification/);
     assert.match(step, /secure entry only/);
     assert.match(step, /Never chat, file, echo, or put the token in memory or Mnemos/);
-    assert.match(step, /TTS \(text-to-speech\) proof/);
+    assert.match(step, /TTS \(text-to-speech\) setup/);
+    assert.match(step, /TTS proof:/);
     assert.match(step, /Fish Audio from Step 4 stays my everyday voice/);
     assert.match(step, /never tell me it worked without the file/);
     assert.match(step, /Skip.*always works/);
+    // Dave, 2026-11-30: 'I have a key' at the Kaggle box too + a real TTS setup, not just a proof
+    assert.match(step, /I have a key/);
+    assert.match(step, /already have a Kaggle account/);
+    assert.match(step, /already have a Kaggle API token/);
+    assert.match(step, /TTS setup:/);
+    assert.match(step, /install the open TTS model/);
+    assert.match(step, /save the notebook/);
+  });
+
+  it("offers 'I have a key' at every box and explains the LLM top-model penny look (Dave, 2026-11-30)", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    const step4 = p.slice(p.indexOf("## Step 4 — I set up your five keys with you"), p.indexOf("## Step 5 — Unlock the Panel"));
+    assert.match(step4, /At EVERY box, say my three choices out loud/);
+    assert.match(step4, /Never start a signup before I have heard the ‘I have a key’ choice/);
+    for (const n of [2, 3, 4, 5]) {
+      const start = p.indexOf(`### ${n}. `);
+      const end = p.indexOf("\n### ", start + 5);
+      assert.match(p.slice(start, end), /I have a key/, `box ${n}`);
+    }
+    const llm = p.slice(p.indexOf("### 2. Your thinking key (LLM)"), p.indexOf("### 3. Giphy"));
+    assert.match(llm, /Fable, Opus, and Codex/);
+    assert.match(llm, /quick look costs about a penny/);
+    assert.match(llm, /~\$0\.01/);
+    assert.match(llm, /top model's eyes on something important is nearly free/);
   });
 
   it("gives Step 1 the honest Mnemos fallback where the save is asked", () => {
