@@ -82,7 +82,7 @@ describe("composeEnginePrompt v3", () => {
 
   it("guides all five unlocks with say-first, drive, save, read-back, and skip", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    for (const [i, item] of ["Your links", "Your thinking key (LLM)", "Giphy", "Agent37 renderer", "Fish Audio"].entries()) {
+    for (const [i, item] of ["Your links", "Your thinking key (LLM)", "Giphy", "Your own agent (Agent37)", "Fish Audio"].entries()) {
       const start = p.indexOf(`### ${i + 1}. ${item}`);
       assert.ok(start >= 0, item);
       const end = p.indexOf("\n### ", start + 4);
@@ -128,7 +128,7 @@ describe("composeEnginePrompt v3", () => {
       const end = p.indexOf("\n### ", start + 5);
       assert.match(p.slice(start, end), /I have a key|already have a .*key|already have an Agent37 account/i);
     }
-    assert.match(p, /meme-loop-engine build \(the same video-worker build Plunder & Riffle runs\)/);
+    assert.match(p, /provision_my_agent[\s\S]*get_my_agent[\s\S]*agent's address/);
   });
 
   it("shows the explainer first in Step 0 only when a URL is supplied", () => {
@@ -155,8 +155,9 @@ describe("composeEnginePrompt v3", () => {
 
   it("uses a bridge-performable Agent37 proof and defines secure entry", () => {
     const p = composeEnginePrompt({ ...base, link: null });
-    const agent37 = p.slice(p.indexOf("### 4. Agent37 renderer"), p.indexOf("### 5. Fish Audio"));
-    assert.match(agent37, /saved state and the live MP4 quote from check_my_unlock[\s\S]*quote must show 1 credit[\s\S]*shows 25 credits[\s\S]*different record[\s\S]*NOT done[\s\S]*re-save step/i);
+    const agent37 = p.slice(p.indexOf("### 4. Your own agent (Agent37)"), p.indexOf("### 5. Fish Audio"));
+    assert.match(agent37, /save_my_key \(provider "agent37"\)[\s\S]*provision_my_agent[\s\S]*get_my_agent[\s\S]*address[\s\S]*NOT done[\s\S]*blocking step/i);
+    assert.match(agent37, /Open BotFather button/);
     assert.doesNotMatch(agent37, /run a short test render|test render that bills/i);
     assert.match(p, /Secure entry is the secure entry card Muse presents; you type or paste your key on that card only; it goes to secure storage and is never shown back\./);
   });
@@ -307,10 +308,10 @@ describe("composeEnginePrompt v3", () => {
     const p = composeEnginePrompt({ ...base, link: null, walkthroughOffers: [
       { step: "agent37_ref", name: "Agent 37", signupUrl: a37, signupSource: "referrer" },
     ] });
-    const section = p.slice(p.indexOf("### 4. Agent37 renderer"), p.indexOf("### 5. Fish Audio"));
-    assert.ok(section.includes(`Agent37 signup link for me: ${a37} (your referrer's link) — use this exact link to create my account.`));
+    const section = p.slice(p.indexOf("### 4. Your own agent (Agent37)"), p.indexOf("### 5. Fish Audio"));
+    assert.ok(section.includes(`Agent37 signup link for me: ${a37} (your referrer's link) — use this exact link if I need an account.`));
     const noOffers = composeEnginePrompt({ ...base, link: null });
-    const fallback = noOffers.slice(noOffers.indexOf("### 4. Agent37 renderer"), noOffers.indexOf("### 5. Fish Audio"));
+    const fallback = noOffers.slice(noOffers.indexOf("### 4. Your own agent (Agent37)"), noOffers.indexOf("### 5. Fish Audio"));
     assert.match(fallback, /Agent37 signup: https:\/\/www\.agent37\.com\/\?via=riffle \(the house link\)/);
   });
 
