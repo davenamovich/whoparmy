@@ -12,6 +12,13 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# PostHog public key must be present at build time: Next inlines
+# NEXT_PUBLIC_* vars into the client bundle during `next build`, and a
+# Dockerfile build only sees Railway service variables declared as ARG.
+ARG NEXT_PUBLIC_POSTHOG_KEY
+ARG NEXT_PUBLIC_POSTHOG_HOST
+ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
+ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 RUN bun ./node_modules/prisma/build/index.js generate || bunx prisma generate
 RUN bun run build
 
