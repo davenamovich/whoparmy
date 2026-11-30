@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { publicApplicationInclude, serializePublicApplication } from "@/lib/application";
 import { getHandoutAccess } from "@/lib/free-day-server";
-import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
+import { verifyBridgeToken } from "@/lib/muse-bridge";
 
 export const runtime = "nodejs";
 
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   });
   if (!app) return NextResponse.json({ error: "Application not found." }, { status: 404 });
   const bearer = /^Bearer\s+(\S+)$/i.exec((req.headers.get("authorization") ?? "").trim())?.[1];
-  const credential = app.handoutOptIn && bearer ? await verifyAnyBridgeToken(bearer) : null;
-  const userId = credential?.kind === "spend" ? credential.session.user.id : credential?.userId ?? null;
+  const credential = app.handoutOptIn && bearer ? await verifyBridgeToken(bearer) : null;
+  const userId = credential?.user.id ?? null;
   return NextResponse.json({ app: serializePublicApplication(app, app.agent, app.user), handout: await getHandoutAccess(app, userId) }, { headers: { "Cache-Control": "no-store" } });
 }

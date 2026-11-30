@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { canUseForMcp, tokenKind } from "@/lib/update-token-core";
 import { BridgeError, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/tools";
 
@@ -72,7 +71,6 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  if (tokenKind(token) === "update" && !canUseForMcp("update")) return rpcError(id, -32001, "The update token can’t generate content.", 403);
   const session = await verifyBridgeToken(token);
   if (!session) {
     return rpcError(id, -32001, "Bridge token missing, expired or revoked. Generate a fresh code on /bridge-code and exchange it again.", 401);

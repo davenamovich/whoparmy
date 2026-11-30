@@ -151,7 +151,7 @@ export interface PublicAgentProfile {
   referralUrl: string | null;
 }
 
-export const PUBLIC_SITE_ORIGIN = "https://whop.plunderandriffle.com";
+export const PUBLIC_SITE_ORIGIN = "https://www.plunderandriffle.com";
 
 /** The fields a bridge token may read back about its owner's agent:
  *  what it may write, plus id, status, slug and the public URL. */

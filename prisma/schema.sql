@@ -256,15 +256,6 @@ CREATE TABLE "BridgeCode" (
 );
 
 -- CreateTable
-CREATE TABLE "BridgeKeyClaim" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "userId" TEXT NOT NULL,
-    "codeHash" TEXT NOT NULL,
-    "expiresAt" DATETIME NOT NULL,
-    "usedAt" DATETIME,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "BridgeKeyClaim_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
 
 -- CreateTable
 CREATE TABLE "BridgeToken" (
@@ -299,15 +290,6 @@ CREATE TABLE "SupportTicket" (
 );
 
 -- CreateTable
-CREATE TABLE "BridgeUpdateToken" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "userId" TEXT NOT NULL,
-    "tokenHash" TEXT NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "revokedAt" DATETIME,
-    "lastUsedAt" DATETIME,
-    CONSTRAINT "BridgeUpdateToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE
-);
 
 -- CreateTable
 CREATE TABLE "AppSetting" (
@@ -454,10 +436,8 @@ CREATE UNIQUE INDEX "BridgeCode_codeHash_key" ON "BridgeCode"("codeHash");
 CREATE INDEX "BridgeCode_userId_idx" ON "BridgeCode"("userId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "BridgeKeyClaim_codeHash_key" ON "BridgeKeyClaim"("codeHash");
 
 -- CreateIndex
-CREATE INDEX "BridgeKeyClaim_userId_idx" ON "BridgeKeyClaim"("userId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "BridgeToken_tokenHash_key" ON "BridgeToken"("tokenHash");
@@ -475,10 +455,8 @@ CREATE INDEX "SupportTicket_userId_idx" ON "SupportTicket"("userId");
 CREATE INDEX "SupportTicket_status_idx" ON "SupportTicket"("status");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "BridgeUpdateToken_tokenHash_key" ON "BridgeUpdateToken"("tokenHash");
 
 -- CreateIndex
-CREATE INDEX "BridgeUpdateToken_userId_idx" ON "BridgeUpdateToken"("userId");
 
 -- CreateIndex
 CREATE INDEX "IdentityLink_userId_idx" ON "IdentityLink"("userId");

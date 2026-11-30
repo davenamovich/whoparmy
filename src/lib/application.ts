@@ -19,7 +19,7 @@
  * helpers cannot be shared by import. Keep the two copies in step.
  */
 
-export const PUBLIC_SITE_ORIGIN = "https://whop.plunderandriffle.com";
+export const PUBLIC_SITE_ORIGIN = "https://www.plunderandriffle.com";
 
 /** Lowercase, ASCII, hyphen-separated. Empty string when nothing usable remains. */
 export function slugify(input: string): string {

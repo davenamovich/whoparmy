@@ -452,8 +452,6 @@ export function composeBuildAgentAddendum(args: {
   agentId: string;
   connectLink: string | null;
   bridgeCode: string | null;
-  updateToken?: string | null;
-  keyClaimLink?: string | null;
   noWebsite?: boolean;
 }): string {
   const { design } = args;

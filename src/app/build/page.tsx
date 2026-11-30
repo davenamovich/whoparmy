@@ -636,7 +636,6 @@ export default function BuildPage() {
             </section>
 
             {/* ─── Account tools — moved below the build flow (friction pass, 2026-11-28) ── */}
-            <UpdateTokenCard />
             <section className={step} aria-label="Your Links">
               <p className={label}>Your Links</p>
               <p className="font-semibold">Your saved offer links, on your profile</p>
@@ -653,25 +652,3 @@ export default function BuildPage() {
   );
 }
 
-function UpdateTokenCard() {
-  const [status, setStatus] = useState<{ active: boolean; createdAt: string | null; lastUsedAt: string | null } | null>(null);
-  const [raw, setRaw] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const refresh = () => fetch("/api/bridge/update-token", { cache: "no-store" }).then((r) => r.json()).then(setStatus);
-  useEffect(() => { void refresh().catch(() => setStatus(null)); }, []);
-  async function act(method: "POST" | "DELETE") {
-    setBusy(true); setError(null); setRaw(null);
-    try { const r = await fetch("/api/bridge/update-token", { method }); const d = await r.json(); if (!r.ok) throw new Error(d.error ?? "Request failed"); if (method === "POST") setRaw(d.token); await refresh(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Request failed"); }
-    finally { setBusy(false); }
-  }
-  return <section className={step}>
-    <p className={label}>Permanent update connection</p>
-    <p className="text-sm">Your agent uses this to keep your links and agent updated. It can&apos;t spend credits.</p>
-    <p className="text-sm text-muted-foreground">{status?.active ? `Active since ${new Date(status.createdAt!).toLocaleString()} · Last used ${status.lastUsedAt ? new Date(status.lastUsedAt).toLocaleString() : "never"}` : status ? "No active update token" : "Loading status…"}</p>
-    <div className="flex gap-2"><Button disabled={busy} onClick={() => void act("POST")}>{status?.active ? "Get token" : "Create"}</Button>{status?.active ? <Button variant="outline" disabled={busy} onClick={() => void act("DELETE")}>Revoke</Button> : null}</div>
-    {raw ? <div className="break-all rounded bg-muted p-3 text-sm"><code>{raw}</code> <CopyButton text={raw}>Copy token</CopyButton><p className="mt-2 text-xs">To rotate your token, revoke it first.</p></div> : null}
-    {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-  </section>;
-}

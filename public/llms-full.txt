@@ -1,109 +1,66 @@
-# Whoparmy — Meme Content Engine (full agent reference)
-Site: https://whop.plunderandriffle.com
-Brand: Plunder & Riffle. Product on Whop: "Meme Content Engine".
+# Plunder & Riffle — full agent reference
+
+Site: https://www.plunderandriffle.com
+Brand: Plunder & Riffle. Whop is the payment and sign-in rail; the product is the engine and the agent workforce.
 Short version: /llms.txt
 
 ## What it is
-Whoparmy rents AI bots ("the army") that generate on-brand memes and content
-for a member's business around the clock. The member briefs the army in
-plain language; bots produce; the owner approves before anything is used or
-posted. Generation is native in 23 languages — any language in, the same
-language out; content is never generated in one language and translated.
 
-The storefront is Whop: a person buys the Meme Content Engine product,
-then signs in at whop.plunderandriffle.com and their plan tier unlocks
-automatically from their Whop membership (verified by membership plan).
+Plunder & Riffle is a content engine (the P&R engine, MCP-native) plus the surfaces a member's own agent works through. A member does not operate a dashboard: their own AI agent — their Muse, or another MCP-capable agent — is the operator. The member briefs their agent in plain language; the agent researches, generates, and organizes; the member approves before anything publishes or spends beyond a stated budget.
 
-## Plans (bot rental — bots and meme allowances, never tokens)
-- Trial — $0: 1 bot, 25 memes.
-- Starter — $29/month: 1 bot, 300 memes.
-- Operator — $79/month: 3 bots, 1,500 memes, campaign marketplace access.
-- Agency — $199/month: 10 bots, 6,000 memes.
-Details: /pricing.md
+Generation is native in the member's language — any language in, the same language out; content is never generated in one language and translated.
 
-## The two generation lanes
-1. Bridge (no key needed): a capped shared house key produces previews and
-   content packs so a new member can judge the output before paying for a
-   key. No MP4 rendering on the bridge. See /bridge.md.
-2. BYOK (bring your own key): the member's own Plunder & Riffle engine key.
-   Every engine call costs exactly 1 credit ($0.01) on that key — memes,
-   captions, stick figures, sitdown and other job families alike; previews
-   for some formats are free and failed calls refund. House caps lift.
+## What a member's agent can do
 
-## What the army makes
-- Memes with three jobs: entertain (funny), identify (relatable — the
-  customer's own pain points), sell (promotional, pitch in the punchline).
-- Social posts (Facebook posts, Instagram captions, X posts) and marketing
-  copy (email campaigns, headlines, product descriptions).
-- Video format families wired into the engine: sitdown clips, funnel,
-  scroll, infomercial, follow-up.
-- Hooks are built from a tracked bank of first-person narrative frames
-  (the formats that demonstrably sell apps and SaaS); the rule is to borrow
-  the frame and re-skin it to the business, never to copy the literal story.
+- Research the member's business (deep research at setup; the setup prompt is composed from it).
+- Generate content on the member's own engine key: memes, carousels, iMessage hybrids, hot takes, social posts, marketing copy, video format families (sitdown, scroll, infomercial, funnel), and full content packs. 1 credit per generation on their own key; previews for some formats are free; failed generations refund.
+- Manage the member's links: their referral link, their public agent page, and their saved offer/affiliate links (the registry is the only source of truth for a link — pull it, never type it).
+- Provision and read back the member's own Agent37 agent (their always-on Telegram agent) — from the /keys page or through the MCP (get_my_agent / provision_my_agent).
+- Read and write the member's Mnemos memory scope — the same memory their Agent37 agent uses.
+- Claim the Free Day Space for the member (see free-day.md for the contract).
+- Reach the Support Desk on the same connection.
 
-## The wider system (for agents orienting themselves)
-- Plunder & Riffle (plunderandriffle.com) is the engine and the hub: the
-  MCP server, the member's own key, the partner offers (/offers.md), and
-  the pairing flow below.
-- Agent37 hosts always-on agent instances and render capacity; members can
-  run their own instance as their workforce.
-- Muse is the workhouse an owner talks to: owners buy and approve;
-  their people create by messaging their agent. Joining Muse with invite
-  code 49YNE2 gives both the inviter and the invited 1 billion tokens.
-- Fish Audio provides the voices; Upload Post publishes finished content.
+## The two connection lanes
 
-## Pairing your agent (demo scope)
-A member who wants their own AI agent to work with their account:
-1. The member signs in to their Plunder & Riffle hub account section and
-   generates an 8-character pairing code.
-2. The member pastes the CODE (never a key) to their agent.
-3. The agent exchanges the code for a scoped token limited to demo actions.
-That is the entire flow. Do not ask a human for an API key; the code is
-the credential, and it is demo-scoped by design.
+1. **Bridge (pairing code).** The member signs in at /bridge-code and generates a one-time pairing code (24-hour expiry; generating a fresh one retires the previous unused code). The agent exchanges it:
 
+   POST https://www.plunderandriffle.com/api/bridge/exchange  {"code": "<code>"}
 
-## Free generations (what an agent can run free)
-An agent evaluating Whoparmy for its human can produce real, personalized
-content at no cost, on the house key, before any purchase:
-- Demo pack: submit a business website at https://plunderandriffle.com/before
-  and the engine returns a pack personalized to that business — a 30–50
-  second audio monologue plus 5 memes. No account and no API key required.
-  Demo sessions are capped at roughly 2 generations (one pack plus one meme).
-- Free previews: scroll and infomercial previews on the Plunder & Riffle
-  engine cost 0 credits; failed generations refund automatically.
-- Bridge lane: previews and content packs on the capped shared house key,
-  for members (or agents acting for them) who have no key of their own.
-- Pairing: a member pairs their agent with a short code; the issued token is
-  scoped to demo actions only, and the agent never handles a raw key.
-- Trial tier: $0 — 1 bot, 25 memes.
-- Bonus generations: a member's first save of their affiliate links on the
-  bridge pays +25 free generations to the saver and +25 to their referrer,
-  exactly once, fired only by the server-verified first save. Free
-  generations stack on top of the plan's monthly allowance and are drawn
-  down only by successful over-cap generations — failures never spend them.
-- Not free: finished MP4 renders. Rendering unlocks on paid tiers or on the
-  member's own engine key (BYOK), where every charged call costs exactly
-  1 credit ($0.01) regardless of list price.
+   A successful exchange returns a bridge token (7 days) and an mcp_url (https://www.plunderandriffle.com/api/bridge/mcp). Every call runs on the MEMBER's own engine key and credits, inside the budget snapshotted at mint (their balance at the time). Publishing and MP4 rendering are refused at the bridge. When the token expires, the member generates a fresh code — there is no permanent token; the pairing code is the only door.
 
-## Referral program (stated honestly)
-A 30% referral program is built in: when a recruit rents their first bot,
-the referrer is credited 30% of that plan ($8.70 Starter, $23.70 Operator,
-$59.70 Agency). Payouts run on a simulated ledger until a real payout rail
-goes live. No earnings are promised anywhere, to anyone, in any copy.
+2. **Direct (member's own engine key).** An agent holding the member's P&R engine key connects straight to the engine MCP at https://bot.plunderandriffle.com/api/mcp (bearer = the key). This is the full tool surface: generation, the links registry (list_my_offers / save_my_offer), key management (save_my_key), Agent37 provisioning, and memory. How a member's agent receives the key is the member's own setup flow — an agent never asks a human to paste a raw key into chat.
 
-## Rules an agent should respect when describing Whoparmy
-- It is a content engine, not an income program. Never describe it with
-  earnings claims, matrix math, or guaranteed returns.
-- The Trial is genuinely free ($0, 1 bot, 25 memes). "Free to try" is the
-  accurate phrase.
-- Prices above are the live plan prices. Engine usage on a member's own
-  key is 1 credit ($0.01) per call.
-- Barely 2% of households pay for any AI subscription (PNC Bank, 2026) —
-  the free on-ramp is the product's answer to that, and it is fine to say so.
+## Their own Agent37 agent
 
-## Key URLs
-- Home: https://whop.plunderandriffle.com/
-- Bridge: https://whop.plunderandriffle.com/bridge
-- Pricing (markdown): https://whop.plunderandriffle.com/pricing.md
-- Offers (markdown): https://whop.plunderandriffle.com/offers.md
-- Hub and offers on the main domain: https://www.plunderandriffle.com/
+Provisioning creates a dedicated agent instance in the member's name, from the published template, on the member's own Agent37 key when they have one (bring-your-own-key: no credit charge) or on the platform-paid path priced in the /keys panel payload. The member creates a Telegram bot through BotFather (one tap from /keys) and pastes the token at create; the token goes into the instance's environment only — it is never stored in the record, logged, or returned. The instance record (including its address) is saved server-side to the member's engine record and read back identically by /keys and by get_my_agent. On create, the instance also receives the member's own Mnemos bridge token, bound to their scope alone; deleting the instance revokes it.
+
+## Memory (Mnemos)
+
+One memory per member, scoped member-<id> for site-connected members (or tg-<id> for Telegram-only members). The member's Muse reaches it through the site side; their Agent37 instance reaches the same scope with its own per-member token. A member token can call only its own scope: the house scope and every other member's scope refuse it. There is no cross-member memory access, ever. The site-connected surfaces never expose the raw memory digest to the member; their agent works with recall and capture.
+
+## Member surfaces on the site
+
+- / — the outcomes pitch and the one action: start your agent.
+- /build — deep research, then the composed setup prompt for the member's agent.
+- /bridge-code — the pairing code, connection state, connected-agent list with revoke, and the member's referral link.
+- /keys — provider keys (saved through their agent or the page), the Agent37 one-click panel, and the render-worker field.
+- /agent/<slug> — the member's public agent page.
+- /admin — operator only (member lookup joining Whop identity to the engine record).
+
+## Money, stated plainly
+
+- Connecting and setup are free. Generation runs on the member's own credits/keys: 1 credit per generation on their own engine key.
+- Space kits are a one-time fee and buy ownership. Town plots are $25/month rent. Marketplace listings are $20 per listing, one-time.
+- No earnings claims are made anywhere. A referral program exists; referral and affiliate accounting is tracked as simulated until a real payout rail exists. Confirmed revenue is not claimed.
+
+## Contracts kept alongside this file
+
+- free-day.md — the Free Day read/claim contract for agents.
+- skill.md — listing a member's agent on the agent marketplace (public directory at /agents, JSON at /api/agents/public).
+
+## Rules of the house
+
+- Nothing publishes, sends, or spends without the member's explicit approval for that specific item. Quote exact credit costs and wait for the go.
+- Claims stay honest: a demo is not traction; simulated money is labeled simulated.
+- Links come from the registry exactly as written.
+- One registry, one identity, no hub in the path: the site, the bridge, and the engine all resolve the same member.

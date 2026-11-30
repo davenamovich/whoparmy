@@ -12,7 +12,6 @@ import {
   BridgeError,
   assertBridgeEligible,
   bridgeOffer,
-  getOrCreateBridgeKeyClaim,
   getMemberEngineKey,
   mintBridgeCode,
 } from "@/lib/muse-bridge";
@@ -356,8 +355,6 @@ export interface BuildCreateResult {
   prompt: string;
   bridgeCode: string | null;
   connectLink: string | null;
-  keyClaimLink: string | null;
-  updateToken: string | null;
   bridgeEligible: boolean;
 }
 
@@ -413,8 +410,6 @@ export async function createBuildAgent(user: User, options: { walkthrough?: bool
   // pattern); otherwise the prompt still crafts and says the one step.
   const blueprint = (await getBlueprint(user.id)) ?? (await draftBlueprint(user));
   let code: string | null = null;
-  let keyClaimLink: string | null = null;
-  let updateToken: string | null = null;
   let link: string | null = null;
   let eligible = false;
   try {
@@ -422,11 +417,8 @@ export async function createBuildAgent(user: User, options: { walkthrough?: bool
     const member = await getMemberEngineKey(user); // prove the engine link before minting
     const minted = await mintBridgeCode(user.id, member.credits < 0 ? 1_000_000 : member.credits);
     code = minted.code;
-    link = `https://whop.plunderandriffle.com/connect/${code}`;
+    link = `https://www.plunderandriffle.com/connect/${code}`;
     eligible = true;
-    const claim = await getOrCreateBridgeKeyClaim(user.id);
-    keyClaimLink = `https://whop.plunderandriffle.com/key-claim/${claim.code}`;
-    updateToken = claim.token;
   } catch (e) {
     if (!(e instanceof BridgeError)) throw e;
   }
@@ -496,8 +488,6 @@ export async function createBuildAgent(user: User, options: { walkthrough?: bool
       prompt,
       bridgeCode: code,
       connectLink: link,
-      keyClaimLink,
-      updateToken,
       bridgeEligible: eligible,
     },
   };

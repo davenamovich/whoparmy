@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFreeDay } from "@/lib/free-day-server";
-import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
+import { verifyBridgeToken } from "@/lib/muse-bridge";
 
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest) {
   const bearer = /^Bearer\s+(\S+)$/i.exec((req.headers.get("authorization") ?? "").trim())?.[1];
-  if (!bearer || !await verifyAnyBridgeToken(bearer)) return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
+  if (!bearer || !await verifyBridgeToken(bearer)) return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
   try {
     return NextResponse.json({ freeDay: await getFreeDay() }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

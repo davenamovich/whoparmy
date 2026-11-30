@@ -132,8 +132,8 @@ describe("serializePublicProfile", () => {
     assert.equal(profile.agent37Connected, true); // presence only
     assert.equal(profile.owner.displayName, "Dave");
     assert.equal(profile.owner.refCode, "DAVE1234");
-    assert.equal(profile.profileUrl, "https://whop.plunderandriffle.com/agent/btc-barry");
-    assert.equal(profile.referralUrl, "https://whop.plunderandriffle.com/?ref=DAVE1234");
+    assert.equal(profile.profileUrl, "https://www.plunderandriffle.com/agent/btc-barry");
+    assert.equal(profile.referralUrl, "https://www.plunderandriffle.com/?ref=DAVE1234");
     const flat = JSON.stringify(profile);
     for (const leaked of ["999999", "secret instructions", "user-secret", "sess_123", "tokenBudget", "toolsJson"]) {
       assert.ok(!flat.includes(leaked), `leaked: ${leaked}`);
@@ -173,7 +173,7 @@ describe("ownerProfileView — bridge-token reply allowlist", () => {
     const view = ownerProfileView(fullRow);
     assert.deepEqual(view.capabilities, ["Newsletters"]);
     assert.equal(view.listed, true);
-    assert.equal(view.profileUrl, "https://whop.plunderandriffle.com/agent/tide-writer");
+    assert.equal(view.profileUrl, "https://www.plunderandriffle.com/agent/tide-writer");
     assert.equal(ownerProfileView({ ...fullRow, slug: null }).listed, false);
     assert.equal(ownerProfileView({ ...fullRow, slug: null }).profileUrl, null);
   });

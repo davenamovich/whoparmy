@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
+import { verifyBridgeToken } from "@/lib/muse-bridge";
 import { getOfferCatalog } from "@/lib/offer-catalog-server";
 import { extractAffiliateRef, verifyLinkHost } from "@/lib/offer-catalog";
 
@@ -49,11 +49,11 @@ function statNum(v: unknown): number {
 export async function POST(req: NextRequest) {
   try {
     const bearer = bearerOf(req);
-    const credential = bearer ? await verifyAnyBridgeToken(bearer) : null;
+    const credential = bearer ? await verifyBridgeToken(bearer) : null;
     if (!credential) {
       return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
     }
-    const userId = credential.kind === "spend" ? credential.session.user.id : credential.userId;
+    const userId = credential.user.id;
 
     const body = (await req.json().catch(() => null)) as { offers?: unknown; pages?: unknown } | null;
     if (!body || !Array.isArray(body.offers)) {

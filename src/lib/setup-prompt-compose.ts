@@ -14,9 +14,7 @@ export function composeEnginePrompt(args: {
   savedLinks?: SavedOfferLink[];
   languageLabel?: string;
   teamSection?: string;
-  updateToken?: string | null;
   walkthroughOffers?: WalkthroughOffer[];
-  keyClaimLink?: string | null;
   offer?: string;
   audience?: string;
   firstResult?: string;

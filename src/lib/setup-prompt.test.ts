@@ -76,7 +76,7 @@ describe("composeEnginePrompt v3", () => {
   });
 
   it("removes all retired connection and setup procedures from the starter", () => {
-    const p = composeEnginePrompt({ ...base, link: null, updateToken: "pru_SHOULD_NOT_APPEAR", keyClaimLink: "https://example/key-claim/SHOULD_NOT_APPEAR" });
+    const p = composeEnginePrompt({ ...base, link: null });
     for (const forbidden of ["pru_SHOULD_NOT_APPEAR", "key-claim", "GATE 1", "foundation/confirm", "get_brand_default"]) assert.equal(p.includes(forbidden), false, forbidden);
   });
 

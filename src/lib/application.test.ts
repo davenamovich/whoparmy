@@ -114,7 +114,7 @@ describe("serializePublicApplication", () => {
     assert.equal(app.builtBy.agentSlug, "btc-barry");
     assert.equal(app.builtBy.agentProfilePublic, true);
     assert.equal(app.owner.displayName, "Dave");
-    assert.equal(app.appUrl, "https://whop.plunderandriffle.com/spaces/roofing-lead-finder");
+    assert.equal(app.appUrl, "https://www.plunderandriffle.com/spaces/roofing-lead-finder");
     assert.equal(app.createdAt, "2026-11-21T00:00:00.000Z");
     const flat = JSON.stringify(app);
     for (const leaked of [

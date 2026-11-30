@@ -78,11 +78,9 @@ export function composeSetupPrompt(args: {
   website: string | null;
   blueprint: Blueprint;
   link: string | null;
-  updateToken?: string | null;
   savedLinks?: SavedOfferLink[];
   languageLabel?: string;
   walkthroughOffers?: WalkthroughOffer[];
-  keyClaimLink?: string | null;
   houseAccount?: boolean;
   offer?: string;
   audience?: string;

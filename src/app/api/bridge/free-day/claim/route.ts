@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FreeDayError, claimFreeDay } from "@/lib/free-day-server";
-import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
+import { verifyBridgeToken } from "@/lib/muse-bridge";
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   const bearer = /^Bearer\s+(\S+)$/i.exec((req.headers.get("authorization") ?? "").trim())?.[1];
-  const credential = bearer ? await verifyAnyBridgeToken(bearer) : null;
+  const credential = bearer ? await verifyBridgeToken(bearer) : null;
   if (!credential) return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
-  const userId = credential.kind === "spend" ? credential.session.user.id : credential.userId;
+  const userId = credential.user.id;
   const raw = await req.text();
   let body: { date?: unknown } = {};
   if (raw.trim()) {

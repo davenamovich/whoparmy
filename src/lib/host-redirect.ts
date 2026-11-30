@@ -8,7 +8,7 @@
  * keeps working.
  *
  * /api/* is NEVER redirected: members' Muses call the bridge endpoints
- * (/api/bridge/mcp, key-claim, links sync, …) on whichever host their
+ * (/api/bridge/mcp, links sync, …) on whichever host their
  * saved config carries, and a 301 would turn their POSTs into GETs and
  * break them. The API is the same app on both hosts, so machine traffic
  * stays where it is; only human page traffic moves.

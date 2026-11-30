@@ -1,12 +1,9 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { exchangeKeyClaim, handOutKeyClaim, handOutUpdateToken, revokeKeyClaimCredentials, UPDATE_TOKEN_PREFIX } from "./key-claim-core";
-export { BRIDGE_KEY_CLAIM_TTL_MS, KEY_CLAIM_PREFIX, UPDATE_TOKEN_PREFIX, hashKeyClaimCode, isKeyClaimCode, isUsableKeyClaim } from "./key-claim-core";
-import type { Prisma, User } from "@prisma/client";
+import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isDesignatedOperator } from "@/lib/auth";
 import { EXPERIMENT_GENERATING_COSTS, codeTtlMsForScope } from "@/lib/experiment-scope";
-import { publicUpdateTokenStatus, tokenKind } from "@/lib/update-token-core";
 import { BRIDGE_FREE_TOOLS, bridgeToolAllowedByTables, filterBridgeTools, withMissingBridgeTools } from "@/lib/bridge-tool-policy";
 export { BRIDGE_FREE_TOOLS } from "@/lib/bridge-tool-policy";
 import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byok";
@@ -492,60 +489,6 @@ function newBridgeCode(): string {
   return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`;
 }
 
-function keyHandoutSecret(): string {
-  const secret = process.env.SESSION_SECRET?.trim();
-  if (!secret) throw new BridgeError(503, "NOT_CONFIGURED", "Durable key handout is not configured.");
-  return secret;
-}
-
-let sqliteKeyClaimWriteQueue: Promise<unknown> = Promise.resolve();
-
-function keyClaimTransaction<Result>(write: (tx: Prisma.TransactionClient) => Promise<Result>): Promise<Result> {
-  const result = sqliteKeyClaimWriteQueue.then(() => db.$transaction(write));
-  sqliteKeyClaimWriteQueue = result.catch(() => undefined);
-  return result;
-}
-
-function keyHandoutStore(tx: Prisma.TransactionClient): Parameters<typeof handOutKeyClaim>[0] {
-  return {
-    findLiveToken: (userId) => tx.bridgeUpdateToken.findFirst({ where: { userId, revokedAt: null }, orderBy: { createdAt: "desc" } }),
-    findLiveClaim: (userId, now) => tx.bridgeKeyClaim.findFirst({ where: { userId, usedAt: null, expiresAt: { gt: now } }, orderBy: { createdAt: "desc" } }),
-    revokeTokens: async (userId, now) => (await tx.bridgeUpdateToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } })).count,
-    retireClaims: async (userId, now) => { await tx.bridgeKeyClaim.updateMany({ where: { userId, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now } }); },
-    createToken: async (data) => { await tx.bridgeUpdateToken.create({ data }); },
-    createClaim: async (data) => { await tx.bridgeKeyClaim.create({ data }); },
-  };
-}
-
-export async function getOrCreateBridgeKeyClaim(userId: string): Promise<{ code: string; expiresAt: Date; token: string }> {
-  const secret = keyHandoutSecret();
-  return keyClaimTransaction((tx) => handOutKeyClaim(keyHandoutStore(tx), userId, secret, new Date()));
-}
-
-export async function exchangeBridgeKeyClaim(rawCode: string, updateToken: string | null): Promise<{ key: string; plan: BotPlan; credits: number; period: string; userId: string }> {
-  const { member, userId } = await exchangeKeyClaim({
-    findToken: (tokenHash) => db.bridgeUpdateToken.findUnique({ where: { tokenHash } }),
-    findClaim: (codeHash) => db.bridgeKeyClaim.findUnique({ where: { codeHash } }),
-    findMember: (id) => db.user.findUnique({ where: { id } }),
-    fetchEngineKey: (owner) => getMemberEngineKey(owner, { fresh: true }),
-    consume: (claimId, tokenId, userId) => keyClaimTransaction(async (tx) => {
-      const token = await tx.bridgeUpdateToken.findFirst({ where: { id: tokenId, userId, revokedAt: null }, select: { id: true } });
-      if (!token) return "token_revoked";
-      const now = new Date();
-      const claimed = await tx.bridgeKeyClaim.updateMany({
-        where: { id: claimId, userId, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now },
-      });
-      if (claimed.count !== 1) {
-        const expired = await tx.bridgeKeyClaim.findFirst({ where: { id: claimId, userId, usedAt: null, expiresAt: { lte: now } }, select: { id: true } });
-        return expired ? "claim_expired" : "claim_race_lost";
-      }
-      await tx.bridgeUpdateToken.update({ where: { id: tokenId }, data: { lastUsedAt: now } });
-      return "claimed";
-    }),
-  }, rawCode, updateToken);
-  return { key: member.key, plan: member.plan, credits: member.credits, period: member.period, userId };
-}
-
 export async function mintBridgeCode(
   userId: string,
   budgetCredits: number,
@@ -580,7 +523,7 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
   const scope = scopeFromStored(row.scope);
   if (!scope) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
   if (row.expiresAt.getTime() <= Date.now()) {
-    const where = scope === "clips" ? "in the Clip Factory" : scope === "experiment" ? "at whop.plunderandriffle.com/bridge" : "on /bridge-code";
+    const where = scope === "clips" ? "in the Clip Factory" : scope === "experiment" ? "at www.plunderandriffle.com/bridge" : "on /bridge-code";
     throw new BridgeError(400, "BAD_CODE", `That bridge code expired. Generate a fresh one ${where}.`);
   }
   // Eligibility is re-checked at exchange, PER SCOPE: a member
@@ -660,43 +603,6 @@ export async function verifyBridgeToken(raw: string | null): Promise<BridgeSessi
     expiresAt: row.expiresAt,
     scope,
   };
-}
-
-export type AnyBridgeToken = { kind: "spend"; session: BridgeSession } | { kind: "update"; userId: string };
-
-export async function verifyUpdateToken(raw: string | null): Promise<{ userId: string } | null> {
-  if (!raw || !raw.startsWith(UPDATE_TOKEN_PREFIX)) return null;
-  const row = await (db as any).bridgeUpdateToken.findUnique({ where: { tokenHash: sha256(raw) } });
-  if (!row || row.revokedAt) return null;
-  await (db as any).bridgeUpdateToken.update({ where: { id: row.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
-  return { userId: row.userId };
-}
-
-export async function verifyAnyBridgeToken(raw: string | null): Promise<AnyBridgeToken | null> {
-  if (tokenKind(raw) === "update") {
-    const verified = await verifyUpdateToken(raw);
-    return verified ? { kind: "update", userId: verified.userId } : null;
-  }
-  const session = await verifyBridgeToken(raw);
-  return session ? { kind: "spend", session } : null;
-}
-
-export function bridgeTokenCanSpend(token: AnyBridgeToken | null): token is Extract<AnyBridgeToken, { kind: "spend" }> {
-  return token?.kind === "spend";
-}
-
-export async function getOrCreateUpdateToken(userId: string): Promise<{ token: string; createdAt: Date }> {
-  const secret = keyHandoutSecret();
-  return keyClaimTransaction((tx) => handOutUpdateToken(keyHandoutStore(tx), userId, secret, new Date()));
-}
-
-export async function revokeUpdateTokens(userId: string): Promise<number> {
-  return keyClaimTransaction((tx) => revokeKeyClaimCredentials(keyHandoutStore(tx), userId, new Date()));
-}
-
-export async function getUpdateTokenStatus(userId: string): Promise<{ active: boolean; createdAt: Date | null; lastUsedAt: Date | null }> {
-  const row = await (db as any).bridgeUpdateToken.findFirst({ where: { userId, revokedAt: null }, orderBy: { createdAt: "desc" }, select: { createdAt: true, lastUsedAt: true } });
-  return publicUpdateTokenStatus(row);
 }
 
 export async function revokeBridgeToken(tokenId: string, userId: string): Promise<boolean> {
