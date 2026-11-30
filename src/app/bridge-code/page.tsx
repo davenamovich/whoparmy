@@ -17,6 +17,12 @@ interface BridgeAccount {
   credits: number | null;
   granted: number;
   period: string | null;
+  byok?: {
+    anySaved: boolean;
+    saved: { links: boolean; llm: boolean; giphy: boolean; fish: boolean; herenow: boolean; renderer: boolean };
+    ownWorker: boolean;
+    mp4QuoteCredits: number | null;
+  } | null;
   rewards?: ByokRewards | null;
   tokens: Array<{ id: string; budgetCredits: number; spentCredits: number; expiresAt: string; active: boolean }>;
   error: string | null;
@@ -35,6 +41,58 @@ interface UpdateTokenStatus {
 const WHOP_DOT_CLASS: Record<WhopConnectionTone, string> = {
   checking: "bg-muted-foreground", disconnected: "bg-red-500", connected: "bg-emerald-500", unlinked: "bg-amber-500",
 };
+
+const BYOK_KEY_LABELS: Array<{ key: "llm" | "giphy" | "fish" | "links" | "herenow" | "renderer"; label: string }> = [
+  { key: "llm", label: "LLM" },
+  { key: "giphy", label: "Giphy" },
+  { key: "fish", label: "Fish" },
+  { key: "links", label: "Links" },
+  { key: "herenow", label: "here.now" },
+  { key: "renderer", label: "Render worker" },
+];
+
+/**
+ * The BYOK light (Dave, 2026-11-30): green when the member's own keys
+ * carry their generation AND their render worker is saved (the engine
+ * then quotes MP4s at 1 credit). Otherwise a plain status line naming
+ * what is saved and what is still missing — never green on a partial
+ * state. Renders nothing when the BYOK check could not run (byok null),
+ * so the page keeps its plain presentation rather than guessing.
+ */
+function ByokPill({ account }: { account: BridgeAccount | null }) {
+  const byok = account?.byok;
+  if (!account?.connected || !byok) return null;
+  const savedCount = BYOK_KEY_LABELS.filter(({ key }) => byok.saved[key]).length;
+  const missing = BYOK_KEY_LABELS.filter(({ key }) => !byok.saved[key]).map(({ label }) => label);
+  const full = byok.saved.llm && byok.ownWorker;
+  return (
+    <div className="space-y-2 border-t pt-3">
+      {full ? (
+        <p className="flex flex-wrap items-center gap-2 font-semibold text-emerald-700">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+          BYOK active — running on your keys · MP4s {byok.mp4QuoteCredits ?? 1} credit
+        </p>
+      ) : (
+        <p className="flex flex-wrap items-center gap-2 font-medium">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
+          BYOK {byok.anySaved ? "partly set up" : "not set up"} — {savedCount} of {BYOK_KEY_LABELS.length} saved · MP4s {byok.mp4QuoteCredits ?? 25} credits on house servers
+        </p>
+      )}
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        {BYOK_KEY_LABELS.map(({ key, label }) => (
+          <li key={key} className="flex items-center gap-1.5">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${byok.saved[key] ? "bg-emerald-500" : "bg-muted-foreground/40"}`} aria-hidden />
+            <span className={byok.saved[key] ? "font-medium" : "text-muted-foreground"}>{label}</span>
+            <span className="sr-only">{byok.saved[key] ? "saved" : "not saved"}</span>
+          </li>
+        ))}
+      </ul>
+      {!full && missing.length > 0 && (
+        <p className="text-muted-foreground">Still to save: {missing.join(", ")} — ask your agent to save them, or add them on the engine&apos;s Hub Keys page.</p>
+      )}
+    </div>
+  );
+}
 
 function WhopConnectionPill({ session, account }: { session: SessionState | null; account: BridgeAccount | null }) {
   const state = deriveWhopConnection(session, account);
@@ -201,6 +259,7 @@ export default function BridgeCodePage() {
         <CardContent className="space-y-2 text-sm">
           {!account && <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Reading your P&amp;R balance…</p>}
           {account?.connected && <p>Balance: <strong>{account.credits === -1 ? "Unlimited" : `${account.credits} credits`}</strong>{account.granted > 0 && <> · {account.granted} granted this cycle</>}{account.period && <> · cycle {account.period.replace("paid:", "")}</>}</p>}
+          <ByokPill account={account} />
           {account?.rewards && account.rewards.enabled && account.rewards.total > 0 && (
             <section aria-labelledby="setup-rewards-title" className="space-y-2 border-t pt-3">
               <h2 id="setup-rewards-title" className="font-semibold">Setup rewards</h2>
