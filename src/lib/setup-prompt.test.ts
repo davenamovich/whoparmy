@@ -404,6 +404,30 @@ describe("composeEnginePrompt v3", () => {
     assert.match(s, /browser translation/);
   });
 
+  it("loads the design skills in Step 6 and builds the home base kit-first in Step 9 (Dave, 2026-11-30)", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    const step6 = p.slice(p.indexOf("## Step 6 — Upgrade my core skills"), p.indexOf("## Step 7 — Your free compute"));
+    assert.match(step6, /designed Mission Control and a boring one/);
+    assert.match(step6, /Design Engine — start from a contract, never a blank canvas/);
+    assert.match(step6, /per-business DESIGN\.md you extract from MY brand/);
+    assert.match(step6, /preview cards, stat tiles, one obvious next tap, no wall of text/);
+    assert.match(step6, /screenshot-checked at 5 widths plus a WCAG accessibility pass/);
+    assert.match(step6, /A default-looking, wall-of-text Mission Control is a failed build/);
+    assert.match(step6, /never fake an install/);
+    const step2 = p.slice(p.indexOf("## Step 2 — Inventory my stack"), p.indexOf("## Step 3 — Connect"));
+    assert.match(step2, /check the house kit shelf/);
+    assert.match(step2, /Mission Control, the P&R Content Engine, Clip Desk, SEO Audit Stage, Social Media Studio/);
+    assert.match(step2, /downloaded and personalized, not re-invented/);
+    const step9 = p.slice(p.indexOf("## Step 9 — Build my home base"), p.indexOf("## Step 10 — First proof"));
+    assert.match(step9, /Do NOT design my home base from this paragraph/);
+    assert.match(step9, /Build it from the Mission Control kit/);
+    assert.match(step9, /Replicate panel \(Download Kit\)/);
+    assert.match(step9, /follow its BUILD-PROMPT and SPEC/);
+    assert.match(step9, /Only if the kit is genuinely unreachable/);
+    assert.match(step9, /the Step 11 report says the kit was not used, and why/);
+    assert.match(step9, /Creating from scratch is the last resort/);
+  });
+
   it("gives Step 1 the honest Mnemos fallback where the save is asked", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));
