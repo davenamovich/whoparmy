@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   AGENT37_LLM_PROVIDERS,
   buildProvisionBody,
+  instanceMemoryLine,
   instancePayerLine,
   isProvisioningStatus,
   provisionReadiness,
@@ -66,4 +67,11 @@ test("only the store's boot status reads as provisioning", () => {
 test("payer lines say who pays, in the hub's words", () => {
   assert.match(instancePayerLine("member"), /your own Agent37 account/);
   assert.match(instancePayerLine("platform"), /platform's account, paid with credits/);
+});
+
+test("the memory line follows the bot's mnemos field, in plain words", () => {
+  const base = { instanceId: "i1", url: "https://x", status: "running", payer: "member" as const };
+  assert.match(instanceMemoryLine({ ...base, mnemos: { person: "member-u1" } }), /Memory is on.*same memory your Muse uses/);
+  assert.match(instanceMemoryLine({ ...base, mnemos: null }), /Memory is not attached/);
+  assert.match(instanceMemoryLine({ ...base }), /Memory is not attached/);
 });

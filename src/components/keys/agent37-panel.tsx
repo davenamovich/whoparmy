@@ -9,6 +9,7 @@ import { CheckCircle2, ExternalLink, Loader2, Server } from "lucide-react";
 import {
   AGENT37_LLM_PROVIDERS,
   buildProvisionBody,
+  instanceMemoryLine,
   instancePayerLine,
   isProvisioningStatus,
   provisionReadiness,
@@ -177,6 +178,7 @@ export function Agent37Panel() {
               <span className="text-muted-foreground">· {instance.status}</span>
             </p>
             <p className="text-muted-foreground">{instancePayerLine(instance.payer)}</p>
+            <p className="text-muted-foreground">{instanceMemoryLine(instance)}</p>
             {provisioning && <p className="text-muted-foreground">Still warming up — this page re-checks on its own for about two minutes.</p>}
             {confirmingDelete ? (
               <div className="flex flex-wrap items-center gap-2">

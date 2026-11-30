@@ -32,6 +32,16 @@ export interface Agent37InstanceView {
   status: string;
   createdAt?: string;
   payer: "member" | "platform";
+  /** The owner's Mnemos memory scope, when provisioning set memory up. */
+  mnemos?: { person: string } | null;
+}
+
+/** The panel's memory line: memory is part of the instance, in the
+ *  owner's own words — never a scope id or a token. */
+export function instanceMemoryLine(view: Agent37InstanceView): string {
+  return view.mnemos?.person
+    ? "Memory is on: this agent remembers you through your Mnemos, the same memory your Muse uses."
+    : "Memory is not attached to this instance.";
 }
 
 /** The bot's POST /api/agent37/instance reply. */
