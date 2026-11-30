@@ -132,3 +132,51 @@ test("snapshot: ok, empty and unavailable are three different answers", async ()
   delete process.env.MNEMOS_BRIDGE_TOKEN;
   assert.deepEqual(await mnemosSnapshotResult("member-u1"), { status: "unavailable", reason: "unconfigured" });
 });
+
+test("parseRecallFactsWithIds: production two-line shape keeps text + id", async () => {
+  const { parseRecallFactsWithIds } = await import("./mnemos-bridge.ts");
+  const raw =
+    "Mnemos recall for: quokka\n\nDurable memories:\n- [words: striped, quokka, zebra] Zebra proof phrase: the proof animal is a striped quokka.\n  id=engram_01M8Q5 kind=semantic confidence=0.82; kept 2026-11-30\n- [words: candles] Sells handmade candles.\n  id=engram_01XYZ9 kind=semantic confidence=0.9; kept 2026-11-29";
+  assert.deepEqual(parseRecallFactsWithIds(raw), [
+    { id: "engram_01M8Q5", text: "Zebra proof phrase: the proof animal is a striped quokka." },
+    { id: "engram_01XYZ9", text: "Sells handmade candles." },
+  ]);
+});
+
+test("parseRecallFactsWithIds: same-line id shape, and no marker means no facts", async () => {
+  const { parseRecallFactsWithIds } = await import("./mnemos-bridge.ts");
+  assert.deepEqual(parseRecallFactsWithIds(FACTS), [{ id: "engram_1", text: "Sells handmade candles." }]);
+  assert.deepEqual(parseRecallFactsWithIds("No relevant continuity found."), []);
+});
+
+test("facts result: battery merges by id, empty is empty, outage is unavailable", async () => {
+  const { mnemosFactsResult } = await import("./mnemos-bridge.ts");
+  useFetch(() => rpc("Durable memories:\n- Sells handmade candles.\n  id=engram_1 kind=semantic confidence=0.9"));
+  const ok = await mnemosFactsResult("member-u1");
+  assert.equal(ok.status, "ok");
+  if (ok.status === "ok") assert.deepEqual(ok.facts, [{ id: "engram_1", text: "Sells handmade candles." }]);
+  useFetch(() => rpc("No relevant continuity found."));
+  assert.deepEqual(await mnemosFactsResult("member-u1"), { status: "empty" });
+  useFetch(() => new Response("nope", { status: 401 }));
+  const down = await mnemosFactsResult("member-u1");
+  assert.equal(down.status, "unavailable");
+});
+
+test("correct: sends mnemos_correct with target, words, action and the page signature", async () => {
+  const { mnemosCorrect } = await import("./mnemos-bridge.ts");
+  let seen: { name?: string; arguments?: Record<string, unknown> } = {};
+  globalThis.fetch = (async (_url: unknown, init: { body?: string }) => {
+    seen = (JSON.parse(init.body ?? "{}") as { params: typeof seen }).params;
+    return rpc("Archived memory engram_1 and captured correction engram_2.");
+  }) as typeof fetch;
+  assert.equal(await mnemosCorrect("member-u1", "engram_1", "Sells soy candles."), true);
+  assert.equal(seen.name, "mnemos_correct");
+  assert.deepEqual(seen.arguments, {
+    target_id: "engram_1",
+    correction: "Sells soy candles.",
+    action: "update",
+    signed_as: "plunderandriffle.com member page",
+  });
+  assert.equal(await mnemosCorrect("member-u1", "engram_1", "Forgotten at the member's request.", "forget"), true);
+  assert.equal(seen.arguments?.action, "forget");
+});

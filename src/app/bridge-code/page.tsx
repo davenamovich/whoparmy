@@ -9,6 +9,8 @@ import { bridgeAgentBrief } from "@/lib/bridge-agent-brief";
 import { deriveWhopConnection, type WhopConnectionTone } from "@/lib/whop-connection";
 import { deriveWhopHeader } from "@/lib/whop-header";
 import { ReferralLinkCard } from "@/components/referral-link-card";
+import { TelegramCard } from "@/components/bridge-code/telegram-card";
+import { MemoryCard } from "@/components/bridge-code/memory-card";
 import type { ByokRewards } from "@/lib/byok-reward";
 
 interface BridgeAccount {
@@ -257,6 +259,8 @@ export default function BridgeCodePage() {
         </CardContent>
       </Card>
       <ReferralLinkCard ready={gate === "open"} connected={Boolean(session?.connected)} />
+      <TelegramCard ready={gate === "open"} />
+      <MemoryCard ready={gate === "open"} />
       {/* Moved from /muse-week at Dave's order (2026-11-28). */}
     </div></main>
   );

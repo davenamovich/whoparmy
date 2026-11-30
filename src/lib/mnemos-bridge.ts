@@ -317,3 +317,91 @@ export async function mnemosExport(person: string): Promise<string[]> {
   if (failed) throw new MemoryUnavailableError(failed.reason);
   return mergeFacts(results.map((r) => (r.ok ? r.text : "")));
 }
+
+export interface RecallFact {
+  id: string;
+  text: string;
+}
+
+/**
+ * parseRecallFacts with the engram id kept — the member-facing Memory
+ * card (Dave, 2026-11-30) needs the id to correct or forget one fact.
+ * Raw recall puts the id on the fact's continuation line
+ * ("  id=engram_… kind=…; kept …"); the text cleaning is the same as
+ * parseRecallFacts so the card and the snapshot show identical words.
+ */
+export function parseRecallFactsWithIds(raw: string): RecallFact[] {
+  const marker = "Durable memories:";
+  const idx = raw.indexOf(marker);
+  if (idx < 0) return [];
+  let list = raw.slice(idx + marker.length).trim();
+  const nextSection = list.indexOf("\n## ");
+  if (nextSection > 0) list = list.slice(0, nextSection).trim();
+  const facts: RecallFact[] = [];
+  let current: RecallFact | null = null;
+  for (const line of list.split("\n")) {
+    const idMatch = line.match(/id=(engram_[A-Za-z0-9]+)/);
+    if (line.trimStart().startsWith("- ")) {
+      const text = line
+        .replace(/^\s*-\s*\[(?:words:[^\]]*|linked)\]\s*:?\s*/, "")
+        .replace(/^\s*-\s*/, "")
+        .replace(/\s+id=\S+\s+kind=\S+.*$/, "")
+        .trim();
+      current = { id: idMatch?.[1] ?? "", text };
+      if (text.length > 3) facts.push(current);
+      else current = null;
+    } else if (current && idMatch && !current.id) {
+      current.id = idMatch[1];
+    }
+  }
+  return facts.filter((f) => f.id);
+}
+
+export type FactsResult =
+  | { status: "ok"; facts: RecallFact[] }
+  | { status: "empty" }
+  | { status: "unavailable"; reason: BridgeFailure };
+
+/** The snapshot battery, with ids: every fact the card can act on.
+ *  Same honesty rule as the snapshot — unavailable only when NO query
+ *  reached the store. */
+export async function mnemosFactsResult(person: string): Promise<FactsResult> {
+  const results = await Promise.all(SNAPSHOT_QUERIES.map((q) => callTool(person, "mnemos_recall", { query: q })));
+  const okTexts = results.flatMap((r) => (r.ok ? [r.text] : []));
+  if (okTexts.length === 0) {
+    const firstFail = results.find((r): r is BridgeFail => !r.ok);
+    return { status: "unavailable", reason: firstFail?.reason ?? "network" };
+  }
+  const seen = new Set<string>();
+  const facts: RecallFact[] = [];
+  for (const raw of okTexts) {
+    for (const fact of parseRecallFactsWithIds(raw)) {
+      if (seen.has(fact.id)) continue;
+      seen.add(fact.id);
+      facts.push(fact);
+    }
+  }
+  if (facts.length === 0) return { status: "empty" };
+  return { status: "ok", facts };
+}
+
+/**
+ * Correct (action "update") or forget (action "forget") one of the
+ * member's own memories by engram id, signed as the member page so the
+ * store's audit trail says where the member acted. True only when the
+ * bridge confirmed the change.
+ */
+export async function mnemosCorrect(
+  person: string,
+  targetId: string,
+  correction: string,
+  action: "update" | "forget" = "update",
+): Promise<boolean> {
+  const r = await bridgeCallResult(person, "mnemos_correct", {
+    target_id: targetId,
+    correction,
+    action,
+    signed_as: "plunderandriffle.com member page",
+  });
+  return r.ok;
+}
