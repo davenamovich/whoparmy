@@ -188,8 +188,13 @@ export async function assertExperimentEligible(user: Pick<User, "id" | "whopId">
 // Free tools never touch the budget. Generating tools reserve their
 // LIST cost (from the bot MCP's own tool descriptions) and settle at
 // the actual charge. Free tools, including member unlock/key tools, are
-// allowed. Publishing (publish_clip, post_to_socials) and MP4 rendering
-// (request_mp4) remain refused.
+// allowed. Publishing (publish_clip, post_to_socials) remains refused.
+// MP4 rendering (request_mp4) is allowed since 2026-11-30 (Dave's
+// order, after the test-member full-loop proof found bridge members
+// could not render at all even though generate_ad_creative's nextStep
+// tells them to call it): it reserves the 25-credit list price and
+// settles at the engine's actual charge — 1 credit for a member with
+// their own render worker saved or full BYOK.
 
 /** Week-scope generating tools (the /muse-week offer's allowlist). */
 export const BRIDGE_GENERATING_COSTS: Record<string, number> = {
@@ -197,6 +202,7 @@ export const BRIDGE_GENERATING_COSTS: Record<string, number> = {
   create_before_pitch: 50,
   generate_ad_creative: 60,
   generate_multilanguage_ads: 60,
+  request_mp4: 25,
   // create_sitdown is deliberately NOT here: it belongs to the Clip
   // Factory's scope (below). When it also sat in the week table, a
   // week token could call the engine's general sit-down directly and

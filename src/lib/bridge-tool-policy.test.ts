@@ -24,6 +24,20 @@ test("member unlock and key tools are allowed by the week scope without cost ent
   }
 });
 
+test("request_mp4 passes the allowlist as a generating tool and get_mp4_status is free (Dave, 2026-11-30)", () => {
+  // muse-bridge.ts carries BRIDGE_GENERATING_COSTS.request_mp4 = 25 (list
+  // reserve, settles at the actual charge); this pure layer is what the
+  // bridge route enforces, and it is the layer this suite can import.
+  const weekCosts = { request_mp4: 25 };
+  assert.equal(bridgeToolAllowedByTables("request_mp4", BRIDGE_FREE_TOOLS, weekCosts), true);
+  assert.equal(BRIDGE_FREE_TOOLS.has("get_mp4_status"), true);
+  assert.equal(bridgeToolAllowedByTables("get_mp4_status", BRIDGE_FREE_TOOLS, weekCosts), true);
+  assert.equal(Object.hasOwn(weekCosts, "get_mp4_status"), false, "status polling must not require a cost entry");
+  // Publishing stays refused at this layer.
+  assert.equal(bridgeToolAllowedByTables("publish_clip", BRIDGE_FREE_TOOLS, weekCosts), false);
+  assert.equal(bridgeToolAllowedByTables("post_to_socials", BRIDGE_FREE_TOOLS, weekCosts), false);
+});
+
 test("tools/list filtering keeps offered member unlock tools and still refuses publishing", () => {
   const engineTools = [
     ...memberUnlockTools.map((name) => ({ name, description: `${name} description` })),

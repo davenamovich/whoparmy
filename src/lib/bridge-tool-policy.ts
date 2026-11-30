@@ -9,6 +9,7 @@ export const BRIDGE_FREE_TOOLS = new Set([
   "list_ad_options",
   "list_services",
   "check_my_unlock",
+  "get_mp4_status",
   "list_my_offers",
   "save_my_offer",
   "delete_my_offer",
