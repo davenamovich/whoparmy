@@ -381,6 +381,29 @@ describe("composeEnginePrompt v3", () => {
     assert.match(llm, /top model's eyes on something important is nearly free/);
   });
 
+  it("gives Muse its Starimg operating instructions between the unlocks and the Panel (Dave, 2026-11-30)", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    assert.match(p, /## Starimg — instructions for you, Muse/);
+    assert.ok(p.indexOf("## Starimg — instructions for you, Muse") > p.indexOf("## Step 4 — I set up your five keys with you"));
+    assert.ok(p.indexOf("## Starimg — instructions for you, Muse") < p.indexOf("## Step 5 — Unlock the Panel (Opus + Fable)"));
+    const s = p.slice(p.indexOf("## Starimg — instructions for you, Muse"), p.indexOf("## Step 5 — Unlock the Panel"));
+    assert.match(s, /https:\/\/ai\.starimg\.ru/);
+    assert.match(s, /GET \/v1\/models/);
+    assert.match(s, /\/v1\/chat\/completions/);
+    assert.match(s, /ai\.starimg\.space/);
+    assert.match(s, /provider "starimg" — its own slot, never saved under "llm"/);
+    assert.match(s, /Verify before you tell me it works/);
+    assert.match(s, /Read the live model list every time/);
+    assert.match(s, /20 to 30 seconds is normal/);
+    assert.match(s, /billed twice/);
+    assert.match(s, /claude-fable-5-2/);
+    assert.match(s, /claude-opus-5-5/);
+    assert.match(s, /401 or 403/);
+    assert.match(s, /never ask me to paste the key in chat/);
+    assert.match(s, /I send the USDT myself/);
+    assert.match(s, /browser translation/);
+  });
+
   it("gives Step 1 the honest Mnemos fallback where the save is asked", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));
