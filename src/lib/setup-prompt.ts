@@ -14,7 +14,7 @@ import { getMemberLanguage } from "@/lib/member-language";
 import type { SavedOfferLink } from "@/lib/muse-week-command";
 import { composeEnginePrompt } from "@/lib/setup-prompt-compose";
 import type { WalkthroughOffer } from "@/lib/build-walkthrough-core";
-import { HOUSE_ACCOUNT_EMAIL } from "@/lib/upload-post";
+import { HOUSE_ACCOUNT_EMAIL } from "@/lib/house-owner";
 import { researchGateState, type ResearchGateState } from "@/lib/research-gate";
 
 /**

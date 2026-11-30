@@ -4,12 +4,7 @@ import { getGateState, getSessionOperator } from "@/lib/site-gate";
 import { getStacks, API_KEY_UNLOCKS } from "@/lib/stacks";
 import { AdminPanel } from "@/components/admin/admin-panel";
 import { GiftInvitesPanel } from "@/components/admin/gift-invites-panel";
-import { BtcRealPanel } from "@/components/admin/btc-real-panel";
 import { ByokRewardPanel } from "@/components/admin/byok-reward-panel";
-import { RotatorAdmin } from "@/components/bridge/rotator-admin";
-import { RotatorSummaryCard } from "@/components/admin/rotator-summary-card";
-import { SettlementsCard } from "@/components/admin/settlements-card";
-import { BarryRotatorCard } from "@/components/admin/barry-rotator-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MemberLookupPanel } from "@/components/admin/member-lookup-panel";
 
@@ -34,7 +29,7 @@ export default async function AdminPage() {
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60_000);
 
-  const [gate, stacks, tokenTotals, weekActive, clipsActive, codes7d, totalUsers] = await Promise.all([
+  const [gate, stacks, tokenTotals, weekActive, codes7d, totalUsers] = await Promise.all([
     getGateState(),
     getStacks(),
     db.bridgeToken.groupBy({
@@ -43,7 +38,6 @@ export default async function AdminPage() {
       _sum: { spentCredits: true },
     }),
     db.bridgeToken.count({ where: { scope: "week", revokedAt: null, expiresAt: { gt: now } } }),
-    db.bridgeToken.count({ where: { scope: "clips", revokedAt: null, expiresAt: { gt: now } } }),
     db.bridgeCode.groupBy({
       by: ["scope"],
       where: { createdAt: { gte: sevenDaysAgo } },
@@ -55,9 +49,7 @@ export default async function AdminPage() {
   const byScope = (rows: Array<{ scope: string; _count: { _all: number }; _sum?: { spentCredits: number | null } }>, scope: string) =>
     rows.find((r) => r.scope === scope);
   const weekTokens = byScope(tokenTotals, "week");
-  const clipsTokens = byScope(tokenTotals, "clips");
   const weekCodes = byScope(codes7d, "week");
-  const clipsCodes = byScope(codes7d, "clips");
 
   const stats: Array<{ label: string; value: string; sub: string }> = [
     {
@@ -66,14 +58,9 @@ export default async function AdminPage() {
       sub: `${weekActive} active · ${weekTokens?._sum?.spentCredits ?? 0} credits spent (settled)`,
     },
     {
-      label: "Bridge tokens — clips scope",
-      value: String(clipsTokens?._count._all ?? 0),
-      sub: `${clipsActive} active · ${clipsTokens?._sum?.spentCredits ?? 0} credits spent (settled)`,
-    },
-    {
       label: "Bridge codes minted (7 days)",
-      value: String((weekCodes?._count._all ?? 0) + (clipsCodes?._count._all ?? 0)),
-      sub: `${weekCodes?._count._all ?? 0} week · ${clipsCodes?._count._all ?? 0} clips`,
+      value: String(weekCodes?._count._all ?? 0),
+      sub: `${weekCodes?._count._all ?? 0} week`,
     },
     { label: "Total users", value: String(totalUsers), sub: "all accounts in the app DB" },
   ];
@@ -129,31 +116,7 @@ export default async function AdminPage() {
       </Card>
 
       <AdminPanel gate={gate} stacks={stacks} />
-
-      {/* BTC Experiment — Real BTC (Dave, 2026-11-21). Internal rails
-          only; renders nothing unless the operator-gated API answers. */}
-      <BtcRealPanel />
       <ByokRewardPanel />
-
-      {/* Whop Army 2.0 Slice 5: the public marketplace summary.
-          Renders nothing unless the operator-only summary API answers. */}
-      <div className="mt-10">
-        <RotatorSummaryCard />
-      </div>
-
-      {/* Bankr connection (2026-11-21): house wallet binding + the
-          rotator split settlement ledger (SIMULATED). Renders
-          nothing unless the operator-only APIs answer. */}
-      <div className="mt-10">
-        <SettlementsCard />
-      </div>
-
-      {/* Barry's rotator provisioning (Dave, 2026-11-21): one tap
-          creates Barry's AgentRotator + syncs the operator's saved
-          links, turning the Ride door on /agent/btc-barry live. */}
-      <div className="mt-10">
-        <BarryRotatorCard />
-      </div>
 
       {/* Gift-lane invites (Dave, 2026-11-27): Starimg token gift
           records, admin-only, NOT LAUNCHED. Renders nothing unless
@@ -162,12 +125,6 @@ export default async function AdminPage() {
         <GiftInvitesPanel />
       </div>
 
-      {/* Moved here from /bridge with the one-time-door overhaul
-          (Dave, 2026-11-20). Renders nothing unless the operator-only
-          rotator admin API answers. */}
-      <div className="mt-10">
-        <RotatorAdmin />
-      </div>
     </main>
   );
 }

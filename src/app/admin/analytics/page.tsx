@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSessionOperator } from "@/lib/site-gate";
-import { aggregateAgentActivity, summarizePageViews } from "@/lib/analytics";
+import { summarizePageViews } from "@/lib/analytics";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const runtime = "nodejs";
@@ -17,17 +17,17 @@ export default async function AnalyticsPage() {
     { label: "30 days", since: new Date(now.getTime() - 30 * 86400_000) },
   ];
   const reports = await Promise.all(windows.map(async ({ label, since }) => {
-    const [views, signups, builds, codes, connections, generations, grants, hops, clicks, agents] = await Promise.all([
+    const [views, signups, builds, codes, connections, generations, grants, clicks] = await Promise.all([
       dbWithViews.pageView.findMany({ where: { createdAt: { gte: since } }, select: { path: true, referrerHost: true, createdAt: true } }),
       db.user.findMany({ where: { createdAt: { gte: since } }, select: { id: true, createdAt: true } }),
       db.hiredAgent.count({ where: { createdAt: { gte: since } } }),
       db.bridgeCode.count({ where: { createdAt: { gte: since } } }),
       db.bridgeConnection.count({ where: { status: "ACTIVE", createdAt: { gte: since } } }),
-      db.usageRecord.findMany({ where: { kind: { not: "FAILED" }, createdAt: { gte: since } }, select: { userId: true } }),
+      // UsageRecord was retired in the lean reset; a member's DONE
+      // agent jobs are the generation record now.
+      db.agentJob.findMany({ where: { status: "DONE", createdAt: { gte: since } }, select: { userId: true } }),
       db.creditGrant.aggregate({ where: { source: "pack", createdAt: { gte: since } }, _count: { _all: true }, _sum: { amount: true } }),
-      db.rotatorHop.findMany({ where: { ts: { gte: since }, counted: true }, select: { agentId: true } }),
       db.linkClick.findMany({ where: { createdAt: { gte: since } }, select: { ownerUserId: true } }),
-      db.hiredAgent.findMany({ select: { id: true, userId: true, name: true } }),
     ]);
     const uniqueFirstGenerators = new Set(generations.map((row) => row.userId)).size;
     return {
@@ -35,12 +35,10 @@ export default async function AnalyticsPage() {
       visitors: summarizePageViews(views),
       funnel: [
         ["Signups", signups.length], ["Builds completed (agents created)", builds], ["Bridge codes minted", codes],
-        ["Bridge connections live", connections], ["First generations (members with usage)", uniqueFirstGenerators],
+        ["Bridge connections live", connections], ["First generations (members with finished jobs)", uniqueFirstGenerators],
         ["Credit pack grants", grants._count._all], ["Credits granted", grants._sum.amount ?? 0],
         ["Estimated pack revenue", `$${((grants._sum.amount ?? 0) * 0.01).toFixed(2)}`],
-        ["Marketplace listings active now", await db.user.count({ where: { listingActive: true } })],
       ] as Array<[string, number | string]>,
-      activity: aggregateAgentActivity(hops, agents),
       clicks: clicks.length,
     };
   }));
@@ -59,7 +57,7 @@ export default async function AnalyticsPage() {
           </div>
         </CardContent></Card>
         <Card className="mt-3"><CardHeader><CardTitle>Member funnel</CardTitle></CardHeader><CardContent><ol className="grid gap-2 sm:grid-cols-2">{report.funnel.map(([label, value]) => <li key={label}>{label}: <strong>{value}</strong></li>)}</ol></CardContent></Card>
-        <Card className="mt-3"><CardHeader><CardTitle>Rotator activity</CardTitle></CardHeader><CardContent><p>{report.clicks} link clicks total · LinkClick has no agent attribution field.</p>{report.activity.length ? <ul className="mt-2">{report.activity.map((row) => <li key={row.agentId}>{row.name}: {row.hops} hops</li>)}</ul> : <p>No agent hops in this window.</p>}</CardContent></Card>
+        <Card className="mt-3"><CardHeader><CardTitle>Link clicks</CardTitle></CardHeader><CardContent><p>{report.clicks} link clicks in this window · LinkClick has no agent attribution field. (Rotator hop activity was retired with the rotator in the lean reset.)</p></CardContent></Card>
       </section>)}
     </div>
   </main>;

@@ -1,8 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { partnerNameSync } from "@/lib/offer-catalog";
-import { spotAllotmentPerAgent } from "@/lib/traffic-pool-core";
-import { addDaysToEtDate, spotWindowFor } from "@/lib/rotator-market";
 import {
   classifyTokenAddress,
   clickWindows,
@@ -17,8 +15,9 @@ import {
  *
  * Backs GET/PUT /api/agents/[id]/card (owner session only).
  *
- * Spots come from AgentTrafficDay rows (the pool's recorded per-day
- * outcome). Clicks come from LinkClick, which joins at MEMBER level
+ * Spots came from AgentTrafficDay rows; the traffic pool was retired
+ * in the 2026-11-30 lean reset, so the spots block reads zero — no
+ * pool exists to allot or spend. Clicks come from LinkClick, which joins at MEMBER level
  * (ownerUserId + partner) — there is no per-agent click attribution
  * in the data, so the stats are the owner's link clicks and the card
  * labels them as such. Nothing here invents a join that doesn't
@@ -60,19 +59,7 @@ export async function getAgentCardStats(userId: string, agentId: string): Promis
   const now = new Date();
   const w = clickWindows(now);
 
-  // Spots live on the 23:50 ET spot-window clock (2026-11-21):
-  // AgentTrafficDay rows are keyed by window key, so "today" reads
-  // the CURRENT window's row and the 7-day sum reads the last 7
-  // window keys. Clicks below stay ET-calendar — LinkClick rows are
-  // instants, not window records.
-  const window = spotWindowFor(now);
-  const last7WindowKeys = Array.from({ length: 7 }, (_, i) => addDaysToEtDate(window.key, i - 6));
-
-  const [trafficRows, clickRows, clicksTotal] = await Promise.all([
-    db.agentTrafficDay.findMany({
-      where: { agentId: agent.id, date: { in: last7WindowKeys } },
-      select: { date: true, slotsUsed: true },
-    }),
+  const [clickRows, clicksTotal] = await Promise.all([
     db.linkClick.findMany({
       where: { ownerUserId: userId, createdAt: { gte: w.monthStart } },
       select: { partner: true, createdAt: true },
@@ -81,16 +68,13 @@ export async function getAgentCardStats(userId: string, agentId: string): Promis
   ]);
 
   const summary = summarizeClicks(clickRows, now);
-  const todayRow = trafficRows.find((r) => r.date === window.key);
 
   return {
     agentId: agent.id,
     spots: {
-      todayUsed: todayRow?.slotsUsed ?? 0,
-      // The flat policy value (traffic-pool-core's policy point);
-      // demand inputs are not re-measured on this owner read path.
-      todayTotal: spotAllotmentPerAgent({ activeAgents: 0, countedHops7d: 0 }),
-      last7DaysUsed: trafficRows.reduce((sum, r) => sum + r.slotsUsed, 0),
+      todayUsed: 0,
+      todayTotal: 0,
+      last7DaysUsed: 0,
     },
     clicks: {
       scope: "member",

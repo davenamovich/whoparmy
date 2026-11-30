@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
-import { grantFreePlacement } from "@/lib/bridge";
 import { getOfferCatalog } from "@/lib/offer-catalog-server";
 import { extractAffiliateRef, verifyLinkHost } from "@/lib/offer-catalog";
 
@@ -120,9 +119,6 @@ export async function POST(req: NextRequest) {
         create: { userId, partner: step, url: link, source: "pr-mcp", externalRef },
         update: { url: link, source: "pr-mcp", externalRef },
       });
-      // A synced link is a saved link: it earns the offer's free
-      // rotator day exactly like a manual save (once per offer, ever).
-      await grantFreePlacement(userId, step);
       saved.push(step);
     }
 

@@ -4,12 +4,17 @@ import { HOUSE_SPACE } from "@/lib/application";
 import { db } from "@/lib/db";
 import { FREE_DAY_SOURCE, freeDayClaimKey, isExcludedFreeDaySpace, pickFreeDaySpace } from "@/lib/free-day-core";
 import { resolveHouseUserId } from "@/lib/house-owner";
-import { grantMarketplaceBundle, hasActiveWhopKit, MarketplaceError, readMarketplaceKit, recordMarketplaceGrant } from "@/lib/marketplace-server";
-import { mintFreeDaySlotCredit } from "@/lib/paid-slots-server";
-import { etDateStringFrom, etDayEndsAt } from "@/lib/rotator-market";
+import { etDateStringFrom, etDayEndsAt } from "@/lib/free-day-core";
+import { whopListMemberships } from "@/lib/whop";
+
+export class FreeDayError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) { super(message); this.status = status; }
+}
+
+const ENTITLED_STATUSES = new Set(["active", "trialing", "past_due", "completed", "canceling"]);
 
 const catalogSpaceId = `catalog:${HOUSE_SPACE.slug}`;
-const catalogListingSlug = `~${catalogSpaceId}`;
 const agentIdentity = { select: { name: true, slug: true } } as const;
 
 async function freeDayTransaction<T>(run: (store: Prisma.TransactionClient) => Promise<T>): Promise<T> {
@@ -56,13 +61,10 @@ async function validatePick(store: Prisma.TransactionClient, day: FreeDay) {
   if (day.spaceId === catalogSpaceId) {
     if (!houseId) return null;
     if (await store.application.findFirst({ where: { slug: HOUSE_SPACE.slug, public: true }, select: { id: true } })) return null;
-    const listing = await store.application.findUnique({ where: { slug: catalogListingSlug } });
-    if (listing && (listing.userId !== houseId || listing.public || listing.listingStatus !== "CATALOG")) return null;
-    const agent = await catalogAgent(store, houseId);
-    return agent ? { listing, houseId, catalogAgentId: agent.id } : null;
+    return await catalogAgent(store, houseId) ? { listing: null, houseId } : null;
   }
   const listing = await store.application.findUnique({ where: { id: day.spaceId }, include: { agent: agentIdentity } });
-  return listing && listing.slug === day.slug && spaceMode(listing, houseId) === day.mode ? { listing, houseId, catalogAgentId: null } : null;
+  return listing && listing.slug === day.slug && spaceMode(listing, houseId) === day.mode ? { listing, houseId } : null;
 }
 
 function dayView(day: FreeDay) {
@@ -70,11 +72,13 @@ function dayView(day: FreeDay) {
 }
 
 function claimView(claim: FreeDayClaim) {
-  return { id: claim.id, date: claim.date, slug: claim.slug, kind: claim.kind, grantId: claim.grantId, expiresAt: claim.expiresAt, source: FREE_DAY_SOURCE };
+  return { id: claim.id, date: claim.date, slug: claim.slug, kind: claim.kind, expiresAt: claim.expiresAt, source: FREE_DAY_SOURCE, ...(claim.kitJson ? { kit: JSON.parse(claim.kitJson) } : {}) };
 }
 
-async function hasActiveSale(store: Prisma.TransactionClient, listingId: string, userId: string) {
-  return Boolean(await store.marketplaceSale.findFirst({ where: { listingId, buyerUserId: userId, status: "ACTIVE" }, select: { id: true } }));
+async function hasActiveWhopKit(userId: string, planId: string) {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { whopId: true } });
+  if (!user?.whopId) return false;
+  return (await whopListMemberships()).some((membership) => membership.userId === user.whopId && membership.planId === planId && ENTITLED_STATUSES.has(membership.status));
 }
 
 export async function getFreeDay(now = new Date()) {
@@ -96,10 +100,9 @@ export async function getFreeDayForUser(userId: string, now = new Date()) {
     const claimKey = freeDayClaimKey(mode, day.spaceId, date);
     const claim = await store.freeDayClaim.findUnique({ where: { userId_date: { userId, date } } })
       ?? (mode === "HOUSE" ? await store.freeDayClaim.findUnique({ where: { userId_claimKey: { userId, claimKey } } }) : null);
-    const owned = mode === "HOUSE" && (pick.houseId === userId || Boolean(listing && await hasActiveSale(store, listing.id, userId)));
+    const owned = mode === "HOUSE" && (pick.houseId === userId || claim?.kind === "KIT" || claim?.kind === "CREDIT");
     const whopPlan = mode === "HOUSE" && !owned && listing?.listingStatus === "PUBLISHED" && listing.priceCents > 0 ? listing.whopPlanId : null;
-    const credit = claim?.kind === "CREDIT" && claim.grantId && claim.expiresAt ? { id: claim.grantId, expiresAt: claim.expiresAt } : null;
-    return { view: { date, name, slug, ownerKind, mode, endsAt, claimed: Boolean(claim), owned, credit }, whopPlan };
+    return { view: { date, name, slug, ownerKind, mode, endsAt, claimed: Boolean(claim), owned }, whopPlan };
   });
   if (!state) return null;
   if (state.whopPlan) state.view.owned = await hasActiveWhopKit(userId, state.whopPlan);
@@ -112,9 +115,9 @@ function contentEngineKit() {
 
 export async function claimFreeDay(userId: string, expectedDate?: string, now = new Date()) {
   const date = etDateStringFrom(now);
-  if (expectedDate !== undefined && expectedDate !== date) throw new MarketplaceError("Free Day has flipped. Read today's Space again.", 409);
+  if (expectedDate !== undefined && expectedDate !== date) throw new FreeDayError("Free Day has flipped. Read today's Space again.", 409);
   const day = await freeDayTransaction((store) => ensureFreeDay(store, date, now));
-  if (!day) throw new MarketplaceError("No Space is featured today.", 404);
+  if (!day) throw new FreeDayError("No Space is featured today.", 404);
   const claimKey = freeDayClaimKey(day.mode, day.spaceId, date);
   let checkedWhopPlan: string | null = null;
   let whopOwned = false;
@@ -123,12 +126,9 @@ export async function claimFreeDay(userId: string, expectedDate?: string, now = 
     if (prior) return claimView(prior);
     const listing = await db.application.findFirst({ where: { id: day.spaceId, public: true, listingStatus: "PUBLISHED", whopPlanId: { not: null }, priceCents: { gt: 0 } }, select: { userId: true, whopPlanId: true } });
     if (listing?.whopPlanId && listing.userId !== userId) {
-      const recorded = await hasActiveSale(db, day.spaceId, userId);
-      if (!recorded) {
-        checkedWhopPlan = listing.whopPlanId;
-        try { whopOwned = await hasActiveWhopKit(userId, checkedWhopPlan); }
-        catch { throw new MarketplaceError("Could not check Whop kit ownership. Try again shortly.", 503); }
-      }
+      checkedWhopPlan = listing.whopPlanId;
+      try { whopOwned = await hasActiveWhopKit(userId, checkedWhopPlan); }
+      catch { throw new FreeDayError("Could not check Whop kit ownership. Try again shortly.", 503); }
     }
   }
   return freeDayTransaction(async (store) => {
@@ -137,32 +137,24 @@ export async function claimFreeDay(userId: string, expectedDate?: string, now = 
     const prior = day.mode === "HOUSE" ? await store.freeDayClaim.findUnique({ where: { userId_claimKey: { userId, claimKey } } }) : null;
     if (prior) return claimView(prior);
     const pick = await validatePick(store, day);
-    if (!pick) throw new MarketplaceError("Today's Space is no longer available.", 404);
+    if (!pick) throw new FreeDayError("Today's Space is no longer available.", 404);
     const data = { userId, date, spaceId: day.spaceId, slug: day.slug, name: day.name, claimKey, createdAt: now };
     if (day.mode === "HANDOUT") {
       return claimView(await store.freeDayClaim.create({ data: { ...data, kind: "VISIT", expiresAt: new Date(etDayEndsAt(date)) } }));
     }
 
-    const owned = pick.houseId === userId || (whopOwned && pick.listing?.whopPlanId === checkedWhopPlan)
-      || (pick.listing && await hasActiveSale(store, pick.listing.id, userId));
-    if (owned) {
-      const claim = await store.freeDayClaim.create({ data: { ...data, kind: "CREDIT" } });
-      const credit = await mintFreeDaySlotCredit(store, userId, date, claim.id, now);
-      return claimView(await store.freeDayClaim.update({ where: { id: claim.id }, data: { grantId: credit.id, expiresAt: credit.expiresAt } }));
-    }
+    const owned = pick.houseId === userId || (whopOwned && pick.listing?.whopPlanId === checkedWhopPlan);
+    if (owned) return claimView(await store.freeDayClaim.create({ data: { ...data, kind: "CREDIT" } }));
 
-    const listing = pick.listing ?? await store.application.create({ data: {
-      agentId: pick.catalogAgentId!, userId: pick.houseId!, slug: catalogListingSlug, name: HOUSE_SPACE.name,
-      listingStatus: "CATALOG", skillsyncUrl: HOUSE_SPACE.skillsyncUrl, replicationManifest: JSON.stringify(HOUSE_SPACE.replicationManifest),
-    } });
-    let kit = day.spaceId === catalogSpaceId
-      ? contentEngineKit()
-      : await readMarketplaceKit(store, listing, { includePublicBuildPrompt: true });
-    if (!kit.kit && !kit.skillsyncUrl && listing.slug === HOUSE_SPACE.slug) kit = contentEngineKit();
-    if (!kit.kit && !kit.skillsyncUrl) throw new MarketplaceError("Today's house Space has no published kit.", 409);
-    const sale = await recordMarketplaceGrant(store, { listingId: listing.id, sellerUserId: listing.userId, buyerUserId: userId, grossCents: 0, rail: "FREE", source: FREE_DAY_SOURCE, createdAt: now });
-    await grantMarketplaceBundle(store, userId, now);
-    return claimView(await store.freeDayClaim.create({ data: { ...data, kind: "KIT", grantId: sale.id, kitJson: JSON.stringify(kit) } }));
+    const listing = pick.listing;
+    let kit = listing ? {
+      kit: listing.buildPrompt ? { files: [{ path: "BUILD.md", text: listing.buildPrompt }] } : null,
+      manifest: listing.replicationManifest ? JSON.parse(listing.replicationManifest) : null,
+      skillsyncUrl: listing.skillsyncUrl,
+    } : contentEngineKit();
+    if (!kit.kit && !kit.skillsyncUrl && listing?.slug === HOUSE_SPACE.slug) kit = contentEngineKit();
+    if (!kit.kit && !kit.skillsyncUrl) throw new FreeDayError("Today's house Space has no published kit.", 409);
+    return claimView(await store.freeDayClaim.create({ data: { ...data, kind: "KIT", kitJson: JSON.stringify(kit) } }));
   });
 }
 

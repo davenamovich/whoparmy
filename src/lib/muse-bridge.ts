@@ -12,10 +12,9 @@ export { BRIDGE_FREE_TOOLS } from "@/lib/bridge-tool-policy";
 import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byok";
 import type { ByokRewards } from "@/lib/byok-reward";
 import { syncByokRewards } from "@/lib/byok-reward-server";
-import { claimFreeDay, getFreeDay, getFreeDayForUser } from "@/lib/free-day-server";
+import { FreeDayError, claimFreeDay, getFreeDay, getFreeDayForUser } from "@/lib/free-day-server";
 import { verifyProviderKey, type KeyVerifyResult } from "@/lib/bridge-key-verify";
 import type { PasteProvider } from "@/lib/bridge-key-save";
-import { MarketplaceError } from "@/lib/marketplace-server";
 export type { BridgeByokView } from "@/lib/bridge-byok";
 
 /**
@@ -763,7 +762,7 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
       const payload = isClaim ? { claim: await claimFreeDay(session.user.id, date) } : { freeDay: await getFreeDay() };
       return { reply: { result: { content: [{ type: "text", text: JSON.stringify(payload) }] } }, charged: 0 };
     } catch (error) {
-      if (error instanceof MarketplaceError) return toolError(error.message);
+      if (error instanceof FreeDayError) return toolError(error.message);
       console.error(`[free-day] ${name} failed:`, error);
       return toolError(isClaim ? "Could not claim Free Day." : "Could not load Free Day.");
     }
@@ -878,9 +877,9 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
 
   await settleReservation(charged);
   if (charged > 0) {
-    await db.usageRecord.create({
-      data: { userId: session.user.id, kind: "BRIDGE", count: 1, meta: `muse-bridge:${name}:${charged}cr` },
-    }).catch(() => undefined);
+    // (The UsageRecord accounting write was retired with the model
+    // in the 2026-11-30 lean reset — the engine meters generations;
+    // the BridgeConnection credit snapshot below is the web record.)
     if (postCredits !== null && postCredits >= 0) {
       await db.bridgeConnection.update({
         where: { userId: session.user.id },
@@ -899,7 +898,7 @@ const freeDayTools = [
   },
   {
     name: "claim_free_day",
-    description: "Claim only on the owner's word. Pass the date from get_free_day; if the ET day has flipped, the claim is refused (409 semantics). Re-read get_free_day before trying again. KIT: the member gets the house Space kit free and keeps it forever. One claim per member per Space; repeating it returns the same grant. CREDIT: if the member already owns today's house Space, claim a free rotator placement credit instead. It expires at midnight ET seven calendar days after the featured day started. Redeem through POST /api/bridge/rotator/paid with {creditId, date, partner}, using the claim's grantId as creditId and the member's saved link for that partner. VISIT: today's member Space is doing a Handout. The claim books a visit so the member's agent can use that Space until midnight ET tonight; the kit is never given.",
+    description: "Claim only on the owner's word. Pass the date from get_free_day; if the ET day has flipped, the claim is refused (409 semantics). Re-read get_free_day before trying again. KIT: the member gets the house Space kit free and keeps it forever. One claim per member per Space; repeating it returns the same grant. CREDIT: an already-owned claim marker only; no reward or grant. VISIT: today's member Space is doing a Handout. The claim books a visit so the member's agent can use that Space until midnight ET tonight; the kit is never given.",
     inputSchema: { type: "object", properties: { date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } }, additionalProperties: false },
   },
 ];

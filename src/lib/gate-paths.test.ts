@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { isGateExempt, safeReturnPath } from "./gate-paths.ts";
 
 describe("isGateExempt", () => {
-  it("keeps the game hand-off pages open", () => {
-    for (const p of ["/gate", "/connect", "/connect/ABCD-1234", "/bridge", "/claim", "/agents", "/agent/btc-barry", "/apps", "/apps/roofing-lead-finder", "/rotator"]) {
+  it("keeps the hand-off pages open", () => {
+    for (const p of ["/gate", "/connect", "/connect/ABCD-1234", "/bridge", "/agents", "/agent/btc-barry", "/apps", "/apps/roofing-lead-finder"]) {
       assert.equal(isGateExempt(p), true, p);
     }
   });
 
   it("keeps everything else behind the gate", () => {
-    for (const p of ["/", "/admin", "/clips", "/muse-week", "/bridgex", "/claims", "/gateway", "/appsx", "/rotatorx", "/r/abc"]) {
+    // /claim and /rotator were the BTC game hand-off pages; both routes
+    // were retired in the 2026-11-30 lean reset, so they gate like
+    // everything else now.
+    for (const p of ["/", "/admin", "/clips", "/muse-week", "/bridgex", "/claim", "/claims", "/gateway", "/appsx", "/rotator", "/rotatorx", "/r/abc"]) {
       assert.equal(isGateExempt(p), false, p);
     }
   });
@@ -18,7 +21,6 @@ describe("isGateExempt", () => {
 
 describe("safeReturnPath", () => {
   it("accepts the hand-off pages and keeps their query", () => {
-    assert.equal(safeReturnPath("/claim?code=W1.abc.def"), "/claim?code=W1.abc.def");
     assert.equal(safeReturnPath("/bridge?ref=dave"), "/bridge?ref=dave");
     assert.equal(safeReturnPath("/bridge-code"), "/bridge-code");
     assert.equal(safeReturnPath("/bridge-code?from=teaser"), "/bridge-code?from=teaser");
@@ -44,7 +46,7 @@ describe("safeReturnPath", () => {
   });
 
   it("refuses pages that are not hand-off pages", () => {
-    for (const raw of ["/admin", "/connect/ABCD", "/gate", "/clips?x=1", "/claim/../admin"]) {
+    for (const raw of ["/admin", "/connect/ABCD", "/gate", "/clips?x=1", "/claim?code=W1.abc.def", "/claim/../admin"]) {
       assert.equal(safeReturnPath(raw), null, raw);
     }
   });
@@ -53,6 +55,6 @@ describe("safeReturnPath", () => {
     assert.equal(safeReturnPath(undefined), null);
     assert.equal(safeReturnPath(42), null);
     assert.equal(safeReturnPath("   "), null);
-    assert.equal(safeReturnPath(`/claim?code=${"a".repeat(1200)}`), null);
+    assert.equal(safeReturnPath(`/bridge?ref=${"a".repeat(1200)}`), null);
   });
 });

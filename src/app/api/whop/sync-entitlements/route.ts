@@ -66,7 +66,6 @@ export async function POST(_req: NextRequest) {
     });
     if (!listingActive) {
       await db.hiredAgent.updateMany({ where: { userId: user.id }, data: { publicProfile: false } });
-      await db.agentRotatorLink.updateMany({ where: { rotator: { userId: user.id }, position: -1 }, data: { enabled: false } });
     }
 
     return NextResponse.json({

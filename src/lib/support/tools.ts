@@ -2,8 +2,22 @@ import { randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getBridgeAccountView } from "@/lib/muse-bridge";
-import type { ClipToolResult, McpToolDef } from "@/lib/clips/tools";
 import { diagnoseSupport, supportSnapshot, type SupportFacts } from "@/lib/support-diagnose";
+
+/** MCP tool shape served on the bridge (defined here since the clips
+ *  tool family that originally carried these types was retired in the
+ *  2026-11-30 lean reset). */
+export interface McpToolDef {
+  name: string;
+  description: string;
+  inputSchema: {
+    type: "object";
+    properties: Record<string, unknown>;
+    required?: string[];
+  };
+}
+
+export type ToolResult = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
 
 /**
  * The Support Desk tool family (Dave, 2026-11-30): the customer-service
@@ -65,7 +79,7 @@ export function isSupportTool(name: string): boolean {
 
 type Args = Record<string, unknown>;
 
-function text(value: string, isError = false): ClipToolResult {
+function text(value: string, isError = false): ToolResult {
   return { content: [{ type: "text", text: value }], ...(isError ? { isError: true } : {}) };
 }
 
@@ -89,7 +103,7 @@ function ticketCode(): string {
   return `SUP-${randomBytes(4).toString("hex").toUpperCase()}`;
 }
 
-async function diagnose(user: User, scope: string, tokenId: string | undefined, args: Args): Promise<ClipToolResult> {
+async function diagnose(user: User, scope: string, tokenId: string | undefined, args: Args): Promise<ToolResult> {
   const problem = typeof args.problem === "string" ? args.problem.slice(0, 2000) : null;
   if (problem && CREDENTIAL_SHAPE.test(problem)) {
     return text(
@@ -101,7 +115,7 @@ async function diagnose(user: User, scope: string, tokenId: string | undefined, 
   return text(diagnoseSupport(facts).text);
 }
 
-async function report(user: User, scope: string, tokenId: string | undefined, args: Args): Promise<ClipToolResult> {
+async function report(user: User, scope: string, tokenId: string | undefined, args: Args): Promise<ToolResult> {
   const problem = typeof args.problem === "string" ? args.problem.trim().slice(0, 4000) : "";
   if (!problem) return text("support_report needs `problem`: what went wrong and what you already tried.", true);
   if (CREDENTIAL_SHAPE.test(problem)) {
@@ -131,7 +145,7 @@ async function report(user: User, scope: string, tokenId: string | undefined, ar
   );
 }
 
-async function replyCheck(user: User, args: Args): Promise<ClipToolResult> {
+async function replyCheck(user: User, args: Args): Promise<ToolResult> {
   const code = typeof args.code === "string" ? args.code.trim().toUpperCase() : "";
   const tickets = code
     ? await db.supportTicket.findMany({ where: { userId: user.id, code }, take: 1 })
@@ -152,7 +166,7 @@ export async function callSupportTool(
   args: Args = {},
   scope = "week",
   tokenId?: string,
-): Promise<ClipToolResult> {
+): Promise<ToolResult> {
   try {
     switch (name) {
       case "support_diagnose":

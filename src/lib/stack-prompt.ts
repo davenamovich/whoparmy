@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@prisma/client";
+import { db } from "@/lib/db";
 import type { Stack } from "@/lib/stacks";
-import { getSavedDhMediaLink } from "@/lib/btc-addresses";
 import { getMemberLanguage } from "@/lib/member-language";
 import { codeTtlLabel } from "@/lib/experiment-scope";
 import { fillDhMediaLink } from "@/lib/stack-prompt-core";
@@ -17,6 +17,26 @@ import { fillDhMediaLink } from "@/lib/stack-prompt-core";
  * scope), {MEMBER_NAME}, {DH_MEDIA_LINK} (the CURRENT saved link,
  * never cached), {LANGUAGE} (the member's stored language).
  */
+
+/** The member's saved DH Media link, read live from EngineLink.
+ *  DH Media's canonical partner key is the MCP step "salarium"
+ *  (Offers-from-MCP, 2026-11-21); the legacy "dh-media" read covers
+ *  any row the boot migration has not rewritten yet. (Lived in the
+ *  retired btc-addresses module until the 2026-11-30 lean reset;
+ *  this prompt fill is its only remaining consumer.) */
+async function getSavedDhMediaLink(userId: string): Promise<string | null> {
+  const link =
+    (await db.engineLink.findUnique({
+      where: { userId_partner: { userId, partner: "salarium" } },
+      select: { url: true },
+    })) ??
+    (await db.engineLink.findUnique({
+      where: { userId_partner: { userId, partner: "dh-media" } },
+      select: { url: true },
+    }));
+  const url = link?.url?.trim();
+  return url ? url : null;
+}
 export async function fillStackPrompt(
   stack: Pick<Stack, "promptTemplate" | "bridgeScope">,
   user: Pick<User, "id" | "name" | "whopUsername">,

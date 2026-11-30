@@ -12,13 +12,6 @@ import {
   selectBarryRecord,
   type BarryCandidate,
 } from "./barry-agent-core.ts";
-import {
-  DAILY_TRAFFIC_SLOTS,
-  decideTrafficPools,
-  type TrafficAgentInput,
-  type TrafficPlacementInput,
-} from "./traffic-pool-core.ts";
-
 const T0 = new Date("2026-11-19T15:00:00Z");
 
 describe("barryHireData — the record a successful BTC launch creates", () => {
@@ -143,48 +136,5 @@ describe("planBarryProfileRefresh — outcome-led copy, guarded (Dave, 2026-11-2
     assert.deepEqual(plan.updates, {});
     assert.deepEqual(plan.customizedFields, []);
     assert.equal(barryProfileRefreshReport(plan).profileRefreshed, false);
-  });
-});
-
-describe("a launch-created Barry in Traffic Pool v1", () => {
-  // The agent input exactly as the pool core reads a HiredAgent row:
-  // Barry's hire shape (ACTIVE, expiresAt null) as the member's ONLY
-  // agent — before the record existed this member had no pool at all
-  // and every placement rotated on the legacy path.
-  const hire = barryHireData("user-1", 50_000);
-  const barry: TrafficAgentInput = {
-    id: "barry-1",
-    userId: hire.userId,
-    status: hire.status,
-    expiresAt: hire.expiresAt,
-    createdAt: T0,
-  };
-
-  function placements(n: number): TrafficPlacementInput[] {
-    return Array.from({ length: n }, (_, i) => ({
-      id: `p${i}`,
-      userId: "user-1",
-      partner: `partner-${i}`,
-      createdAt: new Date(T0.getTime() + i * 1000),
-    }));
-  }
-
-  it("attributes the member's placements to Barry's pool, capped at 10 a day", () => {
-    const d = decideTrafficPools([barry], placements(12));
-    const state = d.states.get("barry-1")!;
-    assert.equal(state.total, DAILY_TRAFFIC_SLOTS);
-    assert.equal(state.used, 10);
-    assert.equal(state.remaining, 0);
-    assert.equal(state.placementIds.length, 10);
-    assert.equal(d.allowedPlacementIds.size, 10);
-    assert.equal(d.allowedPlacementIds.has("p10"), false); // 11th stops rotating
-    assert.equal(d.allowedPlacementIds.has("p11"), false); // 12th stops rotating
-  });
-
-  it("shows a full untouched pool on a day with no placements", () => {
-    const d = decideTrafficPools([barry], []);
-    const state = d.states.get("barry-1")!;
-    assert.equal(state.used, 0);
-    assert.equal(state.remaining, DAILY_TRAFFIC_SLOTS);
   });
 });

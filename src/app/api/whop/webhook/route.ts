@@ -4,6 +4,8 @@ import {
   getWhopConfig, getWhopTierIds, resolveTierFromMemberships, resolveListingActive, verifyWhopWebhook, whopListMemberships,
 } from "@/lib/whop";
 import { applyPayment, findUserByWhopId, type PaymentPayload } from "@/lib/whop-payments";
+import { PACK_PLANS } from "@/lib/credit-packs";
+import { grantPack } from "@/lib/credit-grants";
 import { Prisma } from "@prisma/client";
 
 export const runtime = "nodejs";
@@ -35,6 +37,7 @@ interface MembershipPayload {
   status?: string;
 }
 
+const TIER_RANK: Record<string, number> = { FREE: 0, CREATOR: 1, PRO: 2, AGENCY: 3 };
 const CLOSED_STATUSES = new Set(["canceled", "expired", "unresolved", "drafted"]);
 
 async function applyMembership(membership: MembershipPayload, eventType: string): Promise<void> {
@@ -58,7 +61,6 @@ async function applyMembership(membership: MembershipPayload, eventType: string)
     await db.user.update({ where: { id: user.id }, data: { listingActive, listingCheckedAt: new Date() } });
     if (!listingActive) {
       await db.hiredAgent.updateMany({ where: { userId: user.id }, data: { publicProfile: false } });
-      await db.agentRotatorLink.updateMany({ where: { rotator: { userId: user.id }, position: -1 }, data: { enabled: false } });
     }
   }
   const packCredits = PACK_PLANS[evidence.planId ?? ""];

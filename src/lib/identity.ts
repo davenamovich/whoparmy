@@ -12,13 +12,10 @@
  *    Binding it to the SAME user again is an idempotent no-op;
  *    binding it to a DIFFERENT user is a typed conflict — never a
  *    silent rebind.
- *  - A PendingReferral is first-referrer-wins: recorded once, never
- *    overwritten.
- *  - The claim moves a pending referrer onto User.referredById only
- *    when the user has no referrer yet, never for a self-referral,
- *    and consumes the pending row. No ReferralEarning is created
- *    here — earnings still fire from the existing conversion path
- *    (lib/referrals.ts recordConversion) once the recruit converts.
+ *  - (Retired 2026-11-30, lean reset: the PendingReferral store and
+ *    its record/claim functions were dropped with the model. Referral
+ *    attribution for users who already have an account still fires
+ *    from the existing conversion path once the recruit converts.)
  *
  * Kinds written: "telegram" (value = Telegram user id as a string,
  * Spine A) and — Bankr connection slice, 2026-11-21 — "wallet_evm"
@@ -41,14 +38,6 @@ export interface IdentityLinkRow {
   updatedAt: Date;
 }
 
-export interface PendingReferralRow {
-  id: string;
-  kind: string;
-  value: string;
-  referrerId: string;
-  createdAt: Date;
-}
-
 /** The slice of the prisma client this module needs. */
 export interface IdentityDb {
   identityLink: {
@@ -62,25 +51,6 @@ export interface IdentityDb {
     create(args: {
       data: { userId: string; kind: string; value: string; verifiedAt?: Date | null };
     }): Promise<IdentityLinkRow>;
-  };
-  pendingReferral: {
-    findUnique(args: {
-      where: { kind_value: { kind: string; value: string } };
-    }): Promise<PendingReferralRow | null>;
-    create(args: {
-      data: { kind: string; value: string; referrerId: string };
-    }): Promise<PendingReferralRow>;
-    delete(args: { where: { id: string } }): Promise<PendingReferralRow>;
-  };
-  user: {
-    findUnique(args: {
-      where: { id: string };
-      select: { referredById: true };
-    }): Promise<{ referredById: string | null } | null>;
-    updateMany(args: {
-      where: { id: string; referredById: null };
-      data: { referredById: string };
-    }): Promise<{ count: number }>;
   };
 }
 
@@ -177,99 +147,6 @@ export async function aliasesForUser(
     where: { userId },
     orderBy: { createdAt: "asc" },
   });
-}
-
-export type RecordPendingResult =
-  | { status: "created"; pending: PendingReferralRow }
-  | { status: "existing"; pending: PendingReferralRow }
-  | { status: "invalid" };
-
-/**
- * Record a referral for an alias whose owner has no Whop account
- * yet. First referrer wins: an existing row is returned as-is and
- * NEVER overwritten.
- */
-export async function recordPendingReferral(
-  db: IdentityDb,
-  input: { kind: string; value: unknown; referrerId: string },
-): Promise<RecordPendingResult> {
-  const kind = normalizeIdentityKind(input.kind);
-  const value = normalizeIdentityValue(kind, input.value);
-  if (!kind || !value || !input.referrerId) return { status: "invalid" };
-  const existing = await db.pendingReferral.findUnique({
-    where: { kind_value: { kind, value } },
-  });
-  if (existing) return { status: "existing", pending: existing };
-  try {
-    const pending = await db.pendingReferral.create({
-      data: { kind, value, referrerId: input.referrerId },
-    });
-    return { status: "created", pending };
-  } catch (err) {
-    if (!isUniqueViolation(err)) throw err;
-    const winner = await db.pendingReferral.findUnique({
-      where: { kind_value: { kind, value } },
-    });
-    if (winner) return { status: "existing", pending: winner };
-    throw err;
-  }
-}
-
-export type ClaimResult =
-  | { status: "claimed"; referrerId: string }
-  | { status: "none" }
-  | { status: "no-user" }
-  | { status: "self"; referrerId: string }
-  | { status: "already-attributed"; referrerId: string };
-
-/**
- * Claim a pending referral for a user who just bound the alias
- * (pairing). Set-once: applies only when User.referredById is still
- * null, via the same conditional-update claim pattern as
- * lib/referrals.ts attributeReferral. The pending row is consumed
- * in every terminal state where this user owns the alias — claimed,
- * self (a self-referral can never fire), and already-attributed
- * (their referrer is fixed forever, so the pending row is dead).
- */
-export async function claimPendingReferral(
-  db: IdentityDb,
-  input: { userId: string; kind: string; value: unknown },
-): Promise<ClaimResult> {
-  const kind = normalizeIdentityKind(input.kind);
-  const value = normalizeIdentityValue(kind, input.value);
-  if (!input.userId || !kind || !value) return { status: "none" };
-  const pending = await db.pendingReferral.findUnique({
-    where: { kind_value: { kind, value } },
-  });
-  if (!pending) return { status: "none" };
-  if (pending.referrerId === input.userId) {
-    await db.pendingReferral.delete({ where: { id: pending.id } });
-    return { status: "self", referrerId: pending.referrerId };
-  }
-  const me = await db.user.findUnique({
-    where: { id: input.userId },
-    select: { referredById: true },
-  });
-  if (!me) return { status: "no-user" };
-  if (me.referredById) {
-    await db.pendingReferral.delete({ where: { id: pending.id } });
-    return { status: "already-attributed", referrerId: me.referredById };
-  }
-  const claimed = await db.user.updateMany({
-    where: { id: input.userId, referredById: null },
-    data: { referredById: pending.referrerId },
-  });
-  if (claimed.count !== 1) {
-    // A concurrent attribution won; the pending row is dead either way.
-    await db.pendingReferral.delete({ where: { id: pending.id } });
-    const now = await db.user.findUnique({
-      where: { id: input.userId },
-      select: { referredById: true },
-    });
-    return { status: "already-attributed", referrerId: now?.referredById ?? pending.referrerId };
-  }
-  await db.pendingReferral.delete({ where: { id: pending.id } });
-  return { status: "claimed", referrerId: pending.referrerId };
 }
 
 /** Display-safe alias value: only the last 4 characters survive. */

@@ -1,15 +1,15 @@
 import "server-only";
-import { db } from "@/lib/db";
-import { MODEL_TIERS } from "@/lib/game";
+import { MODEL_TIERS } from "@/lib/model-tiers";
 
 /**
  * ─── LLM ROUTING POLICY — one policy, every consumer ────────────────
  *
- * The tier → model assignments live in code by default (MODEL_TIERS,
- * the routing proven in the 2026-11-16 Bifrost proof run). The
- * operator can override any tier's primary model from the LLM Control
- * console; overrides persist as RoutingPolicy rows and are read fresh
- * by the agent runner on every job — no redeploy, no restart.
+ * The tier → model assignments live in code (MODEL_TIERS, the routing
+ * proven in the 2026-11-16 Bifrost proof run). Operator overrides
+ * used to persist as RoutingPolicy rows read fresh on every job; that
+ * model was dropped in the 2026-11-30 lean reset, so the coded
+ * defaults are the policy — getPolicyOverrides stays as the seam and
+ * returns none.
  *
  * A tier's ladder is [override, ...defaults below it], de-duplicated:
  * the override is tried first, then the proven defaults catch it.
@@ -29,12 +29,7 @@ export function tierKeys(): string[] {
 }
 
 export async function getPolicyOverrides(): Promise<Record<string, string>> {
-  try {
-    const rows = await db.routingPolicy.findMany();
-    return Object.fromEntries(rows.map((r) => [r.tier, r.model]));
-  } catch {
-    return {}; // policy table unreadable — defaults still route fine
-  }
+  return {}; // RoutingPolicy store retired in the lean reset — defaults route
 }
 
 export interface EffectiveTier {

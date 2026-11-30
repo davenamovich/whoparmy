@@ -214,11 +214,11 @@ export function summarizeClicks(rows: ClickRow[], now: Date): ClickSummary {
 export interface AgentCardStats {
   agentId: string;
   spots: {
-    /** Traffic-pool slots used in the CURRENT spot window
-     *  (AgentTrafficDay, keyed by 23:50 ET window since 2026-11-21). */
+    /** Traffic-pool slots — the pool (AgentTrafficDay) was retired in
+     *  the 2026-11-30 lean reset; these read zero until a lean pool
+     *  rebuild gives them a source again. Shape kept for the card UI. */
     todayUsed: number;
     todayTotal: number;
-    /** Slots used across the last 7 spot windows, current included. */
     last7DaysUsed: number;
   };
   clicks: {

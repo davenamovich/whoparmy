@@ -1,5 +1,11 @@
 import type { Prisma } from "@prisma/client";
 
+/** The house account's email — kept flows flag house-account records
+ *  with it (build/setup prompt composition). It used to live in the
+ *  retired upload-post module; moved here in the 2026-11-30 lean
+ *  reset so the constant survives the module it rode in on. */
+export const HOUSE_ACCOUNT_EMAIL = "convertpods1@gmail.com";
+
 export async function resolveHouseUserId(store: Prisma.TransactionClient): Promise<string | null> {
   const direct = process.env.HOUSE_BIND_USER_ID?.trim();
   if (direct) return (await store.user.findUnique({ where: { id: direct }, select: { id: true } }))?.id ?? null;

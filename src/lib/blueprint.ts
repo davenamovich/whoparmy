@@ -4,7 +4,7 @@ import { AGENT_CATALOG, internalBotBudget } from "@/lib/agents";
 import { sanitizeToolIds, toolsToJson } from "@/lib/agent-architect-core";
 import { getPlan } from "@/lib/plans";
 import { starimgConfig, getLadder } from "@/lib/llm-policy";
-import { countMonthlyUsage } from "@/lib/usage-server";
+import { countJobPiecesSince, countMonthlyUsage } from "@/lib/monthly-usage";
 
 /**
  * ─── THE BLUEPRINT + MY AI SYSTEM (Dave, 2026-11-19) ─────────────
@@ -485,7 +485,9 @@ export async function systemSummary(user: { id: string; plan: string; whopId: st
       orderBy: { createdAt: "asc" },
       select: { name: true, templateKey: true, status: true },
     }),
-    db.asset.count({ where: { userId: user.id, createdAt: { gte: monthStart } } }),
+    // Assets were their own model before the lean reset; a finished
+    // job's pieces are the assets now (the kept flow's own records).
+    countJobPiecesSince(user.id, monthStart),
     countMonthlyUsage(user.id),
     systemContext(user),
     db.researchJob.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { status: true } }),

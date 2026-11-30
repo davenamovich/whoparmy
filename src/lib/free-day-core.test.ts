@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isExcludedFreeDaySpace, pickFreeDaySpace } from "./free-day-core.ts";
-import { addDaysToEtDate } from "./rotator-market.ts";
+import { addDaysToEtDate, isExcludedFreeDaySpace, pickFreeDaySpace } from "./free-day-core.ts";
 
 test("ET picks are stable across input order and never repeat before the pool cycles", () => {
   const pool = ["alpha", "bravo", "charlie"].map((slug) => ({ id: slug, slug }));

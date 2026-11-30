@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getBlueprint, systemSummary } from "@/lib/blueprint";
+import { countJobPiecesSince } from "@/lib/monthly-usage";
 
 /**
  * ─── SLICE 2: LAUNCH REPORT + MANAGER BRIEFING (Dave, 2026-11-19) ──
@@ -94,10 +95,12 @@ export interface DailyBriefing {
 
 export async function dailyBriefing(user: Actor): Promise<DailyBriefing> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const [jobs, assetsMade, usage, researchDone, summary, bp] = await Promise.all([
+  // Asset and UsageRecord rows were retired in the lean reset; a
+  // finished job's pieces are both the assets made and the
+  // generations spent (the kept flow's own records).
+  const [jobs, assetsMade, researchDone, summary, bp] = await Promise.all([
     db.agentJob.findMany({ where: { userId: user.id, createdAt: { gte: since } }, select: { status: true } }),
-    db.asset.count({ where: { userId: user.id, createdAt: { gte: since } } }),
-    db.usageRecord.findMany({ where: { userId: user.id, createdAt: { gte: since } }, select: { count: true } }),
+    countJobPiecesSince(user.id, since),
     db.researchJob.count({ where: { userId: user.id, createdAt: { gte: since }, status: "done" } }),
     systemSummary(user),
     getBlueprint(user.id),
@@ -106,7 +109,7 @@ export async function dailyBriefing(user: Actor): Promise<DailyBriefing> {
   const jobsDone = jobs.filter((j) => j.status === "DONE").length;
   const jobsFailed = jobs.filter((j) => j.status === "FAILED").length;
   const jobsRunning = jobs.filter((j) => j.status === "RUNNING" || j.status === "QUEUED").length;
-  const generations = usage.reduce((n, r) => n + (r.count ?? 1), 0);
+  const generations = assetsMade;
 
   let recommendation: string;
   if (jobsFailed > 0) {

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { canUseForMcp, tokenKind } from "@/lib/update-token-core";
-import { BridgeError, hasLinkedCreditAccount, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
-import { CLIP_TOOLS, callClipTool, isClipTool } from "@/lib/clips/tools";
+import { BridgeError, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/tools";
 
 export const runtime = "nodejs";
@@ -16,12 +15,10 @@ export const maxDuration = 300;
  * bridge, never exposed here). Allowlist + week budget are enforced in
  * lib/muse-bridge.ts. Publishing and MP4 tools are refused.
  *
- * The Clipper's own tool family (`clip_*`) is handled HERE, not forwarded:
- * it writes ClipPage/ClipJob rows in this app, which are the single queue
- * of record. Agent37 claims those rows and calls the engine on the
- * member's key. Muse can set up a page, queue links, read the queue and
- * revise a draft — it cannot approve, export or publish, because those
- * tools do not exist on this endpoint.
+ * The Support Desk tool family is also handled HERE, not forwarded (see
+ * lib/support/tools.ts). The Clipper's local `clip_*` family was retired
+ * with the clips models in the 2026-11-30 lean reset — Clip Desk lives
+ * in its own Space/executor, not in this app.
  *
  * Works with any MCP client, including the published @plunderandriffle/mcp
  * stdio bridge: PLUNDER_MCP_URL=https://whop.plunderandriffle.com/api/bridge/mcp
@@ -83,18 +80,13 @@ export async function POST(req: NextRequest) {
 
   try {
     if (method === "tools/list") {
-      // The member sees the engine's allowlisted tools plus — for a
-      // CLIPS-scope token only — the Clipper's local family. A week
-      // token never sees the clip tools: scopes are separate products
-      // and never mix.
+      // The member sees the engine's allowlisted tools plus the Support
+      // Desk family, which is local and rides every connection: an agent
+      // with a problem should never need a second door to ask for help.
+      // (The formal standalone connection lives at /api/support/mcp on
+      // the same handlers.)
       const proxied = (await proxyToolsList(session)) as { tools?: unknown[] };
-      const clipTools = session.scope === "clips" ? CLIP_TOOLS : [];
-      // The Support Desk family is local too, and rides every non-clips
-      // connection: an agent with a problem should never need a second
-      // door to ask for help. (The formal standalone connection lives at
-      // /api/support/mcp on the same handlers.)
-      const supportTools = session.scope === "clips" ? [] : SUPPORT_TOOLS;
-      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...clipTools, ...supportTools] });
+      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS] });
     }
     if (method === "tools/call") {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
@@ -103,25 +95,6 @@ export async function POST(req: NextRequest) {
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
       if (isSupportTool(name)) {
         return rpcResult(id, await callSupportTool(session.user, name, args, session.scope, session.tokenId));
-      }
-      if (isClipTool(name)) {
-        // Clip tools are local and were previously dispatched for ANY
-        // bridge session with no scope or eligibility check at all.
-        // They belong to the clips scope, and eligibility (a linked
-        // credit account) is re-checked at dispatch, not just mint.
-        if (session.scope !== "clips") {
-          return rpcResult(id, {
-            isError: true,
-            content: [{ type: "text", text: `${name} belongs to the Clip Factory connection. This is a /bridge-code connection; clip tools need their own clips connection from the Clip Factory in Whoparmy.` }],
-          });
-        }
-        if (!hasLinkedCreditAccount(session.user)) {
-          return rpcResult(id, {
-            isError: true,
-            content: [{ type: "text", text: "This clips connection's account is no longer linked to a Plunder & Riffle credit account. Nothing was charged. The member can re-link by signing in with Whop." }],
-          });
-        }
-        return rpcResult(id, await callClipTool(session.user, name, args, session.tokenId));
       }
       const { reply } = await proxyToolCall(session, name, args);
       if (reply.error) return rpcError(id, reply.error.code ?? -32603, reply.error.message ?? "Engine error");

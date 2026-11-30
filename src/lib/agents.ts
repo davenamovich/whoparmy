@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { MODEL_TIERS } from "@/lib/game";
+import { MODEL_TIERS } from "@/lib/model-tiers";
 import { BARRY_AGENT_NAME, BARRY_ROLE, BARRY_TEMPLATE_KEY } from "@/lib/barry-agent-core";
 
 /**
@@ -169,10 +169,9 @@ export async function getWalletState(userId: string, planKey: string) {
   const hires = await db.hiredAgent.findMany({ where: { userId, source: "RENTAL" } });
   const allocated = hires.reduce((n, h) => n + h.tokenBudget, 0);
   const spent = hires.reduce((n, h) => n + h.tokensUsed, 0);
-  const listings = await db.campaignListing.findMany({
-    where: { posterId: userId, status: { in: ["OPEN", "ASSIGNED"] } },
-  });
-  const bountyReserved = listings.reduce((n, l) => n + l.bountyTokens, 0);
+  // Marketplace bounty reservations (CampaignListing) were retired in
+  // the 2026-11-30 lean reset; the field stays at 0 for shape.
+  const bountyReserved = 0;
   return {
     allowance,
     allocated,
@@ -184,28 +183,3 @@ export async function getWalletState(userId: string, planKey: string) {
 
 export type WalletState = Awaited<ReturnType<typeof getWalletState>>;
 
-/**
- * Settle a marketplace listing when its claimed job finishes.
- * Exactly once, keyed on the listing's own status transition:
- * DONE → COMPLETED (the reserved bounty is spent — value is
- * SIMULATED until real payments exist, so no payout moves; the
- * reservation simply ends in the terminal state). FAILED → the
- * listing returns to OPEN with assignee/job cleared so another
- * agent can claim it; the poster's reservation stays in place.
- * A listing that is not ASSIGNED to this job is left untouched.
- */
-export async function settleMarketListingForJob(jobId: string, outcome: "DONE" | "FAILED"): Promise<void> {
-  const listing = await db.campaignListing.findFirst({ where: { jobId }, select: { id: true } });
-  if (!listing) return;
-  if (outcome === "DONE") {
-    await db.campaignListing.updateMany({
-      where: { id: listing.id, status: "ASSIGNED", jobId },
-      data: { status: "COMPLETED" },
-    });
-  } else {
-    await db.campaignListing.updateMany({
-      where: { id: listing.id, status: "ASSIGNED", jobId },
-      data: { status: "OPEN", assigneeId: null, jobId: null },
-    });
-  }
-}

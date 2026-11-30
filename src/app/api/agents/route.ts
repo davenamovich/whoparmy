@@ -4,11 +4,8 @@ import { getWhopUser, UnauthorizedError } from "@/lib/auth";
 import { AGENT_CATALOG, LEGACY_TEMPLATES, getWalletState, internalBotBudget, templateByKey } from "@/lib/agents";
 import { toolsFromJson, toolsToJson } from "@/lib/agent-architect-core";
 import { getPlan } from "@/lib/plans";
-import { countMonthlyUsage } from "@/lib/usage-server";
-import { awardXp } from "@/lib/game";
-import { recordConversion } from "@/lib/referrals";
+import { countMonthlyUsage } from "@/lib/monthly-usage";
 import { expireReferralBots } from "@/lib/bot-grants";
-import { getTrafficPoolsForUser } from "@/lib/traffic-pool";
 
 export const runtime = "nodejs";
 
@@ -20,15 +17,11 @@ export async function GET() {
     const plan = getPlan(user.plan);
     // Park referral bots whose 24h window closed before reading state.
     await expireReferralBots(user.id);
-    const [wallet, hires, jobs, memesUsed, trafficPools, brand] = await Promise.all([
+    const [wallet, hires, jobs, memesUsed, brand] = await Promise.all([
       getWalletState(user.id, user.plan),
       db.hiredAgent.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
       db.agentJob.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 20 }),
       countMonthlyUsage(user.id),
-      // Traffic pool (2026-11-19): each agent's daily 10-slot pool
-      // state for the control center cards. Best-effort — a pool read
-      // failure must not take the whole agents state down with it.
-      getTrafficPoolsForUser(user.id).catch(() => ({})),
       db.brandProfile.findFirst({
         where: { userId: user.id, researchJson: { not: null } },
         orderBy: { updatedAt: "desc" },
@@ -65,7 +58,6 @@ export async function GET() {
       hires,
       jobs,
       research,
-      trafficPools,
     });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load agents" }, { status: err instanceof UnauthorizedError ? 401 : 500 });
@@ -131,13 +123,8 @@ export async function POST(req: NextRequest) {
         toolsJson: hireConfig.toolsJson,
       },
     });
-    // Gamification + referral program: renting earns XP; a FIRST rental
-    // converts the member — their referrer earns 30% (see referrals.ts).
-    void awardXp(user.id, "BOT_RENTED", template.key).catch(() => {});
-    const totalHires = await db.hiredAgent.count({ where: { userId: user.id } });
-    if (totalHires === 1) {
-      void recordConversion(user.id).catch(() => {});
-    }
+    // (XP award + referral conversion on first rental were retired
+    // with their models in the 2026-11-30 lean reset.)
     return NextResponse.json({ hire }, { status: 201 });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Rental failed" }, { status: err instanceof UnauthorizedError ? 401 : 500 });

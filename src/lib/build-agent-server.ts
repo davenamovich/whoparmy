@@ -7,7 +7,7 @@ import { capabilitiesToJson, uniqueSlug } from "@/lib/agent-profile";
 import { getResearchJob, startResearchJob } from "@/lib/research-jobs";
 import { draftBlueprint, getBlueprint } from "@/lib/blueprint";
 import { composeSetupPrompt } from "@/lib/setup-prompt";
-import { HOUSE_ACCOUNT_EMAIL } from "@/lib/upload-post";
+import { HOUSE_ACCOUNT_EMAIL } from "@/lib/house-owner";
 import {
   BridgeError,
   assertBridgeEligible,
@@ -20,9 +20,6 @@ import { getBridgeState, getSavedOfferLinks } from "@/lib/bridge";
 import { selectWalkthroughOffers, shouldSuggestWalkthrough } from "@/lib/build-walkthrough-core";
 import { getMemberLanguage } from "@/lib/member-language";
 import { saveQuiz } from "@/lib/quiz";
-import { awardXp } from "@/lib/game";
-import { ensureAgentRotatorRow } from "@/lib/rotator-v2";
-import { recordConversion } from "@/lib/referrals";
 import {
   NO_WEBSITE_NOTE,
   buildStep1Complete,
@@ -406,16 +403,10 @@ export async function createBuildAgent(user: User, options: { walkthrough?: bool
         capabilitiesJson: capabilitiesToJson(design.capabilities),
       },
     });
-    // Same first-hire side effects as POST /api/agents (best-effort).
-    void awardXp(user.id, "BOT_RENTED", "custom").catch(() => {});
-    const totalHires = await db.hiredAgent.count({ where: { userId: user.id } });
-    if (totalHires === 1) void recordConversion(user.id).catch(() => {});
+    // (First-hire side effects — XP award, referral conversion and
+    // the shared rotator row — were retired with their models in the
+    // 2026-11-30 lean reset; the HiredAgent row is the record now.)
   }
-
-  // Built agents use the same shared rotator row path as other hires.
-  // Best-effort bookkeeping must not interrupt prompt delivery.
-  try { await ensureAgentRotatorRow(agent.id, user.id); }
-  catch (err) { console.error("[build-agent] ensureAgentRotatorRow failed:", err); }
 
   // The prompt: Day-1 engine prompt composed with a freshly minted
   // bridge link when the member is bridge-eligible (the setup-prompt

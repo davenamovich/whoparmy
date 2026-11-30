@@ -4,7 +4,7 @@ import { attributeReferral, getReferralState } from "@/lib/referrals";
 
 export const runtime = "nodejs";
 
-/** Your referral state: code, link, recruits, conversions, 30% earnings (SIMULATED until payouts run on a real rail). */
+/** Your referral state: code, link and recruits. */
 export async function GET() {
   try {
     const user = await getWhopUser();

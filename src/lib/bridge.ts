@@ -172,57 +172,6 @@ export async function getMuseInviteForRef(
   return resolveMuseInviteCode(muse?.example ?? "", referrerValue);
 }
 
-// ─── Affiliate Manager: free rotator placements ─────────────────────
-// Dave's rule (2026-11-17): signing up for an offer earns 24 hours
-// free in the rotator for THAT offer. The observable signup is the
-// link save. One placement per offer per member, ever — the
-// RotatorPlacement row's unique (userId, partner) is the grant
-// record — scheduled for the NEXT ET day. The Affiliate Manager
-// (getAffiliateState below) tracks every offer's state per member.
-
-function etDateString(d = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
-}
-
-function etTomorrowString(): string {
-  return etDateString(new Date(Date.now() + 24 * 60 * 60 * 1000));
-}
-
-/** Grant the free rotator day for one offer; returns true if new.
- *  Exported for the bridge links sync (a synced link is a saved link:
- *  it earns the same free day, idempotently). */
-export async function grantFreePlacement(userId: string, partner: string): Promise<boolean> {
-  try {
-    // Snapshot the URL being saved right now: the earned day serves
-    // THIS link. (The rotator used to resolve the member's current
-    // link at serve time, so editing a link later silently rewrote
-    // the free day the member had already earned.)
-    const link = await db.engineLink.findUnique({
-      where: { userId_partner: { userId, partner } },
-      select: { url: true },
-    });
-    await db.rotatorPlacement.create({
-      data: { userId, partner, date: etTomorrowString(), url: link?.url ?? null },
-    });
-    return true;
-  } catch {
-    // Unique violation — already granted (once per offer, ever).
-    return false;
-  }
-}
-
-/**
- * The member's saved offer links, named for agent briefs (Dave,
- * 2026-11-19): links saved on whop.plunderandriffle.com bridge into
- * P&R with the member — the connect brief and the Day-1 setup
- * prompt carry them, so the member's agent promotes with the
- * member's own links from the first connection.
- */
 export async function getSavedOfferLinks(userId: string): Promise<{ name: string; url: string }[]> {
   const [links, catalog] = await Promise.all([
     db.engineLink.findMany({ where: { userId }, select: { partner: true, url: true } }),
@@ -234,111 +183,6 @@ export async function getSavedOfferLinks(userId: string): Promise<{ name: string
     .map((l) => ({ name: nameFor.get(migratePartnerKey(l.partner)) ?? l.partner, url: l.url }));
 }
 
-export interface AffiliateOfferState extends BridgePartner {
-  url: string;
-  joined: boolean;
-  placement: { date: string; live: boolean } | null;
-}
-
-export interface AffiliateState {
-  offers: AffiliateOfferState[];
-  joinedCount: number;
-  offerCount: number;
-  freeDaysEarned: number;
-  liveToday: number;
-}
-
-/**
- * The Affiliate Manager's per-member view: every offer, whether the
- * member joined it (link saved), and the free rotator day it earned.
- * Reading the state backfills placements for links saved before the
- * feature existed, so early members are not shorted their days.
- */
-export async function getAffiliateState(userId: string): Promise<AffiliateState> {
-  const [links, catalog] = await Promise.all([
-    db.engineLink.findMany({ where: { userId }, select: { partner: true, url: true } }),
-    getOfferCatalog(),
-  ]);
-  for (const l of links) {
-    await grantFreePlacement(userId, l.partner);
-  }
-  const placements = await db.rotatorPlacement.findMany({ where: { userId } });
-  const byPartner = new Map(links.map((l) => [l.partner, l.url]));
-  const placementByPartner = new Map(placements.map((p) => [p.partner, p]));
-  const today = etDateString();
-  const offers = catalog.map((p) => {
-    const placement = placementByPartner.get(p.key);
-    return {
-      ...p,
-      url: byPartner.get(p.key) ?? "",
-      joined: byPartner.has(p.key),
-      placement: placement ? { date: placement.date, live: placement.date === today } : null,
-    };
-  });
-  return {
-    offers,
-    joinedCount: offers.filter((o) => o.joined).length,
-    offerCount: offers.length,
-    freeDaysEarned: placements.length,
-    liveToday: offers.filter((o) => o.placement?.live && o.joined).length,
-  };
-}
-
-export interface AffiliateOverview {
-  offerSignups: Array<{ partner: string; name: string; signups: number }>;
-  placements: Array<{
-    date: string;
-    partner: string;
-    partnerName: string;
-    userId: string;
-    userLabel: string;
-    url: string | null; // null = the member deleted the link; the placement sits out
-  }>;
-  membersWithLinks: number;
-}
-
-/** Operator view for the Affiliate Manager: who signed up for what,
- *  and whose free rotator days are coming up. */
-export async function getAffiliateOverview(): Promise<AffiliateOverview> {
-  const catalog = await getOfferCatalog();
-  const [grouped, placements, members] = await Promise.all([
-    db.engineLink.groupBy({ by: ["partner"], _count: { _all: true } }),
-    db.rotatorPlacement.findMany({
-      where: { date: { gte: etDateString() } },
-      orderBy: [{ date: "asc" }, { createdAt: "asc" }],
-      take: 60,
-      include: { user: { select: { name: true, email: true, whopUsername: true } } },
-    }),
-    db.engineLink.findMany({ select: { userId: true }, distinct: ["userId"] }),
-  ]);
-  const counts = new Map(grouped.map((g) => [g.partner, g._count._all]));
-  const resolved = await Promise.all(
-    placements.map(async (pl) => {
-      const link = await db.engineLink.findUnique({
-        where: { userId_partner: { userId: pl.userId, partner: pl.partner } },
-        select: { url: true },
-      });
-      return {
-        date: pl.date,
-        partner: pl.partner,
-        partnerName: catalog.find((p) => p.key === migratePartnerKey(pl.partner))?.name ?? pl.partner,
-        userId: pl.userId,
-        userLabel: pl.user.whopUsername ?? pl.user.name ?? pl.user.email,
-        url: link?.url ?? null,
-      };
-    }),
-  );
-  return {
-    offerSignups: catalog.map((p) => ({
-      partner: p.key,
-      name: p.name,
-      signups: counts.get(p.key) ?? 0,
-    })),
-    placements: resolved,
-    membersWithLinks: members.length,
-  };
-}
-
 export type SaveBridgeResult =
   | {
       ok: true;
@@ -346,7 +190,6 @@ export type SaveBridgeResult =
       referrerPaid: boolean;
       referrerBotGranted: boolean;
       saverPaid: boolean;
-      placementsGranted: string[];
       state: BridgeState;
     }
   | { ok: false; error: string };
@@ -398,7 +241,6 @@ export async function saveBridgeLinks(
     clean.set(key, url);
   }
 
-  const placementsGranted: string[] = [];
   for (const [partner, url] of clean) {
     if (url) {
       const externalRef = extractAffiliateRef(partner, url);
@@ -407,8 +249,6 @@ export async function saveBridgeLinks(
         create: { userId, partner, url, source: "manual", externalRef },
         update: { url, source: "manual", externalRef },
       });
-      // Signing up for an offer earns its free rotator day.
-      if (await grantFreePlacement(userId, partner)) placementsGranted.push(partner);
     } else {
       await db.engineLink.deleteMany({ where: { userId, partner } });
     }
@@ -467,7 +307,6 @@ export async function saveBridgeLinks(
     referrerPaid,
     referrerBotGranted,
     saverPaid,
-    placementsGranted,
     state: await getBridgeState(userId),
   };
 }

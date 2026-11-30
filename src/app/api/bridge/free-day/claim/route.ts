@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { claimFreeDay } from "@/lib/free-day-server";
-import { MarketplaceError } from "@/lib/marketplace-server";
+import { FreeDayError, claimFreeDay } from "@/lib/free-day-server";
 import { verifyAnyBridgeToken } from "@/lib/muse-bridge";
 
 export const runtime = "nodejs";
@@ -21,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     return NextResponse.json({ claim: await claimFreeDay(userId, typeof body.date === "string" ? body.date : undefined) });
   } catch (error) {
-    if (error instanceof MarketplaceError) return NextResponse.json({ error: error.message }, { status: error.status });
+    if (error instanceof FreeDayError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error("[free-day] Claim failed:", error);
     return NextResponse.json({ error: "Could not claim Free Day." }, { status: 500 });
   }

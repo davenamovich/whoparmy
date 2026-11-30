@@ -1,8 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { JOB_TIERS, settleMarketListingForJob } from "@/lib/agents";
-import { MODEL_TIERS, awardXp } from "@/lib/game";
-import { recordUsage } from "@/lib/pr-engine";
+import { JOB_TIERS } from "@/lib/agents";
+import { MODEL_TIERS } from "@/lib/model-tiers";
 import { languageLabel } from "@/lib/languages";
 import { getLadder, starimgConfig } from "@/lib/llm-policy";
 import { narrativePromptBlock } from "@/lib/narrative-hooks";
@@ -149,68 +148,29 @@ export async function runAgentJob(jobId: string): Promise<void> {
   if (!job) return;
   const hire = job.hire;
 
-  // VIDEO jobs (Dave, 2026-11-17) run on the P&R engine's video lane,
-  // not the LLM: the brief is either JSON ({format, ...params}) or a
-  // plain topic (→ a Ridiculous episode). The video job runs detached
-  // and lands its preview in the member's library; the hire's token
-  // charge is refunded because video is accounted in VIDEO usage
-  // against the plan allowance, not hire tokens.
+  // VIDEO jobs: the in-app video pipeline (VideoJob + the member
+  // library it landed in) was retired in the 2026-11-30 lean reset —
+  // video production lives in Clip Desk, not this app. A VIDEO job
+  // ordered before the reset fails honestly here, with the hire's
+  // token charge refunded by delta, exactly as a video error did.
   if (job.kind === "VIDEO") {
-    // Delta refund of the order-time reservation (never an absolute
-    // value from the load-time snapshot — other jobs settle meanwhile).
     const refund = db.hiredAgent.update({
       where: { id: hire.id },
       data: { tokensUsed: { decrement: job.tokenCost } },
     });
-    try {
-      const { startVideoJob, VIDEO_FORMATS } = await import("@/lib/video-jobs");
-      let format: string = "RIDICULOUS";
-      let params: Record<string, unknown> = { topic: job.brief.slice(0, 400) };
-      try {
-        const parsed = JSON.parse(job.brief) as Record<string, unknown>;
-        if (parsed && typeof parsed === "object" && typeof parsed.format === "string") {
-          format = parsed.format.toUpperCase();
-          params = { ...parsed };
-          delete params.format;
-        }
-      } catch {
-        // plain-text brief → Ridiculous topic, as defaulted above
-      }
-      if (!(VIDEO_FORMATS as readonly string[]).includes(format)) {
-        throw new Error(`Unknown video format "${format}" in the job brief.`);
-      }
-      if (!params.language) params.language = languageLabel(job.language);
-      const vjob = await startVideoJob(job.userId, format as never, params);
-      await db.$transaction([
-        db.agentJob.update({
-          where: { id: job.id },
-          data: {
-            status: "DONE",
-            tokenCost: 0,
-            result: JSON.stringify({
-              videoJobId: vjob.id,
-              format,
-              note: "Video preview generating in the background — it lands in the library when the engine finishes.",
-            }),
-          },
-        }),
-        refund,
-      ]);
-    } catch (err) {
-      await db.$transaction([
-        db.agentJob.update({
-          where: { id: job.id },
-          data: {
-            status: "FAILED",
-            result: JSON.stringify({
-              error: err instanceof Error ? err.message.slice(0, 500) : "Video job failed",
-              provider: "pr-engine",
-            }),
-          },
-        }),
-        refund,
-      ]).catch(() => {});
-    }
+    await db.$transaction([
+      db.agentJob.update({
+        where: { id: job.id },
+        data: {
+          status: "FAILED",
+          result: JSON.stringify({
+            error: "Video production moved to Clip Desk — this app no longer runs video jobs.",
+            provider: "pr-engine",
+          }),
+        },
+      }),
+      refund,
+    ]).catch(() => {});
     return;
   }
 
@@ -394,20 +354,9 @@ export async function runAgentJob(jobId: string): Promise<void> {
       });
     });
 
-    // A claimed marketplace campaign settles its listing (exactly
-    // once, keyed on the listing's status transition).
-    if (job.kind === "CAMPAIGN") {
-      await settleMarketListingForJob(job.id, "DONE").catch((err) =>
-        console.error("[market] listing settle (DONE) failed", job.id, err),
-      );
-    }
-    // Real finished work earns XP, same as a hand-run pack — and meme
-    // output counts on the plan's monthly meme meter (the house lane
-    // the member sees), one usage item per piece.
-    if (job.kind === "MEME" || job.kind === "CAMPAIGN") {
-      await awardXp(job.userId, "PACK_GENERATED", `agent:${hire.name}`.slice(0, 80)).catch(() => {});
-      await recordUsage(job.userId, "TEXT", job.pieces, "agent-job");
-    }
+    // (Marketplace listing settlement, XP and UsageRecord writes were
+    // retired with their models in the 2026-11-30 lean reset — the
+    // DONE AgentJob row itself is the meter's record now.)
   } catch (err) {
     // Failed work is never charged: refund the full order-time
     // charge — same exactly-once rule as settlement: only the caller
@@ -438,11 +387,6 @@ export async function runAgentJob(jobId: string): Promise<void> {
         },
       });
     }).catch(() => {});
-    if (job.kind === "CAMPAIGN") {
-      await settleMarketListingForJob(job.id, "FAILED").catch((err) =>
-        console.error("[market] listing settle (FAILED) failed", job.id, err),
-      );
-    }
   }
 }
 
@@ -489,11 +433,6 @@ export async function recoverStrandedJobs(userId: string): Promise<number> {
     }).catch(() => false);
     if (settled) {
       recovered += 1;
-      if (job.kind === "CAMPAIGN") {
-        await settleMarketListingForJob(job.id, "FAILED").catch((err) =>
-          console.error("[market] listing settle (recovery) failed", job.id, err),
-        );
-      }
     }
   }
   return recovered;

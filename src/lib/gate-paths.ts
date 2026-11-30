@@ -8,18 +8,20 @@
  *
  *   /gate          the closed-door page itself
  *   /connect/<c>   the agent link — the code in the URL is the credential
- *   /bridge        the game's "ACTIVATE YOUR AGENT" target (?ref=)
- *   /claim         where a game win becomes free generations (?code=)
+ *   /bridge        the agent hand-off target (?ref=)
  *
- * /bridge and /claim carry their own sign-in: anonymous visitors see a
+ * (The BTC game's /claim and /rotator hand-off pages were retired in
+ * the 2026-11-30 lean reset; their exemptions went with them.)
+ *
+ * /bridge carries its own sign-in: anonymous visitors see a
  * "Connect with Whop" card and no member data, and every API they call
  * is behind the session floor in middleware.ts. Opening the page is not
  * opening the app.
  *
  * The Whop OAuth callback used to always land on "/", which is gated —
- * so a player who signed in from /claim bounced to the closed door.
+ * so a visitor who signed in from /bridge bounced to the closed door.
  * `safeReturnPath` lets /api/auth/whop carry the page the visitor came
- * from through the round trip, restricted to the exempt hand-off pages
+ * from through the round trip, restricted to the hand-off pages
  * so it can never become an open redirect.
  *
  * No imports: this runs in the root layout and in route handlers, and
@@ -33,17 +35,14 @@
  *  /apps + /apps/{slug} are the Slice 3 applications showcase: same
  *  rule, only rows the owner marked public, through
  *  lib/application.ts — no member data.
- *  /rotator is the Slice 5 public rotator marketplace: it renders
- *  only the public-safe marketplace serialization from
- *  lib/rotator-market-server.ts (partner, display name, host) —
- *  no member data. */
-export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/claim", "/agents", "/agent", "/apps", "/rotator"] as const;
+ */
+export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps"] as const;
 
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a
  *  gate hand-off — it is NOT gate-exempt — but a member who signs in
  *  from its Connect card should land back on the flow, not home. */
-const RETURN_PATHS = new Set(["/", "/bridge", "/claim", "/build", "/bridge-code", "/beta"]);
+const RETURN_PATHS = new Set(["/", "/bridge", "/build", "/bridge-code"]);
 
 const MAX_RETURN_LENGTH = 1000;
 
