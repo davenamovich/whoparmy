@@ -55,5 +55,12 @@ export async function verifyProviderKey(
       // No cheap account check exists for here.now — the save stands
       // on the engine read-back alone.
       return "unchecked";
+    case "renderer":
+      // The engine itself health-checks the worker during the save
+      // (connectWorker calls its /health with the token and only then
+      // saves), so a landed renderer save was already verified by the
+      // engine. No second probe from here — this probe doesn't carry
+      // the worker's address anyway.
+      return "unchecked";
   }
 }

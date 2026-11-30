@@ -30,9 +30,9 @@ export const runtime = "nodejs";
 export interface KeysDeps {
   getUser: () => Promise<User>;
   getState: (user: User) => Promise<BridgeByokView | null>;
-  save: (user: User, provider: PasteProvider, value: string) => Promise<{ byok: BridgeByokView; verified: KeyVerifyResult } | null>;
+  save: (user: User, provider: PasteProvider, value: string, baseUrl?: string) => Promise<{ byok: BridgeByokView; verified: KeyVerifyResult } | null>;
   /** Resolved signup links (referrer first, house fallback) by paste
-   *  provider, for providers that have a catalog step — today Fish. */
+   *  provider, for providers that have a catalog step — Fish + Agent37. */
   getSignups: (user: User) => Promise<Partial<Record<PasteProvider, { url: string; source: string }>>>;
 }
 
@@ -42,12 +42,16 @@ const realDeps: KeysDeps = {
     const member = await getMemberEngineKey(user, { fresh: true });
     return getMemberByok(member.key);
   },
-  save: (user, provider, value) => saveMemberProviderKey(user, provider, value),
+  save: (user, provider, value, baseUrl) => saveMemberProviderKey(user, provider, value, baseUrl),
   getSignups: async (user) => {
     try {
       const state = await getBridgeState(user.id);
+      const signups: Partial<Record<PasteProvider, { url: string; source: string }>> = {};
       const fish = state.partners.find((p) => p.key === "fishaudio");
-      return fish?.signupUrl ? { fishaudio: { url: fish.signupUrl, source: fish.signupSource ?? "house" } } : {};
+      if (fish?.signupUrl) signups.fishaudio = { url: fish.signupUrl, source: fish.signupSource ?? "house" };
+      const agent37 = state.partners.find((p) => p.key === "agent37_ref");
+      if (agent37?.signupUrl) signups.renderer = { url: agent37.signupUrl, source: agent37.signupSource ?? "house" };
+      return signups;
     } catch {
       return {};
     }
@@ -88,7 +92,7 @@ export async function handleKeysPost(body: unknown, deps: KeysDeps): Promise<Res
   }
   try {
     const user = await deps.getUser();
-    const result = await deps.save(user, input.provider, input.value);
+    const result = await deps.save(user, input.provider, input.value, input.baseUrl);
     if (!result) {
       return json(
         { error: "The engine did not save that key. Check it is pasted exactly as the provider shows it, then try again." },

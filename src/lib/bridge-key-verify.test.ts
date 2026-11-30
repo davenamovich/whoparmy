@@ -44,3 +44,10 @@ test("herenow has no cheap check — always unchecked, no call made", async () =
   assert.equal(await verifyProviderKey("herenow", "k", counting), "unchecked");
   assert.equal(calls, 0);
 });
+
+test("renderer is unchecked here — the engine health-checks the worker during its own save", async () => {
+  let calls = 0;
+  const counting = async () => { calls += 1; return { status: 200 }; };
+  assert.equal(await verifyProviderKey("renderer", "k", counting), "unchecked");
+  assert.equal(calls, 0);
+});

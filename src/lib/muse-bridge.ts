@@ -436,11 +436,15 @@ export async function saveMemberProviderKey(
   user: User,
   provider: PasteProvider,
   value: string,
+  baseUrl?: string,
 ): Promise<{ byok: BridgeByokView; verified: KeyVerifyResult } | null> {
   const member = await getMemberEngineKey(user, { fresh: true });
   const reply = await mcpCall(member.key, "tools/call", {
     name: "save_my_key",
-    arguments: { provider, value },
+    // Renderer only: the worker's public address rides as base_url —
+    // the engine's connectWorker health-checks it with the token
+    // (value) before saving. The address is a public URL, not a secret.
+    arguments: { provider, value, ...(baseUrl ? { base_url: baseUrl } : {}) },
   });
   if (reply.error || reply.result?.isError) return null;
   const byok = await getMemberByok(member.key);

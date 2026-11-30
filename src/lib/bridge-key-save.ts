@@ -21,22 +21,29 @@
 
 import type { BridgeByokView } from "./bridge-byok";
 
-/** Providers a member can paste on /keys, in page order. */
-export const PASTE_PROVIDERS = ["starimg", "llm", "giphy", "fishaudio", "herenow"] as const;
+/** Providers a member can paste on /keys, in page order. "renderer"
+ *  is the Agent37 render worker (Dave, 2026-11-30 — added by his order
+ *  after the page first shipped with the worker as status-only): the
+ *  engine's save_my_key routes it to founder-worker connectWorker,
+ *  which takes the worker's public address as base_url and its
+ *  RECORD_API_TOKEN as the value, health-checks the worker live, and
+ *  only then saves it — that save is what drops MP4s to 1 credit. */
+export const PASTE_PROVIDERS = ["starimg", "llm", "giphy", "fishaudio", "herenow", "renderer"] as const;
 export type PasteProvider = (typeof PASTE_PROVIDERS)[number];
 
 /** The check_my_unlock saved flag each paste provider lands on. */
-export const PROVIDER_SAVED_FLAG: Record<PasteProvider, "llm" | "giphy" | "fish" | "herenow"> = {
+export const PROVIDER_SAVED_FLAG: Record<PasteProvider, "llm" | "giphy" | "fish" | "herenow" | "renderer"> = {
   starimg: "llm",
   llm: "llm",
   giphy: "giphy",
   fishaudio: "fish",
   herenow: "herenow",
+  renderer: "renderer",
 };
 
-/** The four key slots the page counts progress over (LLM is one slot,
+/** The five key slots the page counts progress over (LLM is one slot,
  *  filled by either its Starimg or its Cheaper Inference key). */
-export const KEY_SLOTS = ["llm", "giphy", "fish", "herenow"] as const;
+export const KEY_SLOTS = ["llm", "giphy", "fish", "herenow", "renderer"] as const;
 
 export interface PasteProviderSpec {
   provider: PasteProvider;
@@ -54,6 +61,9 @@ export interface PasteProviderSpec {
   signupUrl: string | null;
   signupLabel: string;
   placeholder: string;
+  /** Renderer only: the second field — the worker's public address,
+   *  sent to the engine as base_url alongside the token value. */
+  addressPlaceholder?: string;
 }
 
 export const PASTE_PROVIDER_SPECS: PasteProviderSpec[] = [
@@ -102,12 +112,22 @@ export const PASTE_PROVIDER_SPECS: PasteProviderSpec[] = [
     signupLabel: "Get a here.now key",
     placeholder: "Paste your here.now key",
   },
+  {
+    provider: "renderer",
+    label: "Agent37 — render worker",
+    blurb: "Your own MP4 renderer, already running on your Agent37 account. Connect it here and your MP4s render on your worker instead of house servers. The engine checks the worker answers before it saves anything.",
+    costLine: "This is the save that drops MP4s from 25 credits to 1. Your own Agent37 account — connecting a worker that's already running costs nothing extra.",
+    signupUrl: "https://www.agent37.com/?via=riffle",
+    signupLabel: "Get Agent37",
+    placeholder: "Paste your worker's RECORD_API_TOKEN",
+    addressPlaceholder: "Paste your worker's address — its public URL from Agent37",
+  },
 ];
 
 const MAX_KEY_LENGTH = 600;
 
 export type KeySaveInput =
-  | { ok: true; provider: PasteProvider; value: string }
+  | { ok: true; provider: PasteProvider; value: string; baseUrl?: string }
   | { ok: false; error: string };
 
 /**
@@ -131,6 +151,25 @@ export function validateKeySaveInput(body: unknown): KeySaveInput {
   }
   if (value.length > MAX_KEY_LENGTH || /\s/.test(value)) {
     return { ok: false, error: "That doesn't look like a real key — paste it exactly as the provider shows it." };
+  }
+  if (provider === "renderer") {
+    // The renderer save needs BOTH parts (engine connectWorker: the
+    // worker's public address as base_url + its RECORD_API_TOKEN as
+    // the value, minimum 8 chars, no spaces). Mirror that shape here
+    // so a half-filled card is refused before any engine call; the
+    // engine re-validates and health-checks for real.
+    const baseUrl = typeof (body as { baseUrl?: unknown }).baseUrl === "string" ? ((body as { baseUrl: string }).baseUrl).trim() : "";
+    if (!baseUrl) {
+      return { ok: false, error: "Paste your worker's address too — the render worker needs both its address and its token." };
+    }
+    const host = baseUrl.replace(/^https?:\/\//i, "").split("/")[0] ?? "";
+    if (baseUrl.length > 300 || /\s/.test(baseUrl) || !host.includes(".")) {
+      return { ok: false, error: "That doesn't look like your worker's address — paste its public URL exactly as Agent37 shows it." };
+    }
+    if (value.length < 8) {
+      return { ok: false, error: "That token looks short — paste the RECORD_API_TOKEN from your worker's settings." };
+    }
+    return { ok: true, provider: "renderer", value, baseUrl };
   }
   return { ok: true, provider: provider as PasteProvider, value };
 }

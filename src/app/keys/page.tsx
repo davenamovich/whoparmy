@@ -41,6 +41,8 @@ export default function KeysPage() {
   const [gate, setGate] = useState<"loading" | "teaser" | "open">("loading");
   const [state, setState] = useState<KeysState | null>(null);
   const [values, setValues] = useState<Partial<Record<PasteProvider, string>>>({});
+  /** Renderer only: the worker's public address (sent as base_url). */
+  const [workerUrl, setWorkerUrl] = useState("");
   const [saving, setSaving] = useState<PasteProvider | null>(null);
   const [notes, setNotes] = useState<Partial<Record<PasteProvider, { kind: "ok" | "warn" | "error"; text: string }>>>({});
 
@@ -68,19 +70,28 @@ export default function KeysPage() {
       setNotes((n) => ({ ...n, [provider]: { kind: "error", text: "Paste the key first — the box was empty, so nothing was sent." } }));
       return;
     }
+    if (provider === "renderer" && !workerUrl.trim()) {
+      setNotes((n) => ({ ...n, [provider]: { kind: "error", text: "Paste your worker's address too — the render worker needs both its address and its token." } }));
+      return;
+    }
     setSaving(provider);
     try {
       const res = await fetch("/api/bridge/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, value }),
+        body: JSON.stringify(provider === "renderer" ? { provider, value, baseUrl: workerUrl.trim() } : { provider, value }),
       });
       const reply = (await res.json()) as SaveReply;
       if (res.ok && reply.justSaved) {
         setValues((v) => ({ ...v, [provider]: "" }));
+        if (provider === "renderer") setWorkerUrl("");
         setState((s) => (s ? { ...s, saved: reply.saved, mp4QuoteCredits: reply.mp4QuoteCredits } : s));
         if (reply.warning) {
           setNotes((n) => ({ ...n, [provider]: { kind: "warn", text: reply.warning! } }));
+        } else if (provider === "renderer") {
+          // The engine health-checked the worker live before saving —
+          // a landed save means the worker answered with this token.
+          setNotes((n) => ({ ...n, [provider]: { kind: "ok", text: reply.mp4QuoteCredits === 1 ? "Saved — your worker answered when the engine connected it, and MP4s now read 1 credit." : "Saved — your worker answered when the engine connected it." } }));
         } else if (reply.verified === "ok") {
           setNotes((n) => ({ ...n, [provider]: { kind: "ok", text: "Saved — and the key answered when we checked it live." } }));
         } else {
@@ -139,10 +150,7 @@ export default function KeysPage() {
               {progress.done} of {progress.total} saved · MP4s {quote} credit{quote === 1 ? "" : "s"}{quote === 1 ? " on your own setup" : " on house servers"}
             </p>
             <p className="text-muted-foreground">
-              Render worker: {state?.saved.renderer
-                ? "saved — that's what brings MP4s to 1 credit."
-                : "not saved yet — it connects separately through your agent's renderer setup, not a paste here."}
-              {" · "}Offer links: {state?.saved.links ? "saved." : "not saved yet — those go in on your links page, not here."}
+              Offer links: {state?.saved.links ? "saved." : "not saved yet — those go in on your links page, not here."}
             </p>
           </CardContent>
         </Card>
@@ -173,6 +181,16 @@ export default function KeysPage() {
                     </a>
                     {state?.signups?.[spec.provider]?.source === "referrer" && <span className="text-muted-foreground"> — your referrer's link</span>}
                   </p>
+                )}
+                {spec.provider === "renderer" && (
+                  <Input
+                    type="text"
+                    autoComplete="off"
+                    placeholder={spec.addressPlaceholder}
+                    value={workerUrl}
+                    onChange={(e) => setWorkerUrl(e.target.value)}
+                    aria-label={spec.addressPlaceholder}
+                  />
                 )}
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input

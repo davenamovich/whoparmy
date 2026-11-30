@@ -55,9 +55,29 @@ test("an empty value is refused 400 before auth or any engine call", async () =>
   assert.equal(userCalls, 0);
 });
 
-test("the render worker is not a paste provider on this route", async () => {
-  const res = await handleKeysPost({ provider: "renderer", value: "abc123" }, deps());
+test("a renderer save without the worker address is refused 400 before the engine", async () => {
+  let saveCalls = 0;
+  const res = await handleKeysPost({ provider: "renderer", value: "record-token-123" }, deps({
+    save: async () => { saveCalls += 1; return { byok: SAVED_VIEW, verified: "unchecked" as const }; },
+  }));
   assert.equal(res.status, 400);
+  assert.match(await res.text(), /worker's address too/);
+  assert.equal(saveCalls, 0);
+});
+
+test("a renderer save carries address + token to the engine leg and never echoes the token", async () => {
+  const secret = "TESTTOKEN_do_not_echo_789";
+  const landed = { ...SAVED_VIEW, saved: { ...SAVED_VIEW.saved, renderer: true }, ownWorker: true, mp4QuoteCredits: 1 };
+  let seen: { provider?: string; value?: string; baseUrl?: string } = {};
+  const res = await handleKeysPost({ provider: "renderer", value: secret, baseUrl: "https://worker.example.com" }, deps({
+    save: async (_user: never, provider: string, value: string, baseUrl?: string) => { seen = { provider, value, baseUrl }; return { byok: landed, verified: "unchecked" as const }; },
+  }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(seen, { provider: "renderer", value: secret, baseUrl: "https://worker.example.com" });
+  const body = JSON.parse(await res.text()) as Record<string, unknown>;
+  assert.equal(body.justSaved, true);
+  assert.equal(body.mp4QuoteCredits, 1);
+  assert.equal(JSON.stringify(body).includes(secret), false, "the worker token must never appear in a response");
 });
 
 test("without a session the auth floor answers 401 and the engine is never called", async () => {
