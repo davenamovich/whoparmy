@@ -12,6 +12,28 @@ import { syncByokRewards } from "@/lib/byok-reward-server";
 import { FreeDayError, claimFreeDay, getFreeDay, getFreeDayForUser } from "@/lib/free-day-server";
 import { verifyProviderKey, type KeyVerifyResult } from "@/lib/bridge-key-verify";
 import type { PasteProvider } from "@/lib/bridge-key-save";
+import { aliasesForUser, type IdentityDb } from "@/lib/identity";
+
+/**
+ * The signed-in user's own Telegram member id, when they have a linked
+ * Telegram identity (Spine A) — the pairing hint the bot records as the
+ * bridge↔member link so the bridge record pools with their Telegram record
+ * (Phase 3 of the credits unification, Dave 2026-12-01). Best-effort: any
+ * failure or absence returns null and the key request goes out exactly as
+ * before. Never derived from a name or email — only from the identity the
+ * user themselves linked.
+ */
+async function pairedTelegramMemberId(user: User): Promise<number | null> {
+  try {
+    const aliases = await aliasesForUser(db as unknown as IdentityDb, user.id);
+    const tg = aliases.find((a) => a.kind === "telegram");
+    if (!tg) return null;
+    const n = Number(tg.value);
+    return Number.isSafeInteger(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
 export type { BridgeByokView } from "@/lib/bridge-byok";
 
 /**
@@ -302,12 +324,17 @@ export async function getMemberEngineKey(user: User, opts: { fresh?: boolean } =
     const cached = keyCache.get(user.id);
     if (cached?.whopId === whopId && Date.now() - cached.fetchedAt < KEY_CACHE_TTL_MS) return cached.result;
   }
+  const pairingMemberId = await pairedTelegramMemberId(user);
   let res: Response;
   try {
     res = await fetch(`${botBaseUrl()}/api/bridge/whop/key`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-brain-key": shared },
-      body: JSON.stringify({ whopUserId: whopId, plan: botPlanFor(user) }),
+      body: JSON.stringify({
+        whopUserId: whopId,
+        plan: botPlanFor(user),
+        ...(pairingMemberId ? { memberId: pairingMemberId } : {}),
+      }),
       signal: AbortSignal.timeout(30_000),
     });
   } catch {
