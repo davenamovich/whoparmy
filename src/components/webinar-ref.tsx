@@ -79,12 +79,30 @@ export function WebinarShareBox() {
   const shareUrl = webinarShareUrl(effectiveCode);
 
   async function copy() {
+    let ok = false;
     try {
       await navigator.clipboard.writeText(shareUrl);
+      ok = true;
+    } catch {
+      // Clipboard API can refuse (permissions, non-secure context) —
+      // fall back to the selection-based copy so the button still
+      // does its one job.
+      try {
+        const area = document.createElement("textarea");
+        area.value = shareUrl;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(area);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopied(false);
     }
   }
 
