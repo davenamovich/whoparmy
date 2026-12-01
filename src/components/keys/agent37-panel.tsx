@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, ExternalLink, Loader2, Server } from "lucide-react";
 import {
-  AGENT37_LLM_PROVIDERS,
   buildProvisionBody,
   instanceMemoryLine,
   instancePayerLine,
   isProvisioningStatus,
+  llmLine,
   provisionReadiness,
   type Agent37ProvisionReply,
   type Agent37Status,
@@ -34,9 +34,6 @@ import {
  *     that payload, never hardcoded here), refunded on a failed create.
  */
 
-const selectCls =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring sm:w-56";
-
 type Note = { kind: "ok" | "warn" | "error"; text: string };
 
 export function Agent37Panel() {
@@ -46,8 +43,6 @@ export function Agent37Panel() {
   const [botToken, setBotToken] = useState("");
   const [agent37Key, setAgent37Key] = useState("");
   const [databaseUrl, setDatabaseUrl] = useState("");
-  const [llmProvider, setLlmProvider] = useState("");
-  const [llmKey, setLlmKey] = useState("");
   const [busy, setBusy] = useState<"create" | "delete" | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
@@ -100,7 +95,7 @@ export function Agent37Panel() {
       const res = await fetch("/api/agent37/instance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildProvisionBody({ botToken, agent37Key, databaseUrl, llmProvider, llmKey })),
+        body: JSON.stringify(buildProvisionBody({ botToken, agent37Key, databaseUrl })),
       });
       const reply = (await res.json()) as Agent37ProvisionReply;
       if (!reply?.success) {
@@ -109,7 +104,6 @@ export function Agent37Panel() {
       }
       setBotToken("");
       setAgent37Key("");
-      setLlmKey("");
       if (reply.warning) setNote({ kind: "warn", text: reply.warning });
       else if (reply.pending) setNote({ kind: "ok", text: "Created — the machine is still warming up; its state below updates on its own." });
       await load();
@@ -143,7 +137,7 @@ export function Agent37Panel() {
     }
   }
 
-  const { ready, dbUrlWarning } = provisionReadiness({ botToken, agent37Key, databaseUrl, llmProvider, llmKey });
+  const { ready, dbUrlWarning } = provisionReadiness({ botToken, agent37Key, databaseUrl });
   const canProvision = !!status?.enabled;
   const platformPrice = status?.platformPaid && typeof status.credits === "number" ? status.credits : null;
 
@@ -263,26 +257,13 @@ export function Agent37Panel() {
               {dbUrlWarning && <p className="font-medium text-amber-600">That doesn't look like a Postgres URL — fix it, or clear the field and we'll create one.</p>}
             </div>
 
-            <div className="space-y-1">
-              <label htmlFor="a37-llm-provider" className="font-medium">Model key <span className="text-muted-foreground">(optional)</span></label>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <select id="a37-llm-provider" className={selectCls} value={llmProvider} onChange={(e) => setLlmProvider(e.target.value)} aria-label="LLM provider">
-                  <option value="">No model key</option>
-                  {AGENT37_LLM_PROVIDERS.map((p) => (
-                    <option key={p.id} value={p.id}>{p.label}</option>
-                  ))}
-                </select>
-                <Input
-                  type="password"
-                  autoComplete="off"
-                  placeholder="LLM API key"
-                  value={llmKey}
-                  onChange={(e) => setLlmKey(e.target.value)}
-                  disabled={!llmProvider}
-                  aria-label="LLM API key"
-                />
-              </div>
-            </div>
+            {status?.llm?.saved ? (
+              <p className="flex items-center gap-1 font-medium text-emerald-700">
+                <CheckCircle2 className="h-4 w-4" /> {llmLine(status)}
+              </p>
+            ) : (
+              <p className="text-muted-foreground">{llmLine(status)}</p>
+            )}
 
             <Button onClick={() => void create()} disabled={!ready || !canProvision || busy !== null}>
               {busy === "create" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Building… this takes about two minutes</> : "Create my instance"}
