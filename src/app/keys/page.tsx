@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, ExternalLink, KeyRound, Loader2 } from "lucide-react";
 import { KEY_SLOTS, PASTE_PROVIDER_SPECS, PROVIDER_SAVED_FLAG, keyProgress, type PasteProvider } from "@/lib/bridge-key-save";
 import { Agent37Panel } from "@/components/keys/agent37-panel";
+import { Agent37RenderPanel } from "@/components/keys/agent37-render-panel";
 
 /**
  * Your keys (Dave, 2026-11-30): the member-facing key-saving surface.
@@ -42,8 +43,6 @@ export default function KeysPage() {
   const [gate, setGate] = useState<"loading" | "teaser" | "open">("loading");
   const [state, setState] = useState<KeysState | null>(null);
   const [values, setValues] = useState<Partial<Record<PasteProvider, string>>>({});
-  /** Renderer only: the worker's public address (sent as base_url). */
-  const [workerUrl, setWorkerUrl] = useState("");
   const [saving, setSaving] = useState<PasteProvider | null>(null);
   const [notes, setNotes] = useState<Partial<Record<PasteProvider, { kind: "ok" | "warn" | "error"; text: string }>>>({});
 
@@ -71,28 +70,19 @@ export default function KeysPage() {
       setNotes((n) => ({ ...n, [provider]: { kind: "error", text: "Paste the key first — the box was empty, so nothing was sent." } }));
       return;
     }
-    if (provider === "renderer" && !workerUrl.trim()) {
-      setNotes((n) => ({ ...n, [provider]: { kind: "error", text: "Paste your worker's address too — the render worker needs both its address and its token." } }));
-      return;
-    }
     setSaving(provider);
     try {
       const res = await fetch("/api/bridge/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(provider === "renderer" ? { provider, value, baseUrl: workerUrl.trim() } : { provider, value }),
+        body: JSON.stringify({ provider, value }),
       });
       const reply = (await res.json()) as SaveReply;
       if (res.ok && reply.justSaved) {
         setValues((v) => ({ ...v, [provider]: "" }));
-        if (provider === "renderer") setWorkerUrl("");
         setState((s) => (s ? { ...s, saved: reply.saved, mp4QuoteCredits: reply.mp4QuoteCredits } : s));
         if (reply.warning) {
           setNotes((n) => ({ ...n, [provider]: { kind: "warn", text: reply.warning! } }));
-        } else if (provider === "renderer") {
-          // The engine health-checked the worker live before saving —
-          // a landed save means the worker answered with this token.
-          setNotes((n) => ({ ...n, [provider]: { kind: "ok", text: reply.mp4QuoteCredits === 1 ? "Saved — your worker answered when the engine connected it, and MP4s now read 1 credit." : "Saved — your worker answered when the engine connected it." } }));
         } else if (reply.verified === "ok") {
           setNotes((n) => ({ ...n, [provider]: { kind: "ok", text: "Saved — and the key answered when we checked it live." } }));
         } else {
@@ -156,7 +146,7 @@ export default function KeysPage() {
           </CardContent>
         </Card>
 
-        {PASTE_PROVIDER_SPECS.map((spec) => {
+        {PASTE_PROVIDER_SPECS.filter((spec) => spec.provider !== "renderer").map((spec) => {
           const savedFlag = state?.saved[PROVIDER_SAVED_FLAG[spec.provider]] ?? false;
           const signup = state?.signups?.[spec.provider]?.url ?? spec.signupUrl;
           const note = notes[spec.provider];
@@ -183,16 +173,6 @@ export default function KeysPage() {
                     {state?.signups?.[spec.provider]?.source === "referrer" && <span className="text-muted-foreground"> — your referrer's link</span>}
                   </p>
                 )}
-                {spec.provider === "renderer" && (
-                  <Input
-                    type="text"
-                    autoComplete="off"
-                    placeholder={spec.addressPlaceholder}
-                    value={workerUrl}
-                    onChange={(e) => setWorkerUrl(e.target.value)}
-                    aria-label={spec.addressPlaceholder}
-                  />
-                )}
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Input
                     type="password"
@@ -215,6 +195,16 @@ export default function KeysPage() {
             </Card>
           );
         })}
+
+        {/* The render worker used to be a paste card in the list above
+            (worker address + RECORD_API_TOKEN, dug out of the Agent37
+            dashboard by hand). Dave killed the paste (2026-11-30): the
+            one-click panel below stands the worker up through the
+            bot's own render routes and the save lands in the same
+            engine store the progress read above checks. The renderer
+            entry stays in the shared spec list — the server-side save
+            API and the progress slots still use it. */}
+        <Agent37RenderPanel />
 
         <Agent37Panel />
 
