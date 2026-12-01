@@ -7,11 +7,15 @@ export const runtime = "nodejs";
 
 /**
  * Admin credit grants (Dave, 2026-11-18): a designated operator can
- * add generation credits to any user — including themselves. Credits
- * land in User.freeGenBalance, the same pool referral rewards pay
- * into: generations beyond the plan's monthly cap draw it down
- * (lib/usage-server.ts). Designated-operator session only; everyone
- * else gets a 404, matching the other /api/admin routes.
+ * add generation credits to any user — including themselves.
+ *
+ * One balance per member (Dave, 2026-12-01): the grant ALSO lands on the
+ * member's engine pool via the bot's idempotent grant endpoint (the
+ * balance the bridge page and the member's agent actually read/spend).
+ * The User.freeGenBalance increment stays as whoparmy's free-generation
+ * job pool only — it is not a credit balance, and the response names it
+ * freeGenPool, never "balance". Designated-operator session only;
+ * everyone else gets a 404, matching the other /api/admin routes.
  */
 
 const MAX_GRANT = 100_000;
@@ -46,12 +50,27 @@ export async function POST(req: NextRequest) {
         : null;
   if (!target) return NextResponse.json({ error: "User not found — pass a userId or an exact account email." }, { status: 404 });
 
+  const externalId = `admin:${randomUUID()}`;
   const updated = await db.$transaction(async (tx) => {
-    await tx.creditGrant.create({ data: { userId: target.id, source: "admin", externalId: `admin:${randomUUID()}`, amount } });
+    await tx.creditGrant.create({ data: { userId: target.id, source: "admin", externalId, amount } });
     return tx.user.update({ where: { id: target.id }, data: { freeGenBalance: { increment: amount } }, select: { freeGenBalance: true } });
   });
+  // The member's real credit balance is engine-side: grant it there too,
+  // under the same externalId, and report what the engine answered.
+  const fullTarget = await db.user.findUnique({ where: { id: target.id } });
+  const engine = fullTarget
+    ? await (await import("@/lib/muse-bridge")).grantEnginePackCredits(fullTarget, amount, externalId).catch(() => null)
+    : null;
   return NextResponse.json(
-    { ok: true, granted: amount, user: target, balance: updated.freeGenBalance, grantedBy: operator.id },
+    {
+      ok: true,
+      granted: amount,
+      user: target,
+      freeGenPool: updated.freeGenBalance,
+      engineCredits: engine?.credits ?? null,
+      engineGranted: engine !== null,
+      grantedBy: operator.id,
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

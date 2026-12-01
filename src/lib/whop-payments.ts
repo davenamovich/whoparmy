@@ -25,7 +25,19 @@ export async function applyPayment(payment: PaymentPayload): Promise<void> {
   const user = await findUserByWhopId(payment.user?.id);
   if (!user) return;
   const packCredits = PACK_PLANS[payment.variant_id ?? payment.plan?.id ?? ""];
-  if (packCredits && payment.id) await grantPack(user.id, payment.id, packCredits);
+  if (packCredits && payment.id) {
+    const newly = await grantPack(user.id, payment.id, packCredits);
+    if (newly) {
+      // One balance per member (Dave, 2026-12-01): the same purchase also
+      // lands on the member's ENGINE pool via the bot's idempotent grant
+      // endpoint, keyed by this payment id. Best-effort by design: the
+      // local grant is recorded, and a failed engine call is retried by
+      // re-delivery or the member's next bridge visit — it never fails
+      // the payment.
+      const { grantEnginePackCredits } = await import("@/lib/muse-bridge");
+      await grantEnginePackCredits(user, packCredits, payment.id).catch(() => null);
+    }
+  }
 
   const metaUserId = payment.metadata?.prUserId;
   if (typeof metaUserId === "string" && metaUserId !== user.id && metaUserId !== user.whopId) {

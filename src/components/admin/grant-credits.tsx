@@ -69,10 +69,14 @@ export function GrantCredits() {
       };
       if (!res.ok) throw new Error(data.error ?? `Grant failed (${res.status})`);
       setUsers((prev) =>
-        prev ? prev.map((u) => (u.id === selected ? { ...u, freeGenBalance: data.balance ?? u.freeGenBalance } : u)) : prev,
+        prev ? prev.map((u) => (u.id === selected ? { ...u, freeGenBalance: data.freeGenPool ?? u.freeGenBalance } : u)) : prev,
       );
       const who = data.user ? (data.user.name ?? data.user.email) : "user";
-      setNote(`Granted ${data.granted} credits to ${who} — new balance ${data.balance}.`);
+      setNote(
+        data.engineGranted
+          ? `Granted ${data.granted} credits to ${who} — engine balance now ${data.engineCredits}.`
+          : `Granted ${data.granted} credits to ${who} in the free-gen pool — the engine grant did not land (member may not be linked yet).`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Grant failed");
     } finally {
@@ -109,7 +113,7 @@ export function GrantCredits() {
             >
               {(users ?? []).map((u) => (
                 <option key={u.id} value={u.id}>
-                  {(u.name ?? u.email) + (u.id === operatorId ? " (you)" : "")} — {u.plan} · balance {u.freeGenBalance}
+                  {(u.name ?? u.email) + (u.id === operatorId ? " (you)" : "")} — {u.plan} · free-gen pool {u.freeGenBalance}
                 </option>
               ))}
             </select>
@@ -130,7 +134,7 @@ export function GrantCredits() {
           </Button>
           {current && (
             <span className="text-xs text-muted-foreground pb-2">
-              Current balance: <strong>{current.freeGenBalance}</strong> credits
+              Free-gen pool: <strong>{current.freeGenBalance}</strong> (the credit balance itself lives on the member's engine record)
             </span>
           )}
         </div>

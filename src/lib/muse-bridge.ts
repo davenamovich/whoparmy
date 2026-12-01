@@ -470,6 +470,44 @@ export async function getMemberCredits(key: string): Promise<number | null> {
  * run or answers an unrecognizable payload — the account view must
  * degrade to its plain presentation, never break over this.
  */
+/**
+ * Credit a member's ENGINE pool for a Whop-side purchase or admin grant
+ * (Dave, 2026-12-01: one balance per member — a Whop buy and a Telegram
+ * buy must land in the same place). Ensures the member's engine key
+ * exists (the same getMemberEngineKey path the bridge page uses), then
+ * calls the bot's idempotent POST /api/bridge/whop/grant with the
+ * purchase's own externalId, so the engine credits the member's pool
+ * exactly once per purchase. Returns the engine's post-grant pooled
+ * balance, or null when the grant did not land — callers treat this as
+ * best-effort and never fail a payment or an admin action for it.
+ */
+export async function grantEnginePackCredits(
+  user: User,
+  amount: number,
+  externalId: string,
+): Promise<{ granted: number; credits: number } | null> {
+  const { buildEngineGrantBody, parseEngineGrantReply } = await import("@/lib/engine-grant");
+  const body = buildEngineGrantBody(user.whopId, amount, externalId);
+  if (!body) return null;
+  const shared = bridgeSharedKey();
+  if (!shared) return null;
+  try {
+    // The grant endpoint 404s until a key has been issued for the member:
+    // issue/fetch it first, exactly as the bridge page does.
+    await getMemberEngineKey(user, { fresh: true });
+    const res = await fetch(`${botBaseUrl()}/api/bridge/whop/grant`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-brain-key": shared },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    return parseEngineGrantReply(await res.json(), amount);
+  } catch {
+    return null;
+  }
+}
+
 export async function getMemberByok(key: string): Promise<BridgeByokView | null> {
   try {
     const reply = await mcpCall(key, "tools/call", { name: "check_my_unlock", arguments: {} });

@@ -65,7 +65,14 @@ async function applyMembership(membership: MembershipPayload, eventType: string)
   }
   const packCredits = PACK_PLANS[evidence.planId ?? ""];
   if (packCredits && membership.id && evidence.status && !CLOSED_STATUSES.has(evidence.status)) {
-    await grantPack(user.id, membership.id, packCredits);
+    const newly = await grantPack(user.id, membership.id, packCredits);
+    if (newly) {
+      // One balance per member (Dave, 2026-12-01): mirror the pack onto the
+      // member's engine pool (bot grant endpoint, idempotent per this
+      // membership id). Best-effort — never fail the webhook for it.
+      const { grantEnginePackCredits } = await import("@/lib/muse-bridge");
+      await grantEnginePackCredits(user, packCredits, membership.id).catch(() => null);
+    }
   }
   let plan: string | null;
 
