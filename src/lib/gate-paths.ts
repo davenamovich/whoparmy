@@ -35,8 +35,12 @@
  *  /apps + /apps/{slug} are the Slice 3 applications showcase: same
  *  rule, only rows the owner marked public, through
  *  lib/application.ts — no member data.
+ *  /webinar is the THE 95% WINDOW watch + share page (2026-12-01):
+ *  a public referral surface in the same class — it renders no member
+ *  data; the visitor's own ?ref= is stashed client-side exactly like
+ *  the showcase pages. Gating it would break every shared link.
  */
-export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps"] as const;
+export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar"] as const;
 
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a
