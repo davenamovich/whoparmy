@@ -7,6 +7,7 @@ import { GiftInvitesPanel } from "@/components/admin/gift-invites-panel";
 import { ByokRewardPanel } from "@/components/admin/byok-reward-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MemberLookupPanel } from "@/components/admin/member-lookup-panel";
+import { UsersSpendPanel } from "@/components/admin/users-spend-panel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -114,6 +115,10 @@ export default async function AdminPage() {
           </ul>
         </CardContent>
       </Card>
+
+      <div className="mb-6">
+        <UsersSpendPanel />
+      </div>
 
       <AdminPanel gate={gate} stacks={stacks} />
       <ByokRewardPanel />

@@ -1,13 +1,18 @@
 /**
  * Pure core for the /keys Agent37 panel (Dave, 2026-11-30): the bot's
- * instance payload shapes, the six LLM providers, and the form →
- * request-body mapping. Kept free of React and fetch so the mapping
- * is unit-testable under node --test, like the other *-core modules.
+ * instance payload shapes and the form → request-body mapping. Kept
+ * free of React and fetch so the mapping is unit-testable under
+ * node --test, like the other *-core modules.
  *
  * The bot is the only implementation (bot/src/lib/agent37/routes.ts);
  * this app is a second caller of the same routes the hub panel uses.
  * The BotFather token is write-only: it is built into the create body
  * once, sent to the engine, and never read back from any payload.
+ *
+ * There is deliberately NO model-key field here (Dave, 2026-12-01):
+ * the member's LLM key (their Starimg key) is already saved on their
+ * record by the key cards above, and the engine applies it when the
+ * instance is created. The panel only reports that, via llmLine().
  */
 
 /** The bot's GET /api/agent37/instance payload. `credits` is the
@@ -23,6 +28,8 @@ export interface Agent37Status {
   /** Credits a platform-paid instance costs, per the bot. */
   credits: number;
   ownKey: { saved: boolean; masked?: string };
+  /** The member's saved LLM key, as the bot reports it: masked only. */
+  llm?: { saved: boolean; provider?: string; masked?: string };
   instance: Agent37InstanceView | null;
 }
 
@@ -56,38 +63,46 @@ export interface Agent37ProvisionReply {
   instance?: Agent37InstanceView | null;
 }
 
-/** All six providers from the bot's LLM_PROVIDERS, hub labels. */
-export const AGENT37_LLM_PROVIDERS = [
-  { id: "groq", label: "Groq" },
-  { id: "omniroute", label: "OmniRoute" },
-  { id: "cheaperinference", label: "Cheaper Inference" },
-  { id: "openai", label: "OpenAI" },
-  { id: "openrouter", label: "OpenRouter" },
-  { id: "starimg", label: "Starimg (ai.starimg.ru)" },
-] as const;
-
 export interface Agent37FormFields {
   botToken: string;
   agent37Key: string;
   databaseUrl: string;
-  llmProvider: string;
-  llmKey: string;
 }
 
 /**
  * Build the create body exactly the way the hub panel does: trimmed,
- * optional fields present only when they carry a value, and the LLM
- * provider/key pair sent only together.
+ * optional fields present only when they carry a value. No LLM fields:
+ * the engine applies the member's saved LLM key itself.
  */
 export function buildProvisionBody(fields: Agent37FormFields): Record<string, string> {
   const body: Record<string, string> = { botToken: fields.botToken.trim() };
   if (fields.agent37Key.trim()) body.agent37Key = fields.agent37Key.trim();
   if (fields.databaseUrl.trim()) body.databaseUrl = fields.databaseUrl.trim();
-  if (fields.llmProvider && fields.llmKey.trim()) {
-    body.llmProvider = fields.llmProvider;
-    body.llmKey = fields.llmKey.trim();
-  }
   return body;
+}
+
+/** Display names for the bot's LLM provider ids. */
+export const LLM_PROVIDER_NAMES: Record<string, string> = {
+  starimg: "Starimg",
+  cheaperinference: "Cheaper Inference",
+  openai: "OpenAI",
+  openrouter: "OpenRouter",
+  groq: "Groq",
+  omniroute: "OmniRoute",
+};
+
+/**
+ * The panel's brain line: the instance runs on the member's saved LLM
+ * key — already on their record, nothing to paste (Dave, 2026-12-01).
+ */
+export function llmLine(status: Agent37Status | null | undefined): string {
+  const llm = status?.llm;
+  if (llm?.saved) {
+    const name = (llm.provider && LLM_PROVIDER_NAMES[llm.provider]) || llm.provider || "LLM";
+    const tail = llm.masked ? ` (••••${llm.masked})` : "";
+    return `Runs on your saved ${name} key${tail} — it's already on your record, nothing to paste.`;
+  }
+  return "No LLM key saved yet — save your Starimg key in the key cards above and this instance will run on it.";
 }
 
 export function looksLikePostgresUrl(value: string): boolean {

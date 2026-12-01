@@ -1,0 +1,91 @@
+{
+ "films": [
+  {
+   "durationSec": 61.67,
+   "language": "en",
+   "topic": "credito",
+   "url": "https://www.plunderandriffle.com/dinero/credito-en.mp4"
+  },
+  {
+   "durationSec": 76.17,
+   "language": "es",
+   "topic": "credito",
+   "url": "https://www.plunderandriffle.com/dinero/credito-es.mp4"
+  },
+  {
+   "durationSec": 66.23,
+   "language": "es",
+   "topic": "jubilacion",
+   "url": "https://www.plunderandriffle.com/dinero/jubilacion-es.mp4"
+  },
+  {
+   "durationSec": 64.33,
+   "language": "en",
+   "topic": "presupuesto",
+   "url": "https://www.plunderandriffle.com/dinero/presupuesto-en.mp4"
+  },
+  {
+   "durationSec": 65.57,
+   "language": "es",
+   "topic": "presupuesto",
+   "url": "https://www.plunderandriffle.com/dinero/presupuesto-es.mp4"
+  },
+  {
+   "durationSec": 60.87,
+   "language": "en",
+   "topic": "remesas",
+   "url": "https://www.plunderandriffle.com/dinero/remesas-en.mp4"
+  },
+  {
+   "durationSec": 69.4,
+   "language": "es",
+   "topic": "remesas",
+   "url": "https://www.plunderandriffle.com/dinero/remesas-es.mp4"
+  },
+  {
+   "durationSec": 59.13,
+   "language": "es",
+   "topic": "ahorro",
+   "url": "https://www.plunderandriffle.com/dinero/ahorro-es.mp4"
+  },
+  {
+   "durationSec": 57.03,
+   "language": "en",
+   "topic": "jubilacion",
+   "url": "https://www.plunderandriffle.com/dinero/jubilacion-en.mp4"
+  },
+  {
+   "durationSec": 54.9,
+   "language": "en",
+   "topic": "ahorro",
+   "url": "https://www.plunderandriffle.com/dinero/ahorro-en.mp4"
+  },
+  {
+   "durationSec": 77.63,
+   "language": "ja",
+   "topic": "remesas",
+   "url": "https://www.plunderandriffle.com/dinero/remesas-ja.mp4"
+  },
+  {
+   "durationSec": 80.33,
+   "language": "ja",
+   "topic": "jubilacion",
+   "url": "https://www.plunderandriffle.com/dinero/jubilacion-ja.mp4"
+  },
+  {
+   "durationSec": 80.47,
+   "language": "ja",
+   "topic": "ahorro",
+   "url": "https://www.plunderandriffle.com/dinero/ahorro-ja.mp4"
+  },
+  {
+   "durationSec": 85.9,
+   "language": "ja",
+   "topic": "credito",
+   "url": "https://www.plunderandriffle.com/dinero/credito-ja.mp4"
+  }
+ ],
+ "note": "Banked Sweety originals for Dinero en 1 Minuto. The Dinero Space reads this file at queue time: a topic+language listed here is served the banked film instantly; anything else generates on the fast lane. To add a film: copy its MP4 into this folder, add one entry below, deploy. No Space change needed.",
+ "source": "whiteboard-worker/docs/DINERO-CATALOGUE-MANIFEST.md",
+ "version": 1
+}

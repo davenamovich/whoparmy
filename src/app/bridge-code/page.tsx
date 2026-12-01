@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, Copy, KeyRound, Loader2, Lock, ShieldOff } from "lucide-react";
 import { bridgeAgentBrief } from "@/lib/bridge-agent-brief";
+import { clearStashedRef, readStashedRef, stashRefFromUrl } from "@/lib/ref-stash";
 import { deriveWhopConnection, type WhopConnectionTone } from "@/lib/whop-connection";
 import { deriveWhopHeader } from "@/lib/whop-header";
 import { ReferralLinkCard } from "@/components/referral-link-card";
@@ -132,6 +133,7 @@ export default function BridgeCodePage() {
 
   useEffect(() => {
     (async () => {
+      stashRefFromUrl();
       try {
         const res = await fetch("/api/auth/session");
         const json = (await res.json()) as SessionState;
@@ -145,6 +147,21 @@ export default function BridgeCodePage() {
       }
     })();
   }, [loadAccount]);
+
+  // Referral attribution (mirrors /build): a visitor can land here
+  // straight from a member's link — once they are connected, apply
+  // the stashed/URL code exactly once (server-side one-shot claim)
+  // and clear the stash, so the Connect door attributes like /build.
+  const attributedRef = useRef(false);
+
+  useEffect(() => {
+    if (!session?.connected || attributedRef.current) return;
+    attributedRef.current = true;
+    const code = new URLSearchParams(window.location.search).get("ref") ?? readStashedRef();
+    if (!code) return;
+    void fetch("/api/referrals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) })
+      .catch(() => undefined).finally(() => clearStashedRef());
+  }, [session]);
 
   const agentConnected = Boolean(account?.tokens.some((t) => t.active));
 

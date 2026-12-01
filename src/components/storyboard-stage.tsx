@@ -12,7 +12,7 @@ import { Check, ChevronLeft, ChevronRight, Copy, Pause, Play, RotateCcw } from "
  * visitor touches anything; then they drive.
  */
 
-const BUILD_URL = "https://whop.plunderandriffle.com/build";
+const BUILD_URL = "https://www.plunderandriffle.com/build";
 const LABELS = ["Step 1", "Step 2", "Step 3", "Step 4", "Done"];
 const TITLES = [
   "Which agent do you use?",
@@ -124,7 +124,7 @@ export function StoryboardStage() {
         return (
           <div className="space-y-2">
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5 text-sm">
-              <span className="truncate font-mono text-[13px]">whop.plunderandriffle.com/build</span>
+              <span className="truncate font-mono text-[13px]">www.plunderandriffle.com/build</span>
               <button type="button" onClick={copyLink} aria-label="Copy the build link" className="ml-2 flex shrink-0 items-center gap-1 font-semibold text-emerald-600">
                 {copied ? <><Check className="size-3.5" /> Copied</> : <><Copy className="size-3.5" /> Copy</>}
               </button>
