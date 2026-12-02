@@ -124,7 +124,7 @@ export default function HomePage() {
               Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Connect your agent</Link> · <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Bridge &amp; pairing code</Link>
             </p>
             <p className="mt-5 inline-block rounded-full border border-accent/40 bg-white px-4 py-1.5 text-[13px] font-semibold text-foreground shadow-[var(--de-shadow-soft)]">
-              For small businesses of one to five people — where you&apos;re the marketing department
+              For companies of any size — whether marketing is just you or a whole department
             </p>
             <p className="mt-5 text-sm text-muted-foreground">
               Works with <strong className="text-foreground">Muse</strong> — or on <strong className="text-foreground">Agent37</strong> if you don&apos;t have one yet.

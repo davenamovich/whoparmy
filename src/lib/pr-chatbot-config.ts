@@ -52,7 +52,7 @@ export const prChatbotConfig = {
     },
     {
       q: "Who is this for?",
-      a: "Small businesses of one to five people — where you're the marketing department. Your marketing stops every time you get busy; your own agent keeps it going, on your accounts, on your credits, with your yes on every item.",
+      a: "Companies of any size — from a solo operator to a business with a full marketing department. Your marketing stops every time you get busy; your own agent keeps it going, on your accounts, on your credits, with your yes on every item.",
       keywords: ["small business", "who", "audience", "owner"],
     },
     {
