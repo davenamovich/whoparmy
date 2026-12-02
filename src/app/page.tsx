@@ -8,61 +8,55 @@ import { AdminNavLink, LoginNavLink } from "@/components/shell/member-chrome";
 const steps = [
   {
     title: "Join on Whop",
-    body: "One tap. Whop handles sign-in and membership — no form, no password, no phone number on this site.",
+    body: "One tap. No form, no password here.",
   },
   {
     title: "Tell it your business",
-    body: "One input: your business URL. We research it, and that research becomes your agent's standing brief.",
+    body: "One input: your URL. We research the rest.",
   },
   {
     title: "Connect your agent",
-    body: "Your connect screen shows one pairing code and one message to copy into your Muse. Paste it, send “start” — that's the install.",
+    body: "One pairing code, one paste into your Muse. Send “start.”",
   },
   {
     title: "Your agent goes to work",
-    body: "It sets itself up, makes the first piece, and waits for your yes. That's the rule on every item, forever.",
+    body: "It makes the first piece — and waits for your yes.",
   },
 ];
 
 const trust = [
   {
     title: "Nothing goes out without your yes.",
-    body: "Your agent makes it; you approve it. Publishing never happens behind your back.",
+    body: "Your agent makes it. You approve it.",
   },
   {
-    title: "Your agent works for your business only.",
-    body: "Its own key, your own credits, your accounts. It never changes how it treats you.",
+    title: "Yours alone.",
+    body: "Its own key, your credits, your accounts.",
   },
   {
     title: "Your conversations stay yours.",
-    body: "Your chats and what your agent remembers stay with your agent. We see the work, not the conversation.",
+    body: "We see the work, not the chat.",
   },
 ];
 
 const faqs = [
   {
     q: "How do I join?",
-    a: "Tap Start your agent and sign in with Whop. Whop is the front door — it handles your account and any membership, so there's nothing to fill in here.",
+    a: "Tap Start your agent, sign in with Whop. Whop is the front door — nothing to fill in here.",
   },
   {
     q: "How does my agent connect?",
-    a: "After Whop sign-in, your connect screen shows a pairing code that works once. Copy the message it gives you into your Muse and send “start” — your agent exchanges the code for its own key and tools. No API key handling on your side.",
+    a: "Your connect screen shows a one-time pairing code. Paste its message into your Muse, send “start” — done. Can't use a code? The same screen has a copyable agent link.",
   },
-  {
-    q: "What if my agent can't use a pairing code?",
-    a: "The same screen offers a copyable agent link that shows the same instructions — either way lands on the same bridge connection. (The older permanent connection, where an agent held a durable key itself, is retired for new accounts; members who already have one keep it.)",
-  },
-  {
-    q: "Do I have to do anything after setup?",
-    a: "Only approve. Your agent researches, writes and renders; you say yes or no on each piece before anything goes out.",
-  },
+  
+  
   {
     q: "What does it cost?",
-    a: "Your agent works on your own credits, and it quotes the exact cost and waits for your go before spending any. Setup steps earn credits as they land — 500 pieces in all.",
+    a: "Your agent runs on your credits and quotes the exact cost before spending any. Setup steps earn credits — 500 pieces in all.",
   },
   {
     q: "I don't have Muse. Can I still join?",
-    a: "Yes — Lane B runs your agent on Agent37 instead: your own account, your own key, the same Whop front door.",
+    a: "Yes — Lane B runs your agent on Agent37: your account, your key, same Whop door.",
   },
 ];
 
@@ -102,7 +96,6 @@ export default function HomePage() {
           Plunder <span className="text-primary">&amp;</span> Riffle
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
-          <Link href="/#outcomes" className="text-muted-foreground hover:text-foreground">Outcomes</Link>
           <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
           <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Connect</Link>
           <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Bridge</Link>
@@ -121,10 +114,10 @@ export default function HomePage() {
               Your marketing stops every time you get busy.
             </h1>
             <p className="mt-4 max-w-[56ch] text-lg text-muted-foreground">
-              Your own agent keeps it going — on your accounts, on your credits, with your yes on every item.
+              Your own agent keeps it going. Your accounts, your credits, your yes on every item.
             </p>
             <div className="mt-6"><StartButton /></div>
-            <p className="mt-3 text-sm text-muted-foreground">Free to join on Whop. Set up in one sitting.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Free to join on Whop. One sitting to set up.</p>
             <p className="mt-2 text-sm text-muted-foreground">
               Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Connect your agent</Link> · <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Bridge &amp; pairing code</Link>
             </p>
@@ -132,7 +125,7 @@ export default function HomePage() {
               For companies of any size — whether marketing is just you or a whole department
             </p>
             <p className="mt-5 text-sm text-muted-foreground">
-              Works with <strong className="text-foreground">Muse</strong> — or on <strong className="text-foreground">Agent37</strong> if you don&apos;t have one yet.
+              Works with <strong className="text-foreground">Muse</strong> — or <strong className="text-foreground">Agent37</strong> if you don&apos;t have one yet.
             </p>
           </div>
           <StoryboardStage />
@@ -148,7 +141,7 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-center text-[13px] text-muted-foreground">The stack behind your agent — Muse does the work, Whop brings the people, the Panel sharpens it, Codex builds it, P&amp;R runs it.</p>
+          
         </section>
 
         <Ribbon />
@@ -197,7 +190,7 @@ export default function HomePage() {
 
         <section className="mt-20 rounded-[32px] bg-[var(--de-ink)] px-5 py-12 text-center text-[var(--de-ink-on-dark)]">
           <h2 className="font-display text-[30px] leading-tight font-extrabold">Busy is not a marketing plan.</h2>
-          <p className="mt-2.5 mb-6 text-[var(--de-steel-on-dark)]">Your agent is. It sets itself up — you just approve what it makes.</p>
+          <p className="mt-2.5 mb-6 text-[var(--de-steel-on-dark)]">Your agent is.</p>
           <StartButton />
         </section>
       </main>
