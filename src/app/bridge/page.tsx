@@ -10,7 +10,7 @@ export default function BridgePage() {
   useEffect(() => {
     stashRefFromUrl();
     const query = window.location.search;
-    router.replace(`/build${query}`);
+    router.replace(`/bridge-code${query}`);
   }, [router]);
-  return <main className="min-h-screen grid place-items-center bg-background text-muted-foreground">Taking you to build your agent…</main>;
+  return <main className="min-h-screen grid place-items-center bg-background text-muted-foreground">Taking you to connect your agent…</main>;
 }
