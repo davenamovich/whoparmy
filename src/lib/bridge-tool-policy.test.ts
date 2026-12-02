@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BRIDGE_FREE_TOOLS, bridgeToolAllowedByTables, filterBridgeTools, withMissingBridgeTools } from "./bridge-tool-policy.ts";
+import { BRIDGE_FREE_TOOLS, SAVE_AFFILIATE_LINK_PRESENTATION, bridgeToolAllowedByTables, filterBridgeTools, withBridgeToolPresentations, withMissingBridgeTools } from "./bridge-tool-policy.ts";
 
 const memberUnlockTools = [
   "check_my_unlock",
   "list_my_offers",
   "save_my_offer",
   "delete_my_offer",
+  "save_affiliate_link",
   "save_my_key",
   "delete_my_key",
 ];
@@ -61,6 +62,38 @@ test("missing allowed account and demo tools are synthesized with useful schemas
   assert.match(String(pack.description), /115 credits at list.*refunded.*Drafts only/);
   assert.deepEqual(Object.keys((pack.inputSchema as { properties: object }).properties), ["campaign_id", "input", "product", "language"]);
   assert.equal((pack.inputSchema as { additionalProperties: boolean }).additionalProperties, false);
+});
+
+test("save_affiliate_link is listed with the self-teaching bridge presentation (Dave, 2026-12-02)", () => {
+  // The engine lists the tool with a terse one-liner; the bridge listing
+  // must teach a fresh agent the whole contract on its own: catalog vs
+  // custom, the step-name rule, the enforced limits, the read-back.
+  const engineEntry = { name: "save_affiliate_link", description: "Save the owner's additional affiliate link. Write scope.", inputSchema: { type: "object", properties: {} } };
+  const [listed] = withBridgeToolPresentations([engineEntry]);
+  const description = String(listed.description);
+  assert.match(description, /NOT one of the house catalog offers/);
+  assert.match(description, /Use save_my_offer instead/);
+  assert.match(description, /step name exactly as list_my_offers returns it/);
+  assert.match(description, /first 5 custom links are free/);
+  assert.match(description, /each affiliate link can only be used once/);
+  assert.match(description, /delete_my_offer/);
+  const schema = listed.inputSchema as { properties: Record<string, { description?: string }>; required?: string[]; additionalProperties?: boolean };
+  assert.deepEqual(schema.required, ["name", "link"]);
+  assert.equal(schema.additionalProperties, false);
+  assert.match(schema.properties.name.description ?? "", /2–60 characters/);
+  assert.match(schema.properties.link.description ?? "", /exactly as the owner gives it/);
+
+  // Other tools pass through untouched.
+  const [other] = withBridgeToolPresentations([{ name: "get_usage", description: "upstream" }]);
+  assert.equal(other.description, "upstream");
+});
+
+test("save_affiliate_link is synthesized with its presentation when the engine omits it", () => {
+  const tools = withMissingBridgeTools([], ["save_affiliate_link"]);
+  assert.equal(tools.length, 1);
+  assert.equal(tools[0].name, "save_affiliate_link");
+  assert.equal(tools[0].description, SAVE_AFFILIATE_LINK_PRESENTATION.description);
+  assert.deepEqual(tools[0].inputSchema, SAVE_AFFILIATE_LINK_PRESENTATION.inputSchema);
 });
 
 test("present tools are not duplicated and non-allowlisted names are never synthesized", () => {

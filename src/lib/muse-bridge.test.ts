@@ -32,6 +32,7 @@ const {
   mintBridgeCode,
   mintBridgeToken,
   proxyToolCall,
+  proxyToolsList,
   revokeBridgeToken,
   verifyBridgeToken,
 } = await import("./muse-bridge.ts");
@@ -189,6 +190,100 @@ test("minting a second Save-in-Muse token never re-shows the first, and revoke k
   assert.equal(await revokeBridgeToken(session.tokenId, "member"), true);
   assert.equal(await verifyBridgeToken(first.token), null, "revoked directly minted token must refuse");
   assert.ok(await verifyBridgeToken(second.token), "revoking one token leaves the member's others live");
+});
+
+test("save_affiliate_link proxies to the engine on the member's own key, free — the same store list_my_offers reads (Dave, 2026-12-02)", async () => {
+  // The bridge holds no link store of its own: a custom-link save must
+  // ride the member's derived engine key to the engine's MCP, whose
+  // save_affiliate_link handler writes plunder_custom_affiliate_links —
+  // the store agentOffers merges into list_my_offers (custom: true) and
+  // the Affiliate Manager renders. This fixture pins that seam: name and
+  // arguments forwarded untouched, on the member's key, charged 0.
+  const minted = await mintBridgeToken("member", 500);
+  const session = await verifyBridgeToken(minted.token);
+  assert.ok(session);
+
+  const realFetch = globalThis.fetch;
+  const previousKey = process.env.WHOP_BRIDGE_KEY;
+  process.env.WHOP_BRIDGE_KEY = "engine-fixture";
+  const calls: Array<{ url: string; authorization?: string; body: { method?: string; params?: { name?: string; arguments?: unknown } } }> = [];
+  globalThis.fetch = (async (input: unknown, init?: { headers?: Record<string, string>; body?: string }) => {
+    const url = String(input);
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (url.endsWith("/api/bridge/whop/key")) return json({ ok: true, key: "member-engine-key", plan: "free", credits: 100, granted: 0, period: "2026-12" });
+    if (url.endsWith("/api/mcp")) {
+      const body = JSON.parse(init?.body ?? "{}") as { method?: string; params?: { name?: string; arguments?: unknown } };
+      calls.push({ url, authorization: init?.headers?.Authorization, body });
+      return json({ result: { content: [{ type: "text", text: JSON.stringify({ success: true, step: "custom_my_print_shop", offers: [{ step: "custom_my_print_shop", custom: true }] }) }] } });
+    }
+    throw new Error(`unexpected fetch in affiliate-link test: ${url}`);
+  }) as typeof fetch;
+  try {
+    const args = { name: "My Print Shop", link: "https://shop.example.com/?ref=owner1" };
+    const { reply, charged } = await proxyToolCall(session, "save_affiliate_link", args);
+    assert.equal(charged, 0, "a custom-link save is a free tool — no budget, no charge");
+    assert.equal(reply.result?.isError, undefined);
+    const payload = JSON.parse(reply.result?.content?.[0]?.text ?? "{}") as { step?: string };
+    assert.equal(payload.step, "custom_my_print_shop", "the engine's reply (step + offers) returns untouched");
+    assert.equal(calls.length, 1, "exactly one engine call");
+    assert.equal(calls[0].authorization, "Bearer member-engine-key", "the write rides the member's own derived engine key");
+    assert.equal(calls[0].body.params?.name, "save_affiliate_link");
+    assert.deepEqual(calls[0].body.params?.arguments, args, "arguments forwarded exactly as the agent sent them");
+  } finally {
+    globalThis.fetch = realFetch;
+    if (previousKey === undefined) delete process.env.WHOP_BRIDGE_KEY;
+    else process.env.WHOP_BRIDGE_KEY = previousKey;
+  }
+});
+
+test("tools/list carries save_affiliate_link with the teaching presentation, listed or synthesized (Dave, 2026-12-02)", async () => {
+  const minted = await mintBridgeToken("member", 500);
+  const session = await verifyBridgeToken(minted.token);
+  assert.ok(session);
+
+  const realFetch = globalThis.fetch;
+  const previousKey = process.env.WHOP_BRIDGE_KEY;
+  process.env.WHOP_BRIDGE_KEY = "engine-fixture";
+  let engineTools: Array<Record<string, unknown>> = [];
+  globalThis.fetch = (async (input: unknown, init?: { body?: string }) => {
+    const url = String(input);
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (url.endsWith("/api/bridge/whop/key")) return json({ ok: true, key: "member-engine-key", plan: "free", credits: 100, granted: 0, period: "2026-12" });
+    if (url.endsWith("/api/mcp")) {
+      const body = JSON.parse(init?.body ?? "{}") as { method?: string };
+      if (body.method === "tools/list") return json({ result: { tools: engineTools } });
+      return json({ result: { content: [{ type: "text", text: "{}" }] } });
+    }
+    throw new Error(`unexpected fetch in affiliate-list test: ${url}`);
+  }) as typeof fetch;
+  try {
+    // Phase A: the engine lists it with its terse one-liner — the bridge
+    // listing replaces it with the self-teaching presentation, and
+    // publishing stays filtered out.
+    engineTools = [
+      { name: "save_affiliate_link", description: "Save the owner's additional affiliate link. Write scope.", inputSchema: { type: "object", properties: {} } },
+      { name: "publish_clip", description: "must never appear" },
+    ];
+    const listedA = (await proxyToolsList(session)) as { tools: Array<{ name?: string; description?: string }> };
+    const matchesA = listedA.tools.filter((tool) => tool.name === "save_affiliate_link");
+    assert.equal(matchesA.length, 1, "listed exactly once");
+    assert.match(matchesA[0].description ?? "", /Affiliate Manager/);
+    assert.match(matchesA[0].description ?? "", /Use save_my_offer instead/);
+    assert.equal(listedA.tools.some((tool) => tool.name === "publish_clip"), false, "publishing stays refused");
+
+    // Phase B: the engine omits it — the bridge synthesizes the same
+    // presentation so the advertised list stays aligned with the
+    // allowlist.
+    engineTools = [];
+    const listedB = (await proxyToolsList(session)) as { tools: Array<{ name?: string; description?: string }> };
+    const matchesB = listedB.tools.filter((tool) => tool.name === "save_affiliate_link");
+    assert.equal(matchesB.length, 1, "synthesized exactly once");
+    assert.equal(matchesB[0].description, matchesA[0].description, "same teaching text either way");
+  } finally {
+    globalThis.fetch = realFetch;
+    if (previousKey === undefined) delete process.env.WHOP_BRIDGE_KEY;
+    else process.env.WHOP_BRIDGE_KEY = previousKey;
+  }
 });
 
 test("one tally: a BYOK reward granted during the account view lands in the snapshot too (view, snapshot and engine read agree)", async () => {

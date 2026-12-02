@@ -4,7 +4,7 @@ import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isDesignatedOperator } from "@/lib/auth";
 import { EXPERIMENT_GENERATING_COSTS } from "@/lib/experiment-scope";
-import { BRIDGE_FREE_TOOLS, bridgeToolAllowedByTables, filterBridgeTools, withMissingBridgeTools } from "@/lib/bridge-tool-policy";
+import { BRIDGE_FREE_TOOLS, bridgeToolAllowedByTables, filterBridgeTools, withBridgeToolPresentations, withMissingBridgeTools } from "@/lib/bridge-tool-policy";
 export { BRIDGE_FREE_TOOLS } from "@/lib/bridge-tool-policy";
 import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byok";
 import type { ByokRewards } from "@/lib/byok-reward";
@@ -930,7 +930,7 @@ export async function proxyToolsList(session: BridgeSession): Promise<unknown> {
   })().catch(() => undefined);
   const allowed = [...BRIDGE_FREE_TOOLS, ...Object.keys(generatingCostsForScope(session.scope))].filter(isEngineTool);
   const filtered = Array.isArray(tools) ? filterBridgeTools(tools, isEngineTool) : [];
-  return { tools: [...withMissingBridgeTools(filtered, allowed), ...freeDayTools] };
+  return { tools: [...withBridgeToolPresentations(withMissingBridgeTools(filtered, allowed)), ...freeDayTools] };
 }
 
 // ─── Member-facing account view ─────────────────────────────────────
