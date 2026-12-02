@@ -28,6 +28,7 @@ const {
   BridgeError,
   MAX_BUDGET_CREDITS,
   exchangeBridgeCode,
+  getBridgeAccountView,
   mintBridgeCode,
   mintBridgeToken,
   proxyToolCall,
@@ -188,4 +189,56 @@ test("minting a second Save-in-Muse token never re-shows the first, and revoke k
   assert.equal(await revokeBridgeToken(session.tokenId, "member"), true);
   assert.equal(await verifyBridgeToken(first.token), null, "revoked directly minted token must refuse");
   assert.ok(await verifyBridgeToken(second.token), "revoking one token leaves the member's others live");
+});
+
+test("one tally: a BYOK reward granted during the account view lands in the snapshot too (view, snapshot and engine read agree)", async () => {
+  // Stateful bot stub: one derived key whose balance the whop/key read
+  // reports and the whop/grant grant moves — the same two endpoints the
+  // production account view uses. The member has only the LLM unlock
+  // saved, so exactly one reward slice (500 / 6 slots = 83) is pending.
+  let botCredits = 100;
+  const realFetch = globalThis.fetch;
+  process.env.WHOP_BRIDGE_KEY = "fixture-shared-key";
+  process.env.BOT_BRIDGE_BASE_URL = "https://bot.invalid";
+  globalThis.fetch = (async (input: unknown, init?: { body?: string }) => {
+    const url = String(input);
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (url.endsWith("/api/bridge/whop/key")) {
+      return json({ ok: true, key: "fixture-derived-key", plan: "free", credits: botCredits, granted: 0, period: "2026-12" });
+    }
+    if (url.endsWith("/api/bridge/whop/grant")) {
+      const amount = (JSON.parse(init?.body ?? "{}") as { amount?: number }).amount ?? 0;
+      botCredits += amount;
+      return json({ ok: true, granted: amount, credits: botCredits });
+    }
+    if (url.endsWith("/api/mcp")) {
+      const payload = {
+        unlocks: {
+          links: { saved: false, count: 0 },
+          llm: { saved: true },
+          giphy: { saved: false },
+          fish: { saved: false },
+          herenow: { saved: false },
+          renderer: { saved: false },
+        },
+        mp4: { creditsIfRenderedNow: 25, basis: "house servers" },
+      };
+      return json({ result: { content: [{ type: "text", text: JSON.stringify(payload) }] } });
+    }
+    throw new Error(`unexpected fetch in tally test: ${url}`);
+  }) as typeof fetch;
+  try {
+    const user = await db.user.findUniqueOrThrow({ where: { id: "spender" } });
+    const view = await getBridgeAccountView(user);
+    assert.equal(view.credits, 183, "the view shows the post-grant engine balance (100 + the 83 LLM reward slice)");
+    const snapshot = await db.bridgeConnection.findUnique({ where: { userId: "spender" } });
+    assert.equal(snapshot?.credits, 183, "the stored snapshot carries the same number — key-status GET must not lag a grant behind");
+    const again = await getBridgeAccountView(user);
+    assert.equal(again.credits, 183, "a second view grants nothing twice and still reads the same tally");
+    assert.equal(botCredits, 183, "the engine balance itself moved exactly once");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.WHOP_BRIDGE_KEY;
+    delete process.env.BOT_BRIDGE_BASE_URL;
+  }
 });

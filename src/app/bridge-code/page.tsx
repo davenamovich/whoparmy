@@ -251,7 +251,7 @@ export default function BridgeCodePage() {
                       <div>
                         <p className="text-[14px] font-semibold text-[#1d1d1f]">{scopeLabel(t.scope)}</p>
                         <p className="text-[12px] leading-relaxed text-[#6e6e73]">
-                          {t.spentCredits} of {t.budgetCredits} credits used ·{" "}
+                          {t.spentCredits} of {t.budgetCredits} budget credits used on this connection ·{" "}
                           {t.active ? "Live — stays live until you revoke it" : "Revoked"}
                         </p>
                       </div>

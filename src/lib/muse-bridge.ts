@@ -1035,6 +1035,15 @@ export async function getBridgeAccountView(user: User): Promise<BridgeAccountVie
           const result = await response.json() as { ok?: boolean; granted?: number; credits?: number };
           if (result.ok !== true || (result.granted !== amount && result.granted !== 0) || typeof result.credits !== "number") return false;
           view.credits = result.credits;
+          // One tally (Dave, 2026-12-02): the stored snapshot must
+          // carry the same post-grant number this view shows, or
+          // snapshot readers (key-status GET) lag one grant behind
+          // get_account and this page. Best-effort, like every
+          // snapshot write on the key path.
+          await db.bridgeConnection.update({
+            where: { userId: user.id },
+            data: { credits: result.credits },
+          }).catch(() => undefined);
           return true;
         },
       });

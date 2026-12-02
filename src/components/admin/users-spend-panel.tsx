@@ -262,9 +262,9 @@ export async function UsersSpendPanel() {
                         </p>
                       </td>
                       <td className="py-2 pr-3">
-                        <p>{u.freeGenBalance} credits</p>
+                        <p>{u.freeGenBalance} free-gen pool</p>
                         <p className="text-xs text-muted-foreground">
-                          {u.freeGenApplied} applied{u.freeGenMonth ? ` · ${u.freeGenMonth}` : ""}
+                          whoparmy free-generation pool, not engine credits · {u.freeGenApplied} applied{u.freeGenMonth ? ` · ${u.freeGenMonth}` : ""}
                         </p>
                       </td>
                       <td className="py-2 pr-3">
