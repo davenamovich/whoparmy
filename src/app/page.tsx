@@ -101,6 +101,25 @@ export default function HomePage() {
       </header>
 
       <main>
+        <section aria-label="Super Muse teaser" className="pt-6">
+          <video
+            className="mx-auto aspect-[3/2] w-full max-w-[880px] rounded-[32px] border border-border bg-black shadow-[var(--de-shadow-soft)]"
+            src="/hero/super-muse-teaser.mp4"
+            poster="/hero/super-muse-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+            preload="metadata"
+          >
+            <track kind="captions" src="/hero/super-muse-captions.vtt" srcLang="en" label="English" default />
+          </video>
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            Everyone starts out with Muse. <strong className="text-foreground">You need Super Muse</strong> — powered by Plunder &amp; Riffle.
+          </p>
+        </section>
+
         <div className="grid items-center gap-10 pt-11 md:grid-cols-[1.05fr_0.95fr] md:gap-11">
           <div>
             <h1 className="font-display text-[40px] leading-[1.02] font-extrabold tracking-tight md:text-[56px]">
