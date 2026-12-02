@@ -220,7 +220,18 @@ export function normalizeOffersPayload(payload: Record<string, unknown>): Catalo
 // ─── Affiliate-ref extraction + host verification ───────────────────
 
 /** Query params that carry a member's affiliate id, in check order. */
-const REF_PARAMS = ["fpr", "ref", "via", "affid", "code", "referralCode", "refCode"] as const;
+const REF_PARAMS = [
+  // Whop checkouts carry the affiliate as `a` (Dave, 2026-12-02) — it comes first
+  // because it is the param on the link members actually post.
+  "a",
+  "fpr",
+  "ref",
+  "via",
+  "affid",
+  "code",
+  "referralCode",
+  "refCode",
+] as const;
 
 /**
  * Extract the member's affiliate id from their saved link — the value
