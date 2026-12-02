@@ -2,26 +2,76 @@
 
 import { useEffect, useState } from "react";
 
-type SessionLike = { connected?: boolean } | null;
+type SessionLike = { connected?: boolean; admin?: boolean } | null;
 type BridgeAccount = { connected?: boolean; error?: string | null; errorCode?: string | null };
 
-function useConnected(): boolean {
-  const [connected, setConnected] = useState(false);
+interface SessionState {
+  /** True once the session read has settled (either way). */
+  loaded: boolean;
+  /** A REAL signed session resolved — never the anonymous operator fallback. */
+  connected: boolean;
+  /** The session endpoint's operator lock (designated Whop login). */
+  admin: boolean;
+}
+
+function useSessionState(): SessionState {
+  const [state, setState] = useState<SessionState>({ loaded: false, connected: false, admin: false });
   useEffect(() => {
     let live = true;
     void fetch("/api/auth/session", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => (response.ok ? response.json() : null))
       .then((s: SessionLike) => {
-        if (live) setConnected(Boolean(s?.connected));
+        if (live) setState({ loaded: true, connected: Boolean(s?.connected), admin: Boolean(s?.admin) });
       })
       .catch(() => {
-        if (live) setConnected(false);
+        if (live) setState({ loaded: true, connected: false, admin: false });
       });
     return () => {
       live = false;
     };
   }, []);
-  return connected;
+  return state;
+}
+
+function useConnected(): boolean {
+  return useSessionState().connected;
+}
+
+/**
+ * The Admin door (Dave, 2026-12-02) — rendered ONLY for a real
+ * designated-operator session: the session endpoint's `admin` lock
+ * AND `connected` (a real signed session — the anonymous operator
+ * fallback reports connected=false, so it can never light this up).
+ * Members and anonymous visitors get nothing at all, not a disabled
+ * link. /admin itself enforces the same rule server-side (404).
+ */
+export function AdminNavLink() {
+  const { connected, admin } = useSessionState();
+  if (!connected || !admin) return null;
+  return (
+    <a className="text-muted-foreground transition-colors hover:text-foreground" href="/admin">
+      Admin
+    </a>
+  );
+}
+
+/**
+ * The Log in button (Dave, 2026-12-02) — for logged-out visitors
+ * only, wired to the existing Whop sign-in route. Renders nothing
+ * until the session read settles, and nothing at all once a user is
+ * signed in (their Welcome pill / Disconnect stands instead).
+ */
+export function LoginNavLink({ href = "/api/auth/whop" }: { href?: string }) {
+  const { loaded, connected } = useSessionState();
+  if (!loaded || connected) return null;
+  return (
+    <a
+      href={href}
+      className="rounded-full border border-border px-4 py-1.5 font-semibold text-foreground transition-colors hover:bg-muted"
+    >
+      Log in
+    </a>
+  );
 }
 
 const NAV = [

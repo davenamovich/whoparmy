@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RefStash } from "@/components/ref-stash";
 import { WebinarShareBox, WebinarStartButton } from "@/components/webinar-ref";
+import { AdminNavLink, LoginNavLink } from "@/components/shell/member-chrome";
 
 /**
  * /webinar — THE 95% WINDOW watch + share page (Dave, 2026-12-01).
@@ -76,6 +77,10 @@ export default function WebinarPage() {
             <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
             <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Connect</Link>
             <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Bridge</Link>
+            {/* Admin door: operator sessions only, hidden otherwise.
+                Log in: logged-out visitors only (Dave, 2026-12-02). */}
+            <AdminNavLink />
+            <LoginNavLink />
             <WebinarStartButton compact />
           </nav>
         </header>

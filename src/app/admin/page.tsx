@@ -8,6 +8,7 @@ import { ByokRewardPanel } from "@/components/admin/byok-reward-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MemberLookupPanel } from "@/components/admin/member-lookup-panel";
 import { UsersSpendPanel } from "@/components/admin/users-spend-panel";
+import { SpaceGrantsPanel } from "@/components/admin/space-grants-panel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -119,6 +120,8 @@ export default async function AdminPage() {
       <div className="mb-6">
         <UsersSpendPanel />
       </div>
+
+      <SpaceGrantsPanel />
 
       <AdminPanel gate={gate} stacks={stacks} />
       <ByokRewardPanel />

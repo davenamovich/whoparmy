@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { WhopConnect } from "@/components/shell/whop-connect";
-import { MemberNavLinks } from "@/components/shell/member-chrome";
+import { AdminNavLink, LoginNavLink, MemberNavLinks } from "@/components/shell/member-chrome";
 
 /**
  * SiteHeader — Design Engine kit nav pattern (2026-11-24).
@@ -19,6 +19,11 @@ import { MemberNavLinks } from "@/components/shell/member-chrome";
  * from <MemberNavLinks> (components/shell/member-chrome.tsx) and
  * render ONLY for a connected member — logged-out visitors get the
  * public chrome: logo + Connect. The routes are unchanged.
+ *
+ * Admin door + Log in (Dave, 2026-12-02): <AdminNavLink> renders ONLY
+ * for a real designated-operator session (hidden entirely otherwise);
+ * <LoginNavLink> renders ONLY for logged-out visitors and points at
+ * the same Whop sign-in route as the CTA.
  */
 
 export function SiteHeader({
@@ -37,7 +42,9 @@ export function SiteHeader({
       </a>
       <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
         <MemberNavLinks />
+        <AdminNavLink />
         {extra}
+        <LoginNavLink href={ctaHref} />
         <WhopConnect ctaHref={ctaHref} ctaLabel={ctaLabel} />
       </nav>
     </header>
