@@ -25,6 +25,18 @@ export function referralLink(code: string): string {
   return `${base}/?ref=${code}`;
 }
 
+/**
+ * The member's sale link — what they put on their own posts and pages.
+ * Dave, 2026-12-02: attribution to a user's leads rides on `?a=<whop username>`
+ * for anything sold on plunderandriffle.com. Falls back to the ref code when the
+ * account has no Whop username yet, so the link is never empty.
+ */
+export function saleLink(user: { whopUsername: string | null; refCode: string | null }): string {
+  const base = "https://www.plunderandriffle.com";
+  const handle = user.whopUsername?.trim();
+  return handle ? `${base}/?a=${encodeURIComponent(handle)}` : `${base}/?ref=${user.refCode ?? ""}`;
+}
+
 export async function getReferralState(userId: string) {
   const code = await ensureRefCode(userId);
   const [recruits, me] = await Promise.all([
@@ -33,11 +45,12 @@ export async function getReferralState(userId: string) {
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true, whopUsername: true, plan: true, createdAt: true },
     }),
-    db.user.findUnique({ where: { id: userId }, select: { freeGenBalance: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { freeGenBalance: true, whopUsername: true, refCode: true } }),
   ]);
   return {
     code,
     link: referralLink(code),
+    saleLink: saleLink({ whopUsername: me?.whopUsername ?? null, refCode: me?.refCode ?? code }),
     recruits,
     recruitsCount: recruits.length,
     freeGenBalance: me?.freeGenBalance ?? 0,
