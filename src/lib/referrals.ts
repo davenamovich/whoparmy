@@ -26,15 +26,36 @@ export function referralLink(code: string): string {
 }
 
 /**
- * The member's sale link — what they put on their own posts and pages.
- * Dave, 2026-12-02: attribution to a user's leads rides on `?a=<whop username>`
- * for anything sold on plunderandriffle.com. Falls back to the ref code when the
- * account has no Whop username yet, so the link is never empty.
+ * The member's sale link — a Whop CHECKOUT with their username as the affiliate code.
+ * Dave, 2026-12-02: attribution rides on the Whop checkout (`?a=<username>`), not on a
+ * page on our own site. So the link is built from the checkout URL for the plan being
+ * sold, and the username is appended as `a`.
+ *
+ * Falls back to the ref-code link when the account has no Whop username yet, so the
+ * member always has something shareable.
  */
-export function saleLink(user: { whopUsername: string | null; refCode: string | null }): string {
-  const base = "https://www.plunderandriffle.com";
+const CHECKOUT_BY_PLAN: Record<string, string | undefined> = {
+  CREATOR: process.env.WHOP_CHECKOUT_URL_CREATOR,
+  PRO: process.env.WHOP_CHECKOUT_URL_PRO,
+  AGENCY: process.env.WHOP_CHECKOUT_URL_AGENCY,
+};
+
+export function checkoutBase(plan?: string | null): string {
+  const fromPlan = plan ? CHECKOUT_BY_PLAN[plan]?.trim() : undefined;
+  const fallback =
+    process.env.WHOP_CHECKOUT_URL_ARMY_CUSTOM?.trim() ||
+    process.env.WHOP_ASSESSMENTS_CHECKOUT_URL?.trim() ||
+    "https://whop.com/checkout/plan_s98ZsXPvBxNpO";
+  return (fromPlan || fallback).replace(/\/+$/, "");
+}
+
+export function saleLink(
+  user: { whopUsername: string | null; refCode: string | null },
+  plan?: string | null,
+): string {
   const handle = user.whopUsername?.trim();
-  return handle ? `${base}/?a=${encodeURIComponent(handle)}` : `${base}/?ref=${user.refCode ?? ""}`;
+  if (!handle) return referralLink(user.refCode ?? "");
+  return `${checkoutBase(plan)}/?a=${encodeURIComponent(handle)}`;
 }
 
 export async function getReferralState(userId: string) {
@@ -45,12 +66,12 @@ export async function getReferralState(userId: string) {
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true, whopUsername: true, plan: true, createdAt: true },
     }),
-    db.user.findUnique({ where: { id: userId }, select: { freeGenBalance: true, whopUsername: true, refCode: true } }),
+    db.user.findUnique({ where: { id: userId }, select: { freeGenBalance: true, whopUsername: true, refCode: true, plan: true } }),
   ]);
   return {
     code,
     link: referralLink(code),
-    saleLink: saleLink({ whopUsername: me?.whopUsername ?? null, refCode: me?.refCode ?? code }),
+    saleLink: saleLink({ whopUsername: me?.whopUsername ?? null, refCode: me?.refCode ?? code }, me?.plan),
     recruits,
     recruitsCount: recruits.length,
     freeGenBalance: me?.freeGenBalance ?? 0,
