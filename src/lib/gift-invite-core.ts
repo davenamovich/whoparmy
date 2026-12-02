@@ -202,33 +202,49 @@ export function spaceOutcome(slug: string): string | null {
 
 /** The copyable invite note an operator hands to a recipient manually
  *  (Dave, 2026-12-02: SHORT — the note is a pointer, the work happens on
- *  the /gift/<code> page; and SPACE-FIRST — when the invite includes a
+ *  the /gift/<code> page; SPACE-FIRST — when the invite includes a
  *  Space, line 1 leads with the Space and its outcome, and the tokens
- *  are presented as included fuel for that Space, used sparingly, never
- *  the headline). Three lines: what the gift is, the onboarding link
- *  that registers the tokens as accepted, and the one time-critical
- *  instruction (the operator's Muse code is redeemed within 48 hours of
- *  signing up). No key material, ever — the invite records the serving
- *  key by name + account label only. The Space entitlement itself is
- *  granted at handover via the engine's grant_space_access, never by
- *  this note. */
-export function giftInviteNote(invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null }): string {
+ *  ride along as included fuel for that Space, used sparingly, never
+ *  the headline; CONFIRM-AT-CONNECT — the copy never claims the Space
+ *  is ready or already in the recipient's Spaces: their Muse confirms
+ *  access when they connect, because the entitlement is granted at
+ *  handover via the engine's grant_space_access, never by this note).
+ *  Structure: the gift line (outcome + token sentence), the start-here
+ *  link, and the Muse code line. When the caller passes the operator's
+ *  resolved Muse code, the code rides IN the note on its own line
+ *  (tap-to-copy friendly); without it, the final line says the code
+ *  comes with the invite. No key material, ever — the invite records
+ *  the serving Starimg key by name + account label only, and the Muse
+ *  code is the operator's own referral code from their engine record,
+ *  resolved by the caller, never hardcoded here. */
+export function giftInviteNote(
+  invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null },
+  museCode?: string | null,
+): string {
   const tokens = invite.tokenCap.toLocaleString("en-US");
   let line1: string;
   if (invite.spaceSlug) {
     const name = spaceDisplayName(invite.spaceSlug);
     const outcome = spaceOutcome(invite.spaceSlug);
+    const tokenSentence = `${tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.`;
     line1 = outcome
-      ? `Your free ${name} is ready — get ${outcome}, with your own Muse. ${tokens} Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.`
-      : `Your free ${name} is ready — ${tokens} Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.`;
+      ? `Your free ${name} invite — get ${outcome}, with your own Muse. Your Muse will confirm your access when you connect. ${tokenSentence}`
+      : `Your free ${name} invite — your Muse will confirm your access when you connect. ${tokenSentence}`;
   } else {
-    line1 = `Plunder & Riffle gift invite — ${tokens} Starimg tokens for builds in your Muse.`;
+    line1 = `Plunder & Riffle gift invite — ${tokens} Starimg tokens for builds in your Muse — your Muse uses them sparingly.`;
   }
-  return [
-    line1,
-    `Start here: ${giftInviteUrl(invite.code)}`,
-    `That page walks you in and registers your tokens as accepted. My Muse code comes with this invite — enter it the same day you sign up; Muse only takes codes in the first 48 hours.`,
-  ].join("\n");
+  const lines = [line1, `Start here: ${giftInviteUrl(invite.code)}`];
+  if (museCode) {
+    lines.push(
+      `My Muse code — enter it in the Muse app → Settings → Redeem token the same day you sign up; the window is only 48 hours:`,
+      museCode,
+    );
+  } else {
+    lines.push(
+      `That page walks you in and registers your tokens as accepted. My Muse code comes with this invite — enter it the same day you sign up; Muse only takes codes in the first 48 hours.`,
+    );
+  }
+  return lines.join("\n");
 }
 
 /**

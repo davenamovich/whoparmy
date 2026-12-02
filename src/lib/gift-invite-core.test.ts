@@ -132,18 +132,39 @@ describe("serializeGiftInvite", () => {
 });
 
 describe("giftInviteNote", () => {
-  it("is exactly three lines: gift, start-here link, 48-hour instruction", () => {
+  it("is exactly three lines without a Muse code: gift, start-here link, 48-hour instruction", () => {
     const note = giftInviteNote(row);
     const lines = note.split("\n");
     assert.equal(lines.length, 3);
     assert.equal(
       lines[0],
-      "Plunder & Riffle gift invite — 1,000,000 Starimg tokens for builds in your Muse.",
+      "Plunder & Riffle gift invite — 1,000,000 Starimg tokens for builds in your Muse — your Muse uses them sparingly.",
     );
     assert.equal(lines[1], "Start here: https://www.plunderandriffle.com/gift/gift_testcode123");
     assert.match(lines[2], /registers your tokens as accepted/);
+    assert.match(lines[2], /My Muse code comes with this invite/);
     assert.match(lines[2], /same day you sign up/);
     assert.match(lines[2], /first 48 hours/);
+  });
+
+  it("puts the operator's Muse code in the note, alone on its own line, when one is passed", () => {
+    const lines = giftInviteNote(row, "TESTCODE1").split("\n");
+    assert.equal(lines.length, 4);
+    assert.equal(
+      lines[2],
+      "My Muse code — enter it in the Muse app → Settings → Redeem token the same day you sign up; the window is only 48 hours:",
+    );
+    assert.equal(lines[3], "TESTCODE1");
+    // The code line replaces the comes-with-this-invite line, and no
+    // other line changes.
+    assert.deepEqual(lines.slice(0, 2), giftInviteNote(row).split("\n").slice(0, 2));
+  });
+
+  it("never claims a Space is ready or already granted — access is confirmed at connect", () => {
+    const note = giftInviteNote({ ...row, spaceSlug: "super-muse-studios" });
+    assert.doesNotMatch(note, /is ready/);
+    assert.doesNotMatch(note, /find it in your Spaces/);
+    assert.match(note, /Your Muse will confirm your access when you connect/);
   });
 
   it("carries no key material and no store URLs (those live on the gift page now)", () => {
@@ -158,9 +179,9 @@ describe("giftInviteNote", () => {
     const withSpace = giftInviteNote({ ...row, spaceSlug: "super-muse-studios" });
     assert.equal(
       withSpace.split("\n")[0],
-      "Your free Super Muse Studios is ready — get your first personalized commercial, made for your business, with your own Muse. 1,000,000 Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.",
+      "Your free Super Muse Studios invite — get your first personalized commercial, made for your business, with your own Muse. Your Muse will confirm your access when you connect. 1,000,000 Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.",
     );
-    // Lines 2 and 3 are unchanged by the Space.
+    // Lines after line 1 are unchanged by the Space.
     assert.deepEqual(withSpace.split("\n").slice(1), giftInviteNote(row).split("\n").slice(1));
   });
 
@@ -168,7 +189,7 @@ describe("giftInviteNote", () => {
     const note = giftInviteNote({ ...row, spaceSlug: "seo-audit-stage" });
     assert.equal(
       note.split("\n")[0],
-      "Your free Seo Audit Stage is ready — 1,000,000 Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.",
+      "Your free Seo Audit Stage invite — your Muse will confirm your access when you connect. 1,000,000 Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.",
     );
   });
 

@@ -21,6 +21,13 @@ export const dynamic = "force-dynamic";
  * the Starimg key reference. Revoked, exhausted, and unknown codes all
  * get the same honest dead-end, so nothing about a real invite leaks
  * to someone guessing codes.
+ *
+ * Copy rules (Dave + Opus panel, 2026-12-02): the Space leads with its
+ * outcome; tokens are included fuel for that Space, used sparingly.
+ * The copy NEVER claims the Space is ready or already in the
+ * recipient's Spaces — access is provisioned at connect and their
+ * Muse confirms it (the invite lane covers access: no purchase).
+ * Steps in order: 1 Get Muse, 2 redeem the Muse code, 3 accept.
  */
 
 const DEAD_END = "This invite isn't active — ask the person who sent it for a fresh one.";
@@ -50,29 +57,27 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
       {spaceName ? (
         <>
           <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
-            Your free {spaceName} is ready{outcome ? <> — get {outcome}</> : ""}.
+            Your free {spaceName} invite{outcome ? <> — get {outcome}</> : ""}.
           </h1>
           <p className="mt-3 text-base leading-relaxed">
-            When you connect, your Muse will find it in your Spaces, no purchase needed. {tokens} Starimg tokens are
-            included to run it — your Muse uses them sparingly, only for this Space.
+            {tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space,
+            sparingly, so they go a long way.
           </p>
         </>
       ) : (
-        <>
-          <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
-            You&apos;ve got {tokens} Starimg tokens for builds in your Muse.
-          </h1>
-        </>
+        <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
+          You&apos;ve got {tokens} Starimg tokens for builds in your Muse — your Muse uses them sparingly.
+        </h1>
       )}
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
         Your Muse will set everything up with you during onboarding; your key is saved securely at handover, never
         shared in chat.
       </p>
 
-      <section className="mt-10 space-y-4" aria-label="Get Muse first">
-        <h2 className="font-display text-xl font-bold tracking-tight">First — get Muse (free)</h2>
+      <section className="mt-10 space-y-4" aria-label="Step 1: get Muse">
+        <h2 className="font-display text-xl font-bold tracking-tight">Step 1 — get Muse (free)</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Publisher: Meta Platforms, Inc. Download the app, create your account, then come back here and accept.
+          Publisher: Meta Platforms, Inc. Download the app and create your account.
         </p>
         <div className="flex flex-wrap gap-3">
           <a
@@ -100,16 +105,31 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
             Use muse.ai on a computer
           </a>
         </div>
+      </section>
+
+      <section className="mt-10 space-y-2" aria-label="Step 2: redeem your Muse code">
+        <h2 className="font-display text-xl font-bold tracking-tight">Step 2 — redeem your Muse code</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Then enter the Muse code that came with this invite <strong>the same day you sign up</strong> — in the Muse
-          app: Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up. (On the web:
-          muse.ai → Settings → General → Usage → Redeem invite code.)
+          Enter the Muse code that came with this invite <strong>the same day you sign up</strong> — in the Muse app:
+          Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up. (On the web: muse.ai
+          → Settings → General → Usage → Redeem invite code.)
         </p>
       </section>
 
-      <section className="mt-10" aria-label="Accept your gift">
-        <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
-        <p className="mt-2 text-sm text-muted-foreground">After you accept, your Muse takes over — one step at a time.</p>
+      <section className="mt-10" aria-label="Step 3: accept and start onboarding">
+        <h2 className="font-display text-xl font-bold tracking-tight">Step 3 — accept &amp; start onboarding</h2>
+        {spaceName && (
+          <p className="mt-3 text-base leading-relaxed">
+            No purchase needed — your invite covers access to {spaceName}.
+          </p>
+        )}
+        <div className="mt-4">
+          <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Access is provisioned when you connect — your Muse will confirm it; it takes under a minute.
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">After you accept, your Muse takes over — one step at a time.</p>
         <p className="mt-1 text-xs text-muted-foreground">
           {alreadyAccepted
             ? "You've already accepted this invite — continue into onboarding any time."

@@ -119,7 +119,7 @@ export function GiftInvitesPanel() {
 
   async function copyNote(invite: GiftInvite) {
     try {
-      await navigator.clipboard.writeText(giftInviteNote(invite));
+      await navigator.clipboard.writeText(giftInviteNote(invite, museCode?.code));
       setCopied(invite.id);
       setTimeout(() => setCopied(null), 2000);
     } catch {
