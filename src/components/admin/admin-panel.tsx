@@ -137,67 +137,22 @@ export function AdminPanel({ gate, stacks }: { gate: GateState; stacks: StackRow
         <GrantCredits />
       </div>
 
-      {rows.map((stack) => (
-        <Card key={stack.id}>
-          <CardHeader>
-            <CardTitle className="flex flex-wrap items-center gap-3">
-              {stack.name}
-              <Badge variant={stack.status === "live" ? "default" : "secondary"}>{stack.status}</Badge>
-              {stack.bridgeScope && <Badge variant="outline">bridge: {stack.bridgeScope}</Badge>}
-              {!stack.bridgeScope && <Badge variant="outline">no bridge</Badge>}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm">{stack.blurb}</p>
-            <p className="text-xs leading-relaxed text-muted-foreground">{stack.infraNotes}</p>
+      <div className="rounded-lg border">
+        {rows.map((stack) => (
+          <div key={stack.id} className="border-b p-4 last:border-b-0">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Status
-                <select
-                  className="ml-2 rounded-md border bg-background px-2 py-1.5 text-sm normal-case tracking-normal"
-                  value={stack.status}
-                  disabled={busy === `status:${stack.id}`}
-                  onChange={(e) => changeStatus(stack.id, e.target.value as StackStatus)}
-                >
-                  {STATUS_ORDER.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <span className="text-xs text-muted-foreground">({stack.statusSource})</span>
-              {stack.entryPath && (
-                <a href={stack.entryPath} className="text-sm text-primary underline underline-offset-2">
-                  Open {stack.entryPath}
-                </a>
-              )}
-              {stack.promptTemplate && stack.bridgeScope && (
-                <Button size="sm" onClick={() => launch(stack)} disabled={busy === `launch:${stack.id}`}>
-                  {busy === `launch:${stack.id}` ? "Minting code…" : "Mint code & build prompt"}
-                </Button>
-              )}
+              <strong>{stack.name}</strong>
+              <Badge variant={stack.status === "live" ? "default" : "secondary"}>{stack.status}</Badge>
+              <Badge variant="outline">{stack.bridgeScope ? `bridge: ${stack.bridgeScope}` : "no bridge"}</Badge>
+              <label className="text-xs text-muted-foreground">Status <select className="ml-2 rounded-md border bg-background px-2 py-1" value={stack.status} disabled={busy === `status:${stack.id}`} onChange={(e) => changeStatus(stack.id, e.target.value as StackStatus)}>{STATUS_ORDER.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
+              {stack.entryPath && <a href={stack.entryPath} className="text-sm text-primary underline">Open {stack.entryPath}</a>}
+              {stack.promptTemplate && stack.bridgeScope && <Button size="sm" onClick={() => launch(stack)} disabled={busy === `launch:${stack.id}`}>{busy === `launch:${stack.id}` ? "Minting code…" : "Mint code & build prompt"}</Button>}
             </div>
-            {launched[stack.id] && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    Fresh code filled in · budget {launched[stack.id].budgetCredits} credits · code expires{" "}
-                    {new Date(launched[stack.id].expiresAt).toLocaleTimeString()} · minting retired any previous
-                    unused code on your account
-                  </p>
-                  <Button size="sm" variant="secondary" onClick={() => copyPrompt(stack.id, launched[stack.id].prompt)}>
-                    {copied === stack.id ? "Copied" : "Copy prompt"}
-                  </Button>
-                </div>
-                <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-4 text-xs leading-relaxed">
-                  {launched[stack.id].prompt}
-                </pre>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      ))}
+            <details className="mt-3 text-sm"><summary className="cursor-pointer text-muted-foreground">Stack details</summary><p className="mt-2">{stack.blurb}</p><p className="mt-1 text-xs text-muted-foreground">{stack.infraNotes}</p></details>
+            {launched[stack.id] && <div className="mt-3 space-y-2"><div className="flex items-center justify-between"><p className="text-xs text-muted-foreground">Fresh code filled in · budget {launched[stack.id].budgetCredits} credits · code expires {new Date(launched[stack.id].expiresAt).toLocaleTimeString()} · minting retired any previous unused code on your account</p><Button size="sm" variant="secondary" onClick={() => copyPrompt(stack.id, launched[stack.id].prompt)}>{copied === stack.id ? "Copied" : "Copy prompt"}</Button></div><pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-4 text-xs leading-relaxed">{launched[stack.id].prompt}</pre></div>}
+          </div>
+        ))}
+      </div>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Fine print: stack status here is a release label for the operator. Member-surface enforcement of stack
