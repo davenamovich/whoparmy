@@ -35,6 +35,9 @@ export default function BridgeCodePage() {
   const [error, setError] = useState<string | null>(null);
   const [tokens, setTokens] = useState<TokenRow[] | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
+  const [savedToken, setSavedToken] = useState<string | null>(null);
+  const [tokenBusy, setTokenBusy] = useState(false);
+  const [tokenError, setTokenError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -122,6 +125,32 @@ export default function BridgeCodePage() {
     },
     [loadTokens],
   );
+
+  // "Save this connection in my Muse" (Dave, 2026-12-02): a member
+  // whose Muse has a Secure Vault connector mints a permanent token
+  // here and saves it in Muse's secure card — from then on Muse
+  // connects with the stored token, no fresh code per run. The token
+  // is shown ONCE, in this mint response only: the server stores just
+  // a hash, so nobody can ever display it again.
+  const mintSavedToken = useCallback(async () => {
+    setTokenBusy(true);
+    setTokenError(null);
+    try {
+      const res = await fetch("/api/bridge/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = (await res.json()) as { token?: string; error?: string };
+      if (!res.ok || !json.token) throw new Error(json.error ?? "Could not create a token.");
+      setSavedToken(json.token);
+      void loadTokens();
+    } catch (err) {
+      setTokenError(err instanceof Error ? err.message : "Could not create a token.");
+    } finally {
+      setTokenBusy(false);
+    }
+  }, [loadTokens]);
 
   const copy = useCallback(async (what: string, value: string) => {
     try {
@@ -240,6 +269,50 @@ export default function BridgeCodePage() {
                 </ul>
               </div>
             ) : null}
+
+            <div className="mt-8 rounded-2xl border border-[#d2d2d7] bg-white p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                Save this connection in my Muse
+              </p>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#6e6e73]">
+                Different lane from the code above. If your Muse has a Secure Vault connector,
+                create a permanent token here and save it once in Muse&rsquo;s secure card — then
+                your Muse connects with the stored token every time, and you never fetch a fresh
+                code again.
+              </p>
+              {!savedToken ? (
+                <button
+                  onClick={() => void mintSavedToken()}
+                  disabled={tokenBusy}
+                  className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#1d1d1f] text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-50"
+                >
+                  {tokenBusy ? "Creating…" : "Create a permanent token to save in my Muse"}
+                </button>
+              ) : (
+                <div className="mt-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                    Your permanent token — shown once
+                  </p>
+                  <p className="mt-1 break-all font-mono text-[13px] font-semibold leading-relaxed text-[#1d1d1f]">
+                    {savedToken}
+                  </p>
+                  <button
+                    onClick={() => void copy("saved-token", savedToken)}
+                    className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#1d1d1f] text-[14px] font-bold text-white transition hover:opacity-90"
+                  >
+                    {copied === "saved-token" ? "Copied" : "Copy token"}
+                  </button>
+                  <p className="mt-3 text-[12px] leading-relaxed text-[#6e6e73]">
+                    This is shown once and cannot be shown again — we store only a hash of it.
+                    Enter it in your Muse&rsquo;s secure card for the Plunder &amp; Riffle bridge
+                    connector (host <span className="font-mono">whop.plunderandriffle.com</span>,
+                    Bearer). If you lose it, revoke it in Your connections above and create a new
+                    one.
+                  </p>
+                </div>
+              )}
+              {tokenError ? <p className="mt-3 text-[13px] text-red-700">{tokenError}</p> : null}
+            </div>
 
             <ul className="mt-8 space-y-2 text-[14px] text-[#6e6e73]">
               <li>Your Muse asks four questions — what you sell, your market, your listings, your goal.</li>

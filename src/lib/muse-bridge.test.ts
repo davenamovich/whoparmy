@@ -26,8 +26,10 @@ const { db } = await import("./db.ts");
 const {
   BRIDGE_PERMANENT_EXPIRES_AT,
   BridgeError,
+  MAX_BUDGET_CREDITS,
   exchangeBridgeCode,
   mintBridgeCode,
+  mintBridgeToken,
   proxyToolCall,
   revokeBridgeToken,
   verifyBridgeToken,
@@ -149,4 +151,41 @@ test("the budget cap still refuses a generating call past budget at the proxy se
   assert.equal(reply.result?.isError, true);
   assert.match(reply.result?.content?.[0]?.text ?? "", /exceed the week's approved budget \(100 credits/);
   assert.equal(mcpCalls, 0, "a refused call must never reach the engine");
+});
+
+test("a directly minted token (Save-in-Muse lane) verifies with week scope, clamped budget, permanent sentinel — stored hash-only", async () => {
+  const minted = await mintBridgeToken("member", 999_999);
+  assert.ok(minted.token.startsWith("prb_"));
+  assert.equal(minted.scope, "week");
+  assert.equal(minted.budgetCredits, MAX_BUDGET_CREDITS, "budget clamps exactly like the code lane");
+  assert.equal(minted.expiresAt.getTime(), BRIDGE_PERMANENT_EXPIRES_AT.getTime());
+
+  // Hash-only storage: the row holds sha256(token) and the plaintext
+  // token appears in NO stored field — so it can never be re-displayed.
+  const row = await db.bridgeToken.findUnique({ where: { tokenHash: sha256(minted.token) } });
+  assert.ok(row, "the token row is stored under its hash");
+  assert.equal(row.userId, "member");
+  assert.equal(row.scope, "week");
+  assert.equal(row.budgetCredits, MAX_BUDGET_CREDITS);
+  assert.ok(!JSON.stringify(row).includes(minted.token), "plaintext token must appear nowhere in the stored row");
+
+  // The verify path the bridge MCP auth uses accepts it.
+  const session = await verifyBridgeToken(minted.token);
+  assert.ok(session, "a directly minted token must verify like an exchanged one");
+  assert.equal(session.user.id, "member");
+  assert.equal(session.scope, "week");
+  assert.equal(session.budgetCredits, MAX_BUDGET_CREDITS);
+});
+
+test("minting a second Save-in-Muse token never re-shows the first, and revoke kills a directly minted token", async () => {
+  const first = await mintBridgeToken("member", 100);
+  const second = await mintBridgeToken("member", 100);
+  assert.notEqual(second.token, first.token, "every mint is a fresh token — there is no re-display path");
+  assert.ok(await verifyBridgeToken(first.token), "the first token stays live alongside the second");
+
+  const session = await verifyBridgeToken(first.token);
+  assert.ok(session);
+  assert.equal(await revokeBridgeToken(session.tokenId, "member"), true);
+  assert.equal(await verifyBridgeToken(first.token), null, "revoked directly minted token must refuse");
+  assert.ok(await verifyBridgeToken(second.token), "revoking one token leaves the member's others live");
 });

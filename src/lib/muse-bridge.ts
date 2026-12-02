@@ -630,6 +630,38 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
 }
 
 /**
+ * Mint a permanent bridge token DIRECTLY for a signed-in member — the
+ * "Save this connection in my Muse" lane on /bridge-code (Dave,
+ * 2026-12-02, Option 2). Tokens are stored ONLY as SHA-256 hashes, so
+ * an exchanged token can never be re-displayed to anyone, Muse
+ * included; the only way a member can save a token in their Muse's
+ * Secure Vault is a token minted for that purpose and shown ONCE, in
+ * the mint response, to the member themselves.
+ *
+ * This is the SAME token system as exchangeBridgeCode: same BridgeToken
+ * row shape, same permanent sentinel expiry, same hash-only storage,
+ * same verify/revoke paths, same budget clamp as mintBridgeCode. The
+ * caller (the /api/bridge/token route) snapshots the member's own
+ * engine balance as the budget, exactly as the code lane does, and
+ * re-checks eligibility per scope before calling this.
+ */
+export async function mintBridgeToken(
+  userId: string,
+  budgetCredits: number,
+  scope: BridgeScope = "week",
+): Promise<{ token: string; expiresAt: Date; budgetCredits: number; scope: BridgeScope }> {
+  const truncated = Math.trunc(budgetCredits);
+  const budget =
+    Math.max(0, Math.min(MAX_BUDGET_CREDITS, Number.isFinite(truncated) ? truncated : 0));
+  const token = BRIDGE_TOKEN_PREFIX + randomBytes(32).toString("hex");
+  const expiresAt = bridgePermanentExpiry();
+  await db.bridgeToken.create({
+    data: { userId, tokenHash: sha256(token), budgetCredits: budget, expiresAt, scope },
+  });
+  return { token, expiresAt, budgetCredits: budget, scope };
+}
+
+/**
  * Look up a live (unused) bridge code WITHOUT consuming it — the
  * /connect/[code] agent-link page renders from this. Viewing never
  * burns the code; only exchangeBridgeCode claims it, and exchange
