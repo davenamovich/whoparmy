@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 /**
  * The ONE primary action on the gift page: POST the accept (which
  * registers the tokens as accepted server-side), then navigate to the
- * redirect target the API returns — /build-quiz?gift=<code>, where the
- * gift code is stashed for the handover. An already-accepted invite
+ * redirect target the API returns — /build?gift=<code>, which forwards
+ * to /bridge-code, where the gift code is stashed and rides into the
+ * paste-into-Muse message (never the /build-quiz web flow — the quiz
+ * belongs in the member's own Muse). An already-accepted invite
  * shows "Continue onboarding" and just navigates (the accept POST is
  * idempotent, so re-clicking never harms the record).
  */

@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   GIFT_TIERS,
+  giftAcceptRedirect,
   giftInviteNote,
   giftInviteUrl,
   isGiftInviteShowable,
@@ -254,6 +255,18 @@ describe("planGiftInviteAccept", () => {
       assert.equal(plan.ok, false, s);
       if (!plan.ok) assert.match(plan.error, /isn't active/);
     }
+  });
+});
+
+describe("giftAcceptRedirect", () => {
+  it("sends the recipient to their Muse via /build — never the web quiz (Dave, 2026-12-02 15:56 ET)", () => {
+    const target = giftAcceptRedirect("gift_abc123");
+    assert.equal(target, "/build?gift=gift_abc123");
+    assert.ok(!target.includes("build-quiz"), "gift lane never routes into the web quiz");
+  });
+
+  it("encodes the code", () => {
+    assert.equal(giftAcceptRedirect("a b/c"), "/build?gift=a%20b%2Fc");
   });
 });
 

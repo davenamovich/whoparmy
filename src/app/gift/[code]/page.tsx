@@ -133,7 +133,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
         <p className="mt-1 text-xs text-muted-foreground">
           {alreadyAccepted
             ? "You've already accepted this invite — continue into onboarding any time."
-            : "Accepting registers your tokens as accepted and takes you into onboarding."}
+            : "Accepting registers your tokens as accepted and takes you to your Muse — the questions and the research happen with your Muse in chat, not in a web quiz."}
         </p>
       </section>
     </main>

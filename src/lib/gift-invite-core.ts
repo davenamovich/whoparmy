@@ -260,6 +260,19 @@ export type GiftAcceptPlan =
   | { ok: true; nextStatus: GiftInviteStatus | null; stampAcceptedAt: boolean }
   | { ok: false; error: string };
 
+/**
+ * Where an accepted recipient goes next (Dave, 2026-12-02 15:56 ET):
+ * /build — the connect door. /build forwards its full query string to
+ * /bridge-code (pairing code + paste-into-Muse message), and the gift
+ * code rides along so the recipient's Muse carries the gift into
+ * onboarding. Recipients are NEVER sent into the /build-quiz web flow:
+ * the quiz belongs in the member's own Muse, which asks the questions
+ * in chat and runs the research through its MCP tools.
+ */
+export function giftAcceptRedirect(code: string): string {
+  return `/build?gift=${encodeURIComponent(code)}`;
+}
+
 export function planGiftInviteAccept(status: string, acceptedAt: Date | null | undefined): GiftAcceptPlan {
   switch (status) {
     case "draft":

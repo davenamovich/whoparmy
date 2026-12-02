@@ -60,11 +60,13 @@ const GIFT_KEY = "pr_gift_code";
 
 /**
  * Gift-invite capture (Dave, 2026-12-02): a recipient who accepted on
- * /gift/<code> lands on /build-quiz?gift=<code>; the code is stashed
- * set-if-empty (same discipline as stashOwnerRef — the FIRST invite a
- * visitor arrived on wins; a later link never silently replaces it) so
- * the handover can later tell which invite applies. Nothing reads the
- * stash yet beyond this capture.
+ * /gift/<code> lands on /build?gift=<code>, which forwards to
+ * /bridge-code — the connect surface stashes the code set-if-empty
+ * (same discipline as stashOwnerRef — the FIRST invite a visitor
+ * arrived on wins; a later link never silently replaces it) and rides
+ * it into the paste-into-Muse message, so the recipient's Muse
+ * registers the gift during onboarding. (/build-quiz still captures it
+ * too, for any older links in the wild.)
  */
 export function stashGiftFromUrl(): void {
   try {

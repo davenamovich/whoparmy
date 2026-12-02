@@ -86,6 +86,7 @@ export function composeSetupPrompt(args: {
   audience?: string;
   firstResult?: string;
   neverDo?: string;
+  giftCode?: string;
 }): string {
   return composeEnginePrompt({
     ...args,
@@ -111,6 +112,20 @@ export async function craftSetupPrompt(user: Actor): Promise<SetupPromptResult> 
   let eligible = false;
   const accountRecord = await db.user.findUnique({ where: { id: user.id }, select: { email: true } });
   const houseAccount = (user.email ?? accountRecord?.email)?.toLowerCase() === HOUSE_ACCOUNT_EMAIL;
+  // Gift invite (Dave, 2026-12-02): if this member accepted a gift invite
+  // addressed to their email, its code rides into the prompt so their
+  // Muse registers it at handover. Best-effort — a lookup failure must
+  // never block prompt crafting, it just omits the gift block.
+  const memberEmail = (user.email ?? accountRecord?.email)?.toLowerCase();
+  const giftInvite = memberEmail
+    ? await db.giftInvite
+        .findFirst({
+          where: { recipientEmail: memberEmail, status: { in: ["accepted", "handed_over"] } },
+          orderBy: { updatedAt: "desc" },
+          select: { code: true },
+        })
+        .catch(() => null)
+    : null;
   try {
     const full = await db.user.findUnique({ where: { id: user.id } });
     if (full) {
@@ -138,6 +153,7 @@ export async function craftSetupPrompt(user: Actor): Promise<SetupPromptResult> 
       savedLinks: await getSavedOfferLinks(user.id).catch(() => []),
       languageLabel: (await getMemberLanguage(user.id).catch(() => null))?.label,
       houseAccount,
+      giftCode: giftInvite?.code,
     }),
     blueprintStatus: bp.status,
     researchRequired: false,

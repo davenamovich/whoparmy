@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { planGiftInviteAccept } from "@/lib/gift-invite-core";
+import { giftAcceptRedirect, planGiftInviteAccept } from "@/lib/gift-invite-core";
 
 export const runtime = "nodejs";
 
@@ -14,7 +14,9 @@ export const runtime = "nodejs";
  * planGiftInviteAccept). Revoked/exhausted invites cannot be accepted.
  * Nothing here grants a Space or hands over a key — those still happen
  * at handover; this only records the recipient's acceptance and points
- * them at the Step-0 onboarding surface with the gift code attached.
+ * them at the connect door (/build → /bridge-code) with the gift code
+ * attached — their own Muse does the quiz and the research in chat
+ * (Dave, 2026-12-02 15:56 ET: never the /build-quiz web flow).
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -42,7 +44,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ code: 
   }
 
   return NextResponse.json(
-    { ok: true, redirect: `/build-quiz?gift=${encodeURIComponent(invite.code)}` },
+    { ok: true, redirect: giftAcceptRedirect(invite.code) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

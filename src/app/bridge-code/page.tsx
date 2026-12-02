@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { readStashedGift, stashGiftFromUrl } from "@/lib/ref-stash";
 
 /**
  * /bridge-code — ONE STEP IN.
@@ -20,6 +21,7 @@ const ENDPOINT = "https://www.plunderandriffle.com/api/bridge/mcp";
 export default function BridgeCodePage() {
   const [session, setSession] = useState<Session | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  const [gift, setGift] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,14 @@ export default function BridgeCodePage() {
     return () => {
       alive = false;
     };
+  }, []);
+
+  // A gift recipient arriving with ?gift=<code> (the /gift accept door
+  // forwards here via /build) has the code stashed set-if-empty, and it
+  // rides into the paste-into-Muse message below (Dave, 2026-12-02).
+  useEffect(() => {
+    stashGiftFromUrl();
+    setGift(readStashedGift());
   }, []);
 
   // A member arriving with ?a=<username> or ?ref=<code> keeps that attribution.
@@ -77,7 +87,7 @@ export default function BridgeCodePage() {
   }, []);
 
   const prompt = code
-    ? `Connect me to Plunder & Riffle. My bridge code is ${code} — exchange it at https://www.plunderandriffle.com/api/bridge/exchange, keep the token to yourself, and never print it back to me. Then tell me what you can do and wait for my yes.`
+    ? `Connect me to Plunder & Riffle. My bridge code is ${code} — exchange it at https://www.plunderandriffle.com/api/bridge/exchange, keep the token to yourself, and never print it back to me. Then tell me what you can do and wait for my yes.${gift ? ` I arrived with a Plunder & Riffle gift invite (code: ${gift}) — it carries a free Space and gifted Starimg tokens for that Space. Register the gift during my onboarding, and confirm my access when the grant lands — do not promise it before then.` : ""}`
     : "";
 
   return (
@@ -159,6 +169,14 @@ export default function BridgeCodePage() {
               <li>It sets up your Spaces and lands you in Mission Control.</li>
             </ul>
             <p className="mt-8 text-[13px] text-[#6e6e73]">The page&rsquo;s job ends here.</p>
+            <p className="mt-4 text-[12px] text-[#6e6e73]">
+              <a
+                href={gift ? `/build-quiz?gift=${encodeURIComponent(gift)}` : "/build-quiz"}
+                className="underline underline-offset-2 transition hover:text-[#1d1d1f]"
+              >
+                Rather answer a few questions on the web first? The guided quiz →
+              </a>
+            </p>
           </>
         )}
       </div>
