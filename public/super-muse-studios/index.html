@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Super Muse Studios — Plunder &amp; Riffle</title>
-<meta name="description" content="Super Muse Studios is ground zero for Super Muse videos: watch the series, then create your own storyline — drop a link, tell a short story, or talk it through with Ralph — and your Muse produces the episode. Your first personalized commercial is free.">
+<meta name="description" content="Super Muse Studios: watch the office-mockumentary series, get your first personalized commercial free — any characters, shaped by your own Muse — then unlock the Studio for $19 one time, replication kit included. Super Muse himself is free.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ a{color:var(--teal)}
 .topbar nav a{color:var(--paper);text-decoration:none;font-weight:600;font-size:14px;margin-left:24px}
 .topbar nav a:hover{color:var(--amber)}
 .hero h1{font-size:clamp(44px,8vw,64px);font-weight:800;letter-spacing:-.01em}
-.hero h1 .cape{color:var(--cape);-webkit-text-stroke:1px #7d9bff}
+.hero h1 .cape{color:#7D9BFF}
 .hero .tag{font-size:clamp(18px,3vw,24px);font-weight:600;margin:20px 0 8px;max-width:34ch}
 .hero .sub{color:#B9C2CB;max-width:62ch;margin:0 0 28px}
 .hero-video{border:1px solid var(--border-dark);border-radius:10px;overflow:hidden;background:#000;box-shadow:var(--shadow-soft)}
@@ -54,7 +54,7 @@ a{color:var(--teal)}
 .strip-cell h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .strip-cell p{margin:0;color:var(--steel);font-size:14px}
 .strip-cell.engine{background:var(--ink);border-color:var(--ink);color:var(--paper);text-align:center}
-.strip-cell.engine h3{color:var(--teal);font-size:16px;text-transform:none;letter-spacing:0;font-family:"Archivo",sans-serif;font-weight:800}
+.strip-cell.engine h3{color:#57B8B2;font-size:16px;text-transform:none;letter-spacing:0;font-family:"Archivo",sans-serif;font-weight:800}
 .strip-cell.engine p{color:#B9C2CB}
 .strip-arrow{align-self:center;font-size:22px;color:var(--steel);flex:none}
 
@@ -65,6 +65,23 @@ section h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin-bottom:12px}
 section .lede{color:var(--steel);max-width:65ch;margin:0 0 36px;font-size:18px}
 section.dark .lede{color:#B9C2CB}
 
+/* ---------- funnel ---------- */
+.funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.fstep{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.fstep.hot{border:2px solid var(--amber)}
+.fstep .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:14px}
+.fstep h3{font-size:18px;margin:8px 0}
+.fstep p{margin:0 0 12px;color:var(--steel);font-size:14px}
+.fstep p.free-note{color:var(--ink);font-weight:600}
+.fstep a{font-weight:600;font-size:14px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
+.stat{border:1px solid var(--border-dark);border-radius:10px;padding:20px;background:var(--surface-dark)}
+.stat .n{font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:500;color:var(--paper);display:block}
+.stat .l{color:#B9C2CB;font-size:14px}
+.stats-note{color:#8B96A1;font-size:14px;margin:20px 0 0;max-width:70ch}
+
 /* ---------- episode shelf ---------- */
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .ep{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
@@ -74,7 +91,7 @@ section.dark .lede{color:#B9C2CB}
 .ep h3{font-size:20px;font-weight:700;margin:6px 0 8px}
 .ep p{margin:0;color:var(--steel);font-size:14px}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;vertical-align:middle}
-.badge-live{background:#E5F2EA;color:#2E7D4F}
+.badge-live{background:#E5F2EA;color:#256B43}
 .badge-soon{background:#FBF0DA;color:#8a5f14}
 .ep.scripted{background:var(--paper)}
 .ep.scripted .ep-art{aspect-ratio:3/2;background:var(--surface-dark);color:#8B96A1;display:grid;place-items:center;text-align:center;padding:20px}
@@ -82,10 +99,19 @@ section.dark .lede{color:#B9C2CB}
 
 /* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;counter-reset:step}
-.step{border:1px solid var(--border-dark);border-radius:10px;padding:20px;background:var(--surface-dark)}
-.step .num{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:14px}
+.step{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.step .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:14px}
 .step h3{font-size:18px;margin:8px 0}
-.step p{margin:0;color:#B9C2CB;font-size:14px}
+.step p{margin:0;color:var(--steel);font-size:14px}
+.step.dark-step{background:var(--surface-dark);border-color:var(--border-dark)}
+.step.dark-step h3{color:var(--paper)}
+.step.dark-step p{color:#B9C2CB}
+.step.dark-step .num{color:#57B8B2}
+
+/* ---------- replicate ---------- */
+.bigline{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(28px,4.5vw,44px);line-height:1.15;max-width:22ch;margin:36px 0 8px}
+.bigline .pct{color:var(--amber)}
+.rep-note{color:#8B96A1;font-size:14px;margin-top:16px;max-width:65ch}
 
 /* ---------- CTA ---------- */
 .cta-card{background:var(--surface);border:2px solid var(--amber);border-radius:10px;padding:36px;text-align:center;box-shadow:var(--shadow-soft)}
@@ -94,7 +120,7 @@ section.dark .lede{color:#B9C2CB}
 .cta-card p{color:var(--steel);max-width:58ch;margin:0 auto 24px}
 .cta-card .fineprint{font-size:14px;margin:18px auto 0}
 
-/* ---------- ladder ---------- */
+/* ---------- ladder / bridge ---------- */
 .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .rung{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
 .rung h3{font-size:18px;margin-bottom:8px}
@@ -109,7 +135,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 @media (max-width:640px){
   .strip-grid{flex-direction:column}
   .strip-arrow{transform:rotate(90deg)}
-  .topbar nav a{margin-left:14px}
+  .topbar{flex-wrap:wrap;gap:10px}
+  .topbar nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .topbar nav a{margin-left:0}
   section{padding:44px 0}
 }
 </style>
@@ -121,14 +149,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
     <div class="topbar">
       <a class="brand" href="/">PLUNDER <span>&amp;</span> RIFFLE</a>
       <nav aria-label="Site">
+        <a href="#way-in">The Way In</a>
         <a href="#series">The Series</a>
-        <a href="#create">Create Yours</a>
-        <a href="#unlock">Unlock</a>
+        <a href="#replicate">Replicate</a>
+        <a href="#bridge">The Bridge</a>
       </nav>
     </div>
     <h1>SUPER MUSE<br><span class="cape">STUDIOS</span></h1>
     <p class="tag">Ground zero for Super Muse videos.</p>
-    <p class="sub">Everyone starts out with Muse. You need Super Muse. This is where the series is made — watch the episodes, then put your own business in one: your story, told in the series format, produced by your own Muse.</p>
+    <p class="sub">Super Muse is everything we&rsquo;ve built — the 60 Spaces — wearing a cape. His show is an office mockumentary about the hardest job in AI: walking real people in. Watch the series here, get your first personalized commercial free, then take the whole Studio — the storyline, the skills, and the kit — and make it yours.</p>
     <div class="hero-video">
       <video controls preload="metadata" poster="teaser-poster.jpg" aria-label="Super Muse teaser: Everyone starts out with Muse. You need Super Muse.">
         <source src="teaser.mp4" type="video/mp4">
@@ -137,10 +166,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
       </video>
     </div>
     <div class="hero-actions">
-      <a class="btn btn-amber" href="#create">Create your own storyline</a>
+      <a class="btn btn-amber" href="https://whop.com/plunderandriffle/super-muse-studios/">Get my free commercial</a>
       <a class="btn btn-ghost" href="#series">Watch the series</a>
     </div>
-    <p class="fineprint">The teaser — 10 seconds. Season 1 is below.</p>
+    <p class="fineprint">Your first personalized commercial is free — no card, before any payment. Super Muse himself is free, too. He always was.</p>
   </div>
 </header>
 
@@ -163,10 +192,59 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
   </div>
 </div>
 
+<section id="way-in">
+  <div class="wrap">
+    <h2>The Way In — In That Order</h2>
+    <p class="lede">No gate before the value. The value comes first, the fee comes second, and the kit comes with it.</p>
+    <div class="funnel">
+      <div class="fstep">
+        <span class="num">STEP 1 · FREE</span>
+        <h3>Your personalized commercial</h3>
+        <p>Muse makes a commercial from your world — your business, your characters, your call to action, about 30 seconds. The first one is free, before any payment.</p>
+        <a href="https://whop.com/plunderandriffle/super-muse-studios/">Start with the free commercial</a>
+      </div>
+      <div class="fstep hot">
+        <span class="num">STEP 2 · WHOP</span>
+        <h3>Unlock the Studio — $19, one time</h3>
+        <p>Want the Studio itself? It unlocks on Whop for a one-time $19. No subscription, nothing monthly.</p>
+        <p class="free-note">Super Muse himself is free — this fee never buys him. It unlocks this Space.</p>
+        <a href="https://whop.com/checkout/plan_NZNN9RLN19puf">Unlock for $19, one time</a>
+      </div>
+      <div class="fstep">
+        <span class="num">STEP 3 · FREE</span>
+        <h3>Super Muse, on your Muse</h3>
+        <p>Super Muse comes with it — free. Your own Muse walks you in and handles the setup, one Space at a time. Nothing to figure out on a website.</p>
+        <a href="#bridge">How the bridge works</a>
+      </div>
+      <div class="fstep">
+        <span class="num">STEP 4 · INCLUDED</span>
+        <h3>The replication kit</h3>
+        <p>The one-time fee includes the kit: the full build prompt, screenshots, and steps. Rebuild this Studio as your own — your studio, your characters, your brand. Turn it into whatever you want.</p>
+        <a href="#replicate">Replicate the office</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="stats">
+  <div class="wrap">
+    <h2>The Scoreboard</h2>
+    <p class="lede">What&rsquo;s built and running — counted from the live records. The show&rsquo;s scoreboard is real first wins only, one at a time.</p>
+    <div class="stats">
+      <div class="stat"><span class="n">60</span><span class="l">Spaces in the ecosystem — the departments of the show</span></div>
+      <div class="stat"><span class="n">3</span><span class="l">Spaces live on the gateway: Listing Pull, Listing Video, and this Studio</span></div>
+      <div class="stat"><span class="n">3</span><span class="l">Finished videos on the shelf below — the teaser and Episodes 1–2, real files hosted here</span></div>
+      <div class="stat"><span class="n">2</span><span class="l">Storylines drafted inside the Studio so far</span></div>
+      <div class="stat"><span class="n">1</span><span class="l">Replication kit published — this Studio&rsquo;s own, ready to hand to your Muse</span></div>
+    </div>
+    <p class="stats-note">Counted as of December 2, 2026. Nothing here is projected, and nothing is promised — if a number moves, it moves because the work happened.</p>
+  </div>
+</section>
+
 <section id="series">
   <div class="wrap">
     <h2>The Series — Season 1</h2>
-    <p class="lede">A busy owner. A growing pile of unanswered messages and unwritten posts. And a small agent who spins in a flash and becomes Super Muse — blue cape, Mission Control chest panel — and gets the marketing done. Nothing ever goes out without the owner's yes.</p>
+    <p class="lede">Season 1 opened out in the field — a flower shop, a barber shop. From here the show moves into the office: one shabby suite, a crooked sign that reads WE WALK PEOPLE IN, and the 60 Spaces as its departments. Closing Frame is the art department — it only paints houses. Thank You Engine sends a thank-you card to everyone. And the boss is a small agent in a blue cape with total belief in his people. The arc is the struggle to onboard users to AI — and nothing ever goes out without the owner&rsquo;s yes.</p>
     <div class="shelf">
       <article class="ep">
         <video controls preload="none" poster="ep1-poster.jpg" aria-label="Episode 1: Everyone Starts Out With Muse">
@@ -226,7 +304,43 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
   </div>
 </section>
 
-<section class="dark" id="create">
+<section class="dark" id="replicate">
+  <div class="wrap">
+    <h2>Replicate the Office</h2>
+    <p class="lede">The headline offer isn&rsquo;t a video. It&rsquo;s the storyline itself — the office mockumentary, rebuilt around your world by your own Muse. Super Muse stars in our series. In yours, your characters star.</p>
+    <div class="steps">
+      <div class="step dark-step">
+        <span class="num">YOURS</span>
+        <h3>Your office</h3>
+        <p>Your setting, your cast, your boss. The mockumentary grammar travels — cold open, confessionals, the cringe peak, the quiet true moment.</p>
+      </div>
+      <div class="step dark-step">
+        <span class="num">YOURS</span>
+        <h3>Your departments</h3>
+        <p>Your Spaces and products become the departments down the hall — each one a character with one job it can&rsquo;t stop doing.</p>
+      </div>
+      <div class="step dark-step">
+        <span class="num">YOURS</span>
+        <h3>Your arc</h3>
+        <p>The struggle to onboard your users to AI — the blank screen, the first win, the ladder. Your scoreboard: real first wins only.</p>
+      </div>
+      <div class="step dark-step">
+        <span class="num">INCLUDED</span>
+        <h3>The skills come with it</h3>
+        <p>The Studio ships with the skills that took hours to build — packaging, writing, production — shared today, so your Muse shapes the pieces the way ours does.</p>
+      </div>
+    </div>
+    <p class="bigline">&ldquo;This is <span class="pct">0.1%</span> of what Muse is capable of.&rdquo;</p>
+    <p class="lede" style="margin-bottom:28px">A working studio — a series, a commercial lane, a kit — is the first tenth of a percent. The rest is what your Muse does with it.</p>
+    <div class="hero-actions" style="margin-top:0">
+      <a class="btn btn-amber" href="https://whop.com/plunderandriffle/super-muse-studios/">Get the Studio — kit included</a>
+      <a class="btn btn-ghost" href="https://united-realm-2gba.here.now/">Open the current kit page</a>
+    </div>
+    <p class="rep-note">The kit page is a temp link — it expires December 3, 2026, at about 3:13 PM ET. The durable door is the Studio itself: unlock once, and the Replicate panel inside hands the kit to your Muse.</p>
+  </div>
+</section>
+
+<section id="create">
   <div class="wrap">
     <h2>Create Your Own Storyline</h2>
     <p class="lede">Inside the Studios Space, your business becomes the episode — about 30 seconds, built on the themes that carry every episode: the problem, the spin, working only with your yes, the win. The scenes are invented around your shop, never copied from ours.</p>
@@ -260,33 +374,45 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
     <div class="cta-card">
       <h2>Your First Personalized Commercial Is Free</h2>
       <p class="q">Muse works in the Studio — and your first one is on us.</p>
-      <p>Tell the Studio your business, your customer, and the one thing you want them to do. Muse writes custom scenes from <strong>your</strong> world — about 30 seconds, Super Muse in your story — your Muse produces it, and it lands in your library, ready to share. First commercial free. No card.</p>
+      <p>Tell the Studio your business, your customer, and the one thing you want them to do. Muse writes custom scenes from <strong>your</strong> world — about 30 seconds, with <strong>any characters you want</strong> — your own Muse shapes it, and it lands in your library, ready to share. Super Muse stars in our series; in yours, your cast stars. First commercial free. No card.</p>
       <a class="btn btn-amber" href="https://whop.com/plunderandriffle/super-muse-studios/">Get my free commercial</a>
       <p class="fineprint">The free commercial is the taste. The Studio is where it lives — your storylines, your library, your episode queue.</p>
     </div>
   </div>
 </section>
 
-<section id="unlock">
+<section id="unlock" style="padding-top:0">
   <div class="wrap">
     <div class="cta-card">
-      <h2>Unlock Super Muse Studios for $19</h2>
+      <h2>Unlock Super Muse Studios — $19, One Time</h2>
       <p class="q">Do you want to run this on your Muse?</p>
-      <p>One tap unlocks the Studios Space — the series shelf, the storyline builder, and your own episode queue — and includes access to Super Muse. Super Muse itself is free; the $19 is this Space's unlock, one time.</p>
-      <a class="btn btn-amber" href="https://whop.com/checkout/plan_NZNN9RLN19puf">Unlock for $19</a>
+      <p>One tap on Whop unlocks the Studios Space — the series shelf, the storyline builder, your episode queue — <strong>and includes the replication kit</strong>, so your Muse can rebuild the whole Studio as your own. Super Muse himself is free; the $19 is this Space&rsquo;s unlock, one time, and it never buys him.</p>
+      <a class="btn btn-amber" href="https://whop.com/checkout/plan_NZNN9RLN19puf">Unlock for $19 — one time</a>
       <p class="fineprint">Your own Muse sets it up — one Space first. Start here, and work your way up to full BYOK when you're ready.</p>
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="bridge" style="padding-top:0">
   <div class="wrap">
-    <h2>One Space Is the First Rung</h2>
-    <p class="lede">Plunder &amp; Riffle is the showcase of Spaces — each one a useful thing you'd want if you knew it existed. Muse handles the onboarding; you climb at your own pace.</p>
+    <h2>One Bridge, Every Space</h2>
+    <p class="lede">Studios is the flagship, not the exception. Every Space on Plunder &amp; Riffle stands on the same bridge — so crossing to the next one is the same walk you just took: a free first win, a one-time unlock, the same free Super Muse underneath, and the kit in your hands.</p>
     <div class="ladder">
       <div class="rung">
-        <h3>More Spaces, one at a time</h3>
-        <p>Studios is one door. The showcase holds the rest — quotes, reviews, content, follow-up — each unlocked on its own, each run by your Muse.</p>
+        <h3>A free first win, first</h3>
+        <p>Each Space leads with something useful, free — a commercial here, an audit or a quote run somewhere else. You see it work before you pay for anything.</p>
+      </div>
+      <div class="rung">
+        <h3>One-time on Whop, one Space at a time</h3>
+        <p>No bundle, no pressure. Unlock the one Space you want, when you want it — $19 here, each Space on its own terms.</p>
+      </div>
+      <div class="rung">
+        <h3>Super Muse runs on all of it — free</h3>
+        <p>The same Muse, the same onboarding, on every Space. He never gets sold to you; he&rsquo;s the workhouse that runs on the engine.</p>
+      </div>
+      <div class="rung">
+        <h3>The kit rides along</h3>
+        <p>Replication isn&rsquo;t a second purchase. The unlock carries the kit, so anything you run here, your Muse can rebuild as your own.</p>
       </div>
       <div class="rung">
         <h3>Earn on it, after Whop</h3>
