@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/play", destination: "/play/index.html" },
       { source: "/thanks-quiz", destination: "/thanks-quiz/index.html" },
+      { source: "/super-muse-studios", destination: "/super-muse-studios/index.html" },
     ];
   },
 };
