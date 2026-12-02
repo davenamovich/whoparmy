@@ -17,13 +17,14 @@ interface GiftInvite {
   status: string;
   notes: string | null;
   spaceSlug: string | null;
+  acceptedAt: string | null;
   createdAt: string;
 }
 
 /** The free Space every invite includes by default (Dave, 2026-12-02). */
 const DEFAULT_SPACE_SLUG = "super-muse-studios";
 
-const STATUSES = ["draft", "ready", "handed_over", "exhausted", "revoked"] as const;
+const STATUSES = ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"] as const;
 const inputCls =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
@@ -212,6 +213,7 @@ export function GiftInvitesPanel() {
                   Code <code>{inv.code}</code>
                   {inv.recipientEmail ? ` · ${inv.recipientEmail}` : ""} · Key: {inv.keyName} on {inv.accountLabel}
                   {inv.spaceSlug ? ` · Includes free Space: ${inv.spaceSlug}` : ""}
+                  {inv.acceptedAt ? ` · Accepted ${new Date(inv.acceptedAt).toLocaleString("en-US")}` : ""}
                   {inv.notes ? ` · ${inv.notes}` : ""}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">

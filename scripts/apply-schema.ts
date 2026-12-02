@@ -30,6 +30,8 @@ const sql = readFileSync(new URL("../prisma/schema.sql", import.meta.url), "utf8
 const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   // Gift invites carry an optional free Space (Dave, 2026-12-02).
   { table: "GiftInvite", column: "spaceSlug", ddl: '"spaceSlug" TEXT' },
+  // Gift invites record when the recipient accepted on /gift/<code> (Dave, 2026-12-02).
+  { table: "GiftInvite", column: "acceptedAt", ddl: '"acceptedAt" DATETIME' },
 ];
 
 const db = new Database(path, { create: true });

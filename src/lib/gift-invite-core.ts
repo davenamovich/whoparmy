@@ -20,7 +20,7 @@ export const GIFT_TIERS = {
 } as const;
 export type GiftTier = keyof typeof GIFT_TIERS;
 
-export const GIFT_INVITE_STATUSES = ["draft", "ready", "handed_over", "exhausted", "revoked"] as const;
+export const GIFT_INVITE_STATUSES = ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"] as const;
 export type GiftInviteStatus = (typeof GIFT_INVITE_STATUSES)[number];
 
 /** Fields that must never appear in a create/update payload — raw secrets
@@ -141,6 +141,9 @@ export interface GiftInviteRow {
   /** Optional on the row shape so rows read through a client generated
    *  before the column shipped still serialize (as null). */
   spaceSlug?: string | null;
+  /** When the recipient accepted via the public /gift/<code> page.
+   *  Optional on the row shape for the same reason as spaceSlug. */
+  acceptedAt?: Date | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -164,30 +167,99 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     status: row.status,
     notes: row.notes,
     spaceSlug: row.spaceSlug ?? null,
+    acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-/** The copyable invite note an operator hands to a recipient manually.
- *  Carries the invite code + tier only — no key material, ever. The Get
- *  Muse front door rides along (Dave, 2026-12-02): the official download
- *  links and the redeem instruction — Muse only accepts an invite code
- *  in the first 48 hours after joining, and the operator gives the
- *  recipient their Muse code with this invite. When the invite includes
- *  a free Space, the note says so; the entitlement itself is granted at
- *  handover via the engine's grant_space_access, never by this note. */
+/** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */
+export function spaceDisplayName(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+/** The public onboarding link for an invite — the /gift/<code> page is
+ *  where the recipient is walked in and the tokens register as accepted. */
+export function giftInviteUrl(code: string): string {
+  return `https://www.plunderandriffle.com/gift/${code}`;
+}
+
+/** The outcome line for a Space the invite includes — what the recipient
+ *  GETS from the Space, in their terms (Dave, 2026-12-02). Known Spaces
+ *  carry a specific outcome; any other slug gets null (generic shape). */
+const SPACE_OUTCOMES: Record<string, string> = {
+  "super-muse-studios": "your first personalized commercial, made for your business",
+};
+
+export function spaceOutcome(slug: string): string | null {
+  return SPACE_OUTCOMES[slug] ?? null;
+}
+
+/** The copyable invite note an operator hands to a recipient manually
+ *  (Dave, 2026-12-02: SHORT — the note is a pointer, the work happens on
+ *  the /gift/<code> page; and SPACE-FIRST — when the invite includes a
+ *  Space, line 1 leads with the Space and its outcome, and the tokens
+ *  are presented as included fuel for that Space, used sparingly, never
+ *  the headline). Three lines: what the gift is, the onboarding link
+ *  that registers the tokens as accepted, and the one time-critical
+ *  instruction (the operator's Muse code is redeemed within 48 hours of
+ *  signing up). No key material, ever — the invite records the serving
+ *  key by name + account label only. The Space entitlement itself is
+ *  granted at handover via the engine's grant_space_access, never by
+ *  this note. */
 export function giftInviteNote(invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null }): string {
-  const lines = [
-    `Plunder & Riffle gift invite ${invite.code} — ${invite.tokenCap.toLocaleString("en-US")} Starimg tokens for builds in your Muse. Your Muse will set it up with you during onboarding; your key is saved securely at handover, never shared in chat.`,
-    `First — get Muse (free, publisher: Meta Platforms, Inc.): iPhone/iPad ${MUSE_APP_STORE_URL} · Android ${MUSE_GOOGLE_PLAY_URL} · on a computer, muse.ai.`,
-    `Then sign up and enter my Muse code right away — I'll give you the code with this invite. In the Muse app: Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up, so do it the same day.`,
-  ];
+  const tokens = invite.tokenCap.toLocaleString("en-US");
+  let line1: string;
   if (invite.spaceSlug) {
-    lines.push(
-      `This invite also includes free access to ${invite.spaceSlug} — when you connect, your Muse will find it in your Spaces, no purchase needed.`,
-    );
+    const name = spaceDisplayName(invite.spaceSlug);
+    const outcome = spaceOutcome(invite.spaceSlug);
+    line1 = outcome
+      ? `Your free ${name} is ready — get ${outcome}, with your own Muse. ${tokens} Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.`
+      : `Your free ${name} is ready — ${tokens} Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.`;
+  } else {
+    line1 = `Plunder & Riffle gift invite — ${tokens} Starimg tokens for builds in your Muse.`;
   }
-  return lines.join("\n");
+  return [
+    line1,
+    `Start here: ${giftInviteUrl(invite.code)}`,
+    `That page walks you in and registers your tokens as accepted. My Muse code comes with this invite — enter it the same day you sign up; Muse only takes codes in the first 48 hours.`,
+  ].join("\n");
+}
+
+/**
+ * The accept transition for the public /gift/<code> page (Dave,
+ * 2026-12-02). Pure decision, applied by the accept route:
+ *  - draft / ready → accepted, stamp acceptedAt (first accept only).
+ *  - accepted → idempotent success; the FIRST acceptedAt stands.
+ *  - handed_over → success without regressing the status (the handover
+ *    already happened); stamp acceptedAt only if it was never stamped.
+ *  - revoked / exhausted (or anything unknown) → refused.
+ */
+export type GiftAcceptPlan =
+  | { ok: true; nextStatus: GiftInviteStatus | null; stampAcceptedAt: boolean }
+  | { ok: false; error: string };
+
+export function planGiftInviteAccept(status: string, acceptedAt: Date | null | undefined): GiftAcceptPlan {
+  switch (status) {
+    case "draft":
+    case "ready":
+      return { ok: true, nextStatus: "accepted", stampAcceptedAt: true };
+    case "accepted":
+      return { ok: true, nextStatus: null, stampAcceptedAt: false };
+    case "handed_over":
+      return { ok: true, nextStatus: null, stampAcceptedAt: !acceptedAt };
+    default:
+      return { ok: false, error: "This invite isn't active — ask the person who sent it for a fresh one." };
+  }
+}
+
+/** Statuses whose invite may be shown on the public gift page. Anything
+ *  else (revoked, exhausted, unknown) gets the honest dead-end. */
+export function isGiftInviteShowable(status: string): boolean {
+  return status === "draft" || status === "ready" || status === "accepted" || status === "handed_over";
 }

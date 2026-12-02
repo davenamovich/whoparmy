@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import {
   GIFT_TIERS,
   giftInviteNote,
+  giftInviteUrl,
+  isGiftInviteShowable,
+  planGiftInviteAccept,
   serializeGiftInvite,
+  spaceDisplayName,
+  spaceOutcome,
   validateGiftInviteInput,
   validateGiftInviteStatus,
   type GiftInviteRow,
@@ -75,7 +80,7 @@ describe("validateGiftInviteInput", () => {
 
 describe("validateGiftInviteStatus", () => {
   it("accepts the manual lifecycle states", () => {
-    for (const s of ["draft", "ready", "handed_over", "exhausted", "revoked"]) {
+    for (const s of ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"]) {
       assert.equal(validateGiftInviteStatus({ status: s }).ok, true, s);
     }
   });
@@ -97,6 +102,7 @@ const row: GiftInviteRow = {
   status: "draft",
   notes: null,
   spaceSlug: null,
+  acceptedAt: null,
   createdById: "op_1",
   createdAt: new Date("2026-11-27T07:00:00Z"),
   updatedAt: new Date("2026-11-27T07:00:00Z"),
@@ -117,28 +123,122 @@ describe("serializeGiftInvite", () => {
     assert.equal(serializeGiftInvite({ ...row, spaceSlug: "super-muse-studios" }).spaceSlug, "super-muse-studios");
     assert.equal(serializeGiftInvite(row).spaceSlug, null);
   });
+
+  it("carries acceptedAt as an ISO string (null until accepted)", () => {
+    assert.equal(serializeGiftInvite(row).acceptedAt, null);
+    const when = new Date("2026-12-02T20:00:00Z");
+    assert.equal(serializeGiftInvite({ ...row, acceptedAt: when }).acceptedAt, "2026-12-02T20:00:00.000Z");
+  });
 });
 
 describe("giftInviteNote", () => {
-  it("carries code + cap and no key material", () => {
+  it("is exactly three lines: gift, start-here link, 48-hour instruction", () => {
     const note = giftInviteNote(row);
-    assert.match(note, /gift_testcode123/);
-    assert.match(note, /1,000,000 Starimg tokens/);
+    const lines = note.split("\n");
+    assert.equal(lines.length, 3);
+    assert.equal(
+      lines[0],
+      "Plunder & Riffle gift invite — 1,000,000 Starimg tokens for builds in your Muse.",
+    );
+    assert.equal(lines[1], "Start here: https://www.plunderandriffle.com/gift/gift_testcode123");
+    assert.match(lines[2], /registers your tokens as accepted/);
+    assert.match(lines[2], /same day you sign up/);
+    assert.match(lines[2], /first 48 hours/);
+  });
+
+  it("carries no key material and no store URLs (those live on the gift page now)", () => {
+    const note = giftInviteNote(row);
     assert.doesNotMatch(note, /gift-sam-1m/);
+    assert.doesNotMatch(note, /apps\.apple\.com/);
+    assert.doesNotMatch(note, /play\.google\.com/);
   });
 
-  it("carries the Get Muse download links and the 48-hour redeem instruction", () => {
-    const note = giftInviteNote(row);
-    assert.match(note, /apps\.apple\.com\/us\/app\/muse-from-meta\/id6760173601/);
-    assert.match(note, /play\.google\.com\/store\/apps\/details\?id=com\.facebook\.aura/);
-    assert.match(note, /Settings → Redeem token/);
-    assert.match(note, /within 48 hours of signing up/);
-    assert.doesNotMatch(note, /free access to/);
+  it("leads line 1 with the Space + its outcome when the invite carries one — tokens are sparing fuel, not the headline", () => {
+    assert.doesNotMatch(giftInviteNote(row), /Your free/);
+    const withSpace = giftInviteNote({ ...row, spaceSlug: "super-muse-studios" });
+    assert.equal(
+      withSpace.split("\n")[0],
+      "Your free Super Muse Studios is ready — get your first personalized commercial, made for your business, with your own Muse. 1,000,000 Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.",
+    );
+    // Lines 2 and 3 are unchanged by the Space.
+    assert.deepEqual(withSpace.split("\n").slice(1), giftInviteNote(row).split("\n").slice(1));
   });
 
-  it("names the included free Space when the invite carries one", () => {
-    const note = giftInviteNote({ ...row, spaceSlug: "super-muse-studios" });
-    assert.match(note, /free access to super-muse-studios/);
-    assert.match(note, /no purchase needed/);
+  it("uses the generic Space-first shape for any other slug", () => {
+    const note = giftInviteNote({ ...row, spaceSlug: "seo-audit-stage" });
+    assert.equal(
+      note.split("\n")[0],
+      "Your free Seo Audit Stage is ready — 1,000,000 Starimg tokens are included to run it; your Muse uses them sparingly, only for this Space.",
+    );
+  });
+
+  it("formats the cap with en-US separators", () => {
+    assert.match(giftInviteNote({ ...row, tokenCap: 10_000_000 }), /10,000,000 Starimg tokens/);
+  });
+});
+
+describe("spaceDisplayName + giftInviteUrl", () => {
+  it("title-cases a slug", () => {
+    assert.equal(spaceDisplayName("super-muse-studios"), "Super Muse Studios");
+    assert.equal(spaceDisplayName("seo-audit-stage"), "Seo Audit Stage");
+  });
+
+  it("builds the canonical gift URL from the code", () => {
+    assert.equal(giftInviteUrl("gift_abc123"), "https://www.plunderandriffle.com/gift/gift_abc123");
+  });
+
+  it("knows the Studios outcome and no other (yet)", () => {
+    assert.equal(spaceOutcome("super-muse-studios"), "your first personalized commercial, made for your business");
+    assert.equal(spaceOutcome("seo-audit-stage"), null);
+  });
+});
+
+describe("planGiftInviteAccept", () => {
+  it("moves draft and ready to accepted and stamps acceptedAt", () => {
+    for (const s of ["draft", "ready"]) {
+      const plan = planGiftInviteAccept(s, null);
+      assert.equal(plan.ok, true, s);
+      if (plan.ok) {
+        assert.equal(plan.nextStatus, "accepted");
+        assert.equal(plan.stampAcceptedAt, true);
+      }
+    }
+  });
+
+  it("is idempotent for an already-accepted invite — the first acceptedAt stands", () => {
+    const first = new Date("2026-12-02T20:00:00Z");
+    const plan = planGiftInviteAccept("accepted", first);
+    assert.equal(plan.ok, true);
+    if (plan.ok) {
+      assert.equal(plan.nextStatus, null);
+      assert.equal(plan.stampAcceptedAt, false);
+    }
+  });
+
+  it("lets a handed-over invite accept without regressing its status", () => {
+    const plan = planGiftInviteAccept("handed_over", null);
+    assert.equal(plan.ok, true);
+    if (plan.ok) {
+      assert.equal(plan.nextStatus, null);
+      assert.equal(plan.stampAcceptedAt, true);
+    }
+    const stamped = planGiftInviteAccept("handed_over", new Date());
+    assert.equal(stamped.ok, true);
+    if (stamped.ok) assert.equal(stamped.stampAcceptedAt, false);
+  });
+
+  it("refuses revoked, exhausted, and unknown statuses", () => {
+    for (const s of ["revoked", "exhausted", "sent", ""]) {
+      const plan = planGiftInviteAccept(s, null);
+      assert.equal(plan.ok, false, s);
+      if (!plan.ok) assert.match(plan.error, /isn't active/);
+    }
+  });
+});
+
+describe("isGiftInviteShowable", () => {
+  it("shows live invites and dead-ends the rest", () => {
+    for (const s of ["draft", "ready", "accepted", "handed_over"]) assert.equal(isGiftInviteShowable(s), true, s);
+    for (const s of ["revoked", "exhausted", "bogus"]) assert.equal(isGiftInviteShowable(s), false, s);
   });
 });

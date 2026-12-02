@@ -12,7 +12,7 @@ import { SiteFooter } from "@/components/shell/site-footer";
 import { BUILD_QUIZ, buildStep1Complete, type BuildQuizAnswers, type BuildStep1Status } from "@/lib/build-agent";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { clearStashedRef, readStashedRef, stashRefFromUrl } from "@/lib/ref-stash";
+import { clearStashedRef, readStashedRef, stashGiftFromUrl, stashRefFromUrl } from "@/lib/ref-stash";
 
 /**
  * ─── /build — the Build-an-Agent flow (Whop Army 2.0, Slice 4) ─────
@@ -262,6 +262,7 @@ export default function BuildPage() {
   useEffect(() => {
     let active = true;
     stashRefFromUrl();
+    stashGiftFromUrl();
     void fetch("/api/auth/session", { cache: "no-store" })
       .then((r) => r.json())
       .then(async (s: Session) => {
