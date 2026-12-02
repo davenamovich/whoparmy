@@ -73,13 +73,21 @@ export function checkoutWithReferral(url: string, username: string | null | unde
   }
 }
 
+/**
+ * The member's share link — THE ONLY LINK THEY NEED (Dave, 2026-12-02).
+ *
+ * One link: our own, carrying their username as `a`. Everything else happens behind
+ * it — the P&R site inserts their referral into the Whop checkout when a visitor
+ * follows it, and Muse captures and saves their Whop partner links on their behalf.
+ * A member never has to understand `?code=`, checkout URLs, or which programme pays.
+ */
 export function saleLink(
   user: { whopUsername: string | null; refCode: string | null },
-  plan?: string | null,
+  _plan?: string | null,
 ): string {
   const handle = user.whopUsername?.trim();
-  if (!handle) return referralLink(user.refCode ?? "");
-  return checkoutWithReferral(`${checkoutBase(plan)}/`, handle);
+  if (handle) return `https://www.plunderandriffle.com/?a=${encodeURIComponent(handle)}`;
+  return referralLink(user.refCode ?? "");
 }
 
 export async function getReferralState(userId: string) {
