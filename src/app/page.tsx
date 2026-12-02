@@ -86,7 +86,7 @@ function Ribbon() {
 function StartButton({ compact = false }: { compact?: boolean }) {
   return (
     <Button asChild size="lg" className={compact ? "h-10 rounded-full px-5 font-semibold shadow-[var(--de-shadow-soft)]" : "h-14 rounded-full px-9 text-base font-bold shadow-[var(--de-shadow-soft)]"}>
-      <CtaTracker href="/build">Start your agent</CtaTracker>
+      <CtaTracker href="/api/auth/whop?next=/bridge">Start your agent</CtaTracker>
     </Button>
   );
 }
