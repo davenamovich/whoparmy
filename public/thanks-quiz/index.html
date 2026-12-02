@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 60-Second Owner Quiz — Free Handwritten Cards for Your Customers | Muse</title>
+<meta name="description" content="6 questions about how your business uses AI and follows up. Your result names your first move — and unlocks $10 free to send real handwritten cards to your customers through Thanks.io, run by Muse.">
+<meta property="og:title" content="The 60-Second Owner Quiz — Muse × Thanks.io">
+<meta property="og:description" content="Is your business leaving thank-yous (and repeat jobs) on the table? Take the quiz. First move is free: $10 of handwritten cards for your customers.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121922; --panel2:#0e141d; --line:#223041;
+    --text:#e8eef4; --muted:#9db0c1; --gold:#e8b33c; --gold2:#f5cd6a;
+    --green:#37c978; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;letter-spacing:.02em}.brand span{color:var(--gold)}
+  .tag{color:var(--muted);font-size:.85rem}
+  main{padding:44px 0 10px}
+  .kicker{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;margin:0 0 12px}
+  h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0 0 14px}
+  h1 .gold{color:var(--gold)}
+  .lede{font-size:clamp(1.02rem,2.3vw,1.22rem);color:var(--muted);max-width:46ch;margin:0 0 8px}
+  .progress{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:26px 0 18px}
+  .progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s ease}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .qnum{color:var(--gold);font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+  .qtext{font-size:1.35rem;font-weight:700;margin:0 0 16px}
+  .opts{display:grid;gap:10px}
+  .opts button{text-align:left;padding:14px 16px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);font-size:1rem;cursor:pointer}
+  .opts button:hover{border-color:var(--gold)}
+  .opts button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#14100a;font-weight:700}
+  .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+  .btn{padding:12px 24px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);
+    color:#14100a;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.ghost{background:transparent;color:var(--gold2)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .result{display:none}
+  .result.show{display:block}
+  .result h2{font-size:clamp(1.5rem,3.6vw,2.1rem);margin:0 0 10px}
+  .result .seg{color:var(--green);font-weight:800}
+  .result p{color:var(--muted);max-width:62ch}
+  .result p strong{color:var(--text)}
+  .fineprint{color:var(--muted);font-size:.85rem;margin-top:16px;max-width:62ch}
+  footer{border-top:1px solid var(--line);padding:26px 0 42px;color:var(--muted);font-size:.88rem;margin-top:34px}
+  :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">MUSE <span>×</span> Thanks.io</div>
+    <div class="tag">The 60-Second Owner Quiz</div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="kicker">For business owners</p>
+    <h1>Is your business leaving thank-yous — <span class="gold">and repeat jobs</span> — on the table?</h1>
+    <p class="lede">Six questions about how you use AI and how you follow up. Your result names your first move,
+    and unlocks <strong style="color:var(--text)">$10 free to send real handwritten cards</strong> to your own
+    customers through Thanks.io — drafted by Muse, approved by you, mailed for real.</p>
+
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+    <section class="card" id="quiz-card" aria-labelledby="qtext">
+      <p class="qnum" id="qnum">Question 1 of 6</p>
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts" role="group" aria-label="Answer choices"></div>
+      <div class="navrow">
+        <button class="btn ghost" id="back" type="button" disabled>Back</button>
+        <button class="btn" id="next" type="button" disabled>Next</button>
+      </div>
+    </section>
+
+    <section class="card result" id="result" aria-labelledby="result-h" tabindex="-1">
+      <p class="qnum">Your result</p>
+      <h2 id="result-h"></h2>
+      <p id="result-body"></p>
+      <p><strong>Your first move is free:</strong> $10 of Thanks.io credit sends your first handwritten cards to
+      past customers — Muse drafts each note in your voice, you approve, real cards go in the mail.
+      And Muse itself is free to set up: it's the agent that keeps the follow-up, the cards and your whole
+      customer list warm from here on — for you, and for your whole team.</p>
+      <div class="navrow" style="justify-content:flex-start">
+        <a class="btn" id="cta-claim" href="https://www.plunderandriffle.com/?ref=PLUNDERAND-HIDV">Claim the free cards + set up Muse</a>
+        <button class="btn ghost" id="retake" type="button">Retake</button>
+      </div>
+      <p class="fineprint">No guaranteed replies, jobs or income — a card is a thank-you, not a promise. What we
+      promise is the work: the cards get written, approved by you, and mailed. Muse's shell (Super Muse) is free;
+      running work meters in credits you control, and you see every number.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Muse is your personal AI agent, powered by the Plunder &amp; Riffle engine. Thanks.io is the mail arm —
+    real handwritten-style cards, sent for you. Nothing sends without the owner's approval.</p>
+    <p>© Plunder &amp; Riffle.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  window.dataLayer = window.dataLayer || [];
+  var params = new URLSearchParams(location.search);
+  var ref = params.get('ref') || 'PLUNDERAND-HIDV';
+  function ev(name, data){ var e = {event:name, page:'thanks-quiz', ref:ref,
+    utm_source:params.get('utm_source'), utm_medium:params.get('utm_medium'),
+    utm_campaign:params.get('utm_campaign'), post_id:params.get('post_id')};
+    for (var k in data) e[k]=data[k]; window.dataLayer.push(e); }
+  var claim = document.getElementById('cta-claim');
+  claim.href = 'https://www.plunderandriffle.com/?ref=' + encodeURIComponent(ref);
+  claim.addEventListener('click', function(){ ev('cta_click', {cta:'cta-claim', segment:segment}); });
+
+  // score: ai = AI maturity 0..3 per answer; fu = follow-up strength 0..3
+  var QS = [
+    {t:'How is AI being used in your business today?', dim:'ai', opts:[
+      ['Not at all',0],['I dabble with ChatGPT',1],['I use it daily',2],['My whole team uses it',3]]},
+    {t:'Who follows up with past customers after the job?', dim:'fu', opts:[
+      ['Honestly, nobody',0],['Me, when I remember',1],['A staff member',2],["It's automated",3]]},
+    {t:'When did a customer last get a personal thank-you from you?', dim:'fu', opts:[
+      ["Can't remember",0],['Around the holidays',1],['After most jobs',2],['Never thought about it',0]]},
+    {t:'Where do jobs most often die?', dim:'fu', opts:[
+      ['Quotes go quiet',0],['Slow replies',1],['No follow-up after the job',0],["We're too busy to lose any",3]]},
+    {t:'If it took 5 minutes, how many past customers could you send a handwritten card to this week?', dim:'list', opts:[
+      ['About 10',1],['About 50',2],['100+',3],["I don't have a list handy",0]]},
+    {t:'Who should be using super intelligence in your business?', dim:'ai', opts:[
+      ['Just me',1],['The whole team',3],['Not sure yet',0]]}
+  ];
+  var RESULTS = {
+    A:{h:'<span class="seg">The Untapped List.</span>',
+       b:"Your customers already trust you — and nobody's talking to them. That's not a marketing problem, it's a follow-up gap, and it's the cheapest one in business to close. Owners in your spot usually find their next jobs sitting in last year's customer list."},
+    B:{h:'<span class="seg">The Dabbler.</span>',
+       b:"You've seen what AI can do — it just isn't a system yet. It lives in your spare minutes, which means it stops whenever you get busy, which is exactly when follow-up matters most. The fix isn't more tools; it's an agent that does it daily."},
+    C:{h:'<span class="seg">Ready to Scale.</span>',
+       b:"You don't need an introduction to AI — you need it everywhere, on rails, with the whole team on it and nothing falling through. For you the cards aren't a novelty; they're a customer-reactivation channel your agent runs across your entire list."}
+  };
+  var idx = 0, answers = [], segment = null;
+  var qnum = document.getElementById('qnum'), qtext = document.getElementById('qtext'),
+      opts = document.getElementById('opts'), back = document.getElementById('back'),
+      next = document.getElementById('next'), bar = document.getElementById('bar');
+  function render(){
+    var q = QS[idx];
+    qnum.textContent = 'Question ' + (idx+1) + ' of ' + QS.length;
+    qtext.textContent = q.t;
+    opts.innerHTML = '';
+    q.opts.forEach(function(o, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = o[0];
+      b.setAttribute('aria-pressed', answers[idx] === i ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        answers[idx] = i;
+        opts.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+        b.setAttribute('aria-pressed','true');
+        next.disabled = false;
+        ev('quiz_answer', {question: idx+1, dim: q.dim, value: o[1]});
+      });
+      opts.appendChild(b);
+    });
+    back.disabled = idx === 0;
+    next.disabled = answers[idx] === undefined;
+    next.textContent = idx === QS.length - 1 ? 'See my result' : 'Next';
+    bar.style.width = (idx / QS.length * 100) + '%';
+  }
+  back.addEventListener('click', function(){ if (idx > 0){ idx--; render(); } });
+  next.addEventListener('click', function(){
+    if (answers[idx] === undefined) return;
+    if (idx < QS.length - 1){ idx++; render(); return; }
+    var ai = 0, fu = 0;
+    QS.forEach(function(q, i){ var v = q.opts[answers[i]][1];
+      if (q.dim === 'ai') ai += v; if (q.dim === 'fu') fu += v; });
+    var total = ai + fu;
+    segment = total <= 4 ? 'A' : (total <= 8 ? 'B' : 'C');
+    var r = RESULTS[segment];
+    document.getElementById('result-h').innerHTML = r.h;
+    document.getElementById('result-body').innerHTML = r.b;
+    document.getElementById('quiz-card').style.display = 'none';
+    bar.style.width = '100%';
+    var res = document.getElementById('result');
+    res.classList.add('show'); res.focus();
+    ev('quiz_complete', {segment: segment, ai_score: ai, fu_score: fu});
+  });
+  document.getElementById('retake').addEventListener('click', function(){
+    idx = 0; answers = []; segment = null;
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('quiz-card').style.display = '';
+    render(); ev('quiz_retake', {});
+  });
+  ev('page_view', {});
+  render();
+})();
+</script>
+</body>
+</html>
