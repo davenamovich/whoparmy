@@ -74,7 +74,7 @@ footer a{color:var(--amber)}
 <h2 id="status-h">Honest status</h2>
 <div class="note">
 <p><strong>Built — not yet shipped.</strong> The spec, schema, action contract, relay wording, layout, tokens, and panel copy were audited from the live mission-control-2 build on 2026-11-25. Production dispatch proof is still owed: the first real member submission through a kit-built Mission Control — and the fresh-member Step-9 install from this delivery page alone — is the unproven leg. Until it passes, this kit is <strong>Built-not-shipped</strong>.</p>
-<p><strong>Screenshots are honestly absent at v1.0.0.</strong> No verified captures of the reference build exist on file, and generated or lookalike images are never substituted. Real captures — home view plus each main panel, in populated and honest-empty states — are owed as v1.0.1. Until then, the installing Muse matches against SPEC.md's layout order and the Acceptance Checklist instead of images. See <a href="files/screenshots/README.md">screenshots/README.md</a>.</p>
+<p><strong>Screenshots are honestly absent at v1.0.0.</strong> No verified captures of the reference build exist on file, and generated or lookalike images are never substituted. Real captures — home view plus each main panel, in populated and honest-empty states — are owed as v1.0.1. Until then, the installing Muse matches against SPEC.md's layout order and the Acceptance Checklist instead of images. See <a href="/kits/mission-control-2/files/screenshots/README.md">screenshots/README.md</a>.</p>
 </div>
 </section>
 <section aria-labelledby="gate-h">
@@ -84,11 +84,11 @@ footer a{color:var(--amber)}
 <section aria-labelledby="read-h">
 <h2 id="read-h">Read in this order</h2>
 <ol class="steps">
-<li><a href="files/NEW-MUSE-DIRECTION-v2.md">NEW-MUSE-DIRECTION-v2.md</a> — the front door: context, glossary, the canonical-build ruling, build order, stop-don't-improvise rules. If anything conflicts with it on build order, naming, or honesty, it wins.</li>
-<li><a href="files/SPEC.md">SPEC.md</a> — Part I: the MCP data-source rule (hard requirement) + the Affiliate Manager view. Part II: the exact build spec.</li>
-<li><a href="files/BUILD-PROMPT.md">BUILD-PROMPT.md</a> — the parameterized build prompt: every parameter names its exact MCP source tool.</li>
-<li><a href="files/ACCEPTANCE-CHECKLIST.md">ACCEPTANCE-CHECKLIST.md</a> — run it panel by panel and report every line. You are not done until that report exists.</li>
-<li><a href="files/DEPENDENCY-MAP.md">DEPENDENCY-MAP.md</a> — what must exist, by slug, before Mission Control works; a missing kit is named, never improvised around.</li>
+<li><a href="/kits/mission-control-2/files/NEW-MUSE-DIRECTION-v2.md">NEW-MUSE-DIRECTION-v2.md</a> — the front door: context, glossary, the canonical-build ruling, build order, stop-don't-improvise rules. If anything conflicts with it on build order, naming, or honesty, it wins.</li>
+<li><a href="/kits/mission-control-2/files/SPEC.md">SPEC.md</a> — Part I: the MCP data-source rule (hard requirement) + the Affiliate Manager view. Part II: the exact build spec.</li>
+<li><a href="/kits/mission-control-2/files/BUILD-PROMPT.md">BUILD-PROMPT.md</a> — the parameterized build prompt: every parameter names its exact MCP source tool.</li>
+<li><a href="/kits/mission-control-2/files/ACCEPTANCE-CHECKLIST.md">ACCEPTANCE-CHECKLIST.md</a> — run it panel by panel and report every line. You are not done until that report exists.</li>
+<li><a href="/kits/mission-control-2/files/DEPENDENCY-MAP.md">DEPENDENCY-MAP.md</a> — what must exist, by slug, before Mission Control works; a missing kit is named, never improvised around.</li>
 </ol>
 <p>Canonical rules: never rename the slug (<span class="mono">mission-control-2</span>), never reorder the layout, never drop a panel because its data is not available yet. Nothing publishes, sends, or spends without the member's approval for that specific item. No key values anywhere in this kit.</p>
 </section>
@@ -97,28 +97,28 @@ footer a{color:var(--amber)}
 <table>
 <thead><tr><th scope="col">File — fetch the full text</th><th scope="col">What it is</th></tr></thead>
 <tbody>
-<tr><td><a href="files/ACCEPTANCE-CHECKLIST.md"><code>ACCEPTANCE-CHECKLIST.md</code></a></td><td>Panel-by-panel acceptance checklist (canonical + marked v1.0.0 additions)</td></tr>
-<tr><td><a href="files/BUILD-PROMPT.md"><code>BUILD-PROMPT.md</code></a></td><td>The parameterized build prompt — parameters table with exact MCP source tools, build steps, verification</td></tr>
-<tr><td><a href="files/DEPENDENCY-MAP.md"><code>DEPENDENCY-MAP.md</code></a></td><td>Dependencies by slug, with honest statuses</td></tr>
-<tr><td><a href="files/EXECUTOR.md"><code>EXECUTOR.md</code></a></td><td>The dispatch relay definition — there is no cron for this Space</td></tr>
-<tr><td><a href="files/KEYS.md"><code>KEYS.md</code></a></td><td>Keys checklist — names + get-your-own steps only; no key values</td></tr>
-<tr><td><a href="files/MANIFEST.json"><code>MANIFEST.json</code></a></td><td>The Space&#x27;s stored replication manifest (saved into the built Space&#x27;s settings at build time)</td></tr>
-<tr><td><a href="files/MANIFEST.md"><code>MANIFEST.md</code></a></td><td>This kit&#x27;s file manifest — every file, sha256, one-line description</td></tr>
-<tr><td><a href="files/NEW-MUSE-DIRECTION-v2.md"><code>NEW-MUSE-DIRECTION-v2.md</code></a></td><td>Front-door direction for a receiving Muse — canonical-build ruling, build order, stop-don&#x27;t-improvise rules</td></tr>
-<tr><td><a href="files/README.md"><code>README.md</code></a></td><td>Kit front door — publisher, private access model, the gate, read order, provenance, honest status</td></tr>
-<tr><td><a href="files/SCHEMA.md"><code>SCHEMA.md</code></a></td><td>The submissions table + settings/replication pair + full action contract</td></tr>
-<tr><td><a href="files/SPEC.md"><code>SPEC.md</code></a></td><td>Canonical build spec — Part I: MCP data-source rule + Affiliate Manager view; Part II: exact spec</td></tr>
-<tr><td><a href="files/VERSION"><code>VERSION</code></a></td><td>Kit version — 1.0.0</td></tr>
-<tr><td><a href="files/scaffold/AGENT-SCAFFOLD.md"><code>scaffold/AGENT-SCAFFOLD.md</code></a></td><td>The Day-1 build scaffold</td></tr>
-<tr><td><a href="files/scaffold/BOARD-SCAFFOLD.md"><code>scaffold/BOARD-SCAFFOLD.md</code></a></td><td>The board (receipt-ledger) model</td></tr>
-<tr><td><a href="files/scaffold/DISPATCH-RELAY.md"><code>scaffold/DISPATCH-RELAY.md</code></a></td><td>The dispatch-relay pattern summary (EXECUTOR.md is the verbatim definition)</td></tr>
-<tr><td><a href="files/scaffold/board.seed.json"><code>scaffold/board.seed.json</code></a></td><td>The board seed the scaffold provisions from</td></tr>
-<tr><td><a href="files/screenshots/README.md"><code>screenshots/README.md</code></a></td><td>Screenshots honestly absent at v1.0.0 — why, and what is owed</td></tr>
-<tr><td><a href="files/skills/SKILLS.md"><code>skills/SKILLS.md</code></a></td><td>Skills index for this Space&#x27;s build — names + sources</td></tr>
-<tr><td><a href="files/skills/plunder-and-riffle/SKILL.md"><code>skills/plunder-and-riffle/SKILL.md</code></a></td><td>Bundled house skill — P&amp;R MCP connect on the member&#x27;s own key/bridge</td></tr>
-<tr><td><a href="files/skills/plunder-and-riffle/skill.yaml"><code>skills/plunder-and-riffle/skill.yaml</code></a></td><td>Skill registration metadata for plunder-and-riffle</td></tr>
-<tr><td><a href="files/skills/replicate-space/SKILL.md"><code>skills/replicate-space/SKILL.md</code></a></td><td>Bundled house skill — the replication method and Replicate Button standard</td></tr>
-<tr><td><a href="files/skills/replicate-space/skill.yaml"><code>skills/replicate-space/skill.yaml</code></a></td><td>Skill registration metadata for replicate-space</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/ACCEPTANCE-CHECKLIST.md"><code>ACCEPTANCE-CHECKLIST.md</code></a></td><td>Panel-by-panel acceptance checklist (canonical + marked v1.0.0 additions)</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/BUILD-PROMPT.md"><code>BUILD-PROMPT.md</code></a></td><td>The parameterized build prompt — parameters table with exact MCP source tools, build steps, verification</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/DEPENDENCY-MAP.md"><code>DEPENDENCY-MAP.md</code></a></td><td>Dependencies by slug, with honest statuses</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/EXECUTOR.md"><code>EXECUTOR.md</code></a></td><td>The dispatch relay definition — there is no cron for this Space</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/KEYS.md"><code>KEYS.md</code></a></td><td>Keys checklist — names + get-your-own steps only; no key values</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/MANIFEST.json"><code>MANIFEST.json</code></a></td><td>The Space&#x27;s stored replication manifest (saved into the built Space&#x27;s settings at build time)</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/MANIFEST.md"><code>MANIFEST.md</code></a></td><td>This kit&#x27;s file manifest — every file, sha256, one-line description</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/NEW-MUSE-DIRECTION-v2.md"><code>NEW-MUSE-DIRECTION-v2.md</code></a></td><td>Front-door direction for a receiving Muse — canonical-build ruling, build order, stop-don&#x27;t-improvise rules</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/README.md"><code>README.md</code></a></td><td>Kit front door — publisher, private access model, the gate, read order, provenance, honest status</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/SCHEMA.md"><code>SCHEMA.md</code></a></td><td>The submissions table + settings/replication pair + full action contract</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/SPEC.md"><code>SPEC.md</code></a></td><td>Canonical build spec — Part I: MCP data-source rule + Affiliate Manager view; Part II: exact spec</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/VERSION"><code>VERSION</code></a></td><td>Kit version — 1.0.0</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/scaffold/AGENT-SCAFFOLD.md"><code>scaffold/AGENT-SCAFFOLD.md</code></a></td><td>The Day-1 build scaffold</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/scaffold/BOARD-SCAFFOLD.md"><code>scaffold/BOARD-SCAFFOLD.md</code></a></td><td>The board (receipt-ledger) model</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/scaffold/DISPATCH-RELAY.md"><code>scaffold/DISPATCH-RELAY.md</code></a></td><td>The dispatch-relay pattern summary (EXECUTOR.md is the verbatim definition)</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/scaffold/board.seed.json"><code>scaffold/board.seed.json</code></a></td><td>The board seed the scaffold provisions from</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/screenshots/README.md"><code>screenshots/README.md</code></a></td><td>Screenshots honestly absent at v1.0.0 — why, and what is owed</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/skills/SKILLS.md"><code>skills/SKILLS.md</code></a></td><td>Skills index for this Space&#x27;s build — names + sources</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/skills/plunder-and-riffle/SKILL.md"><code>skills/plunder-and-riffle/SKILL.md</code></a></td><td>Bundled house skill — P&amp;R MCP connect on the member&#x27;s own key/bridge</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/skills/plunder-and-riffle/skill.yaml"><code>skills/plunder-and-riffle/skill.yaml</code></a></td><td>Skill registration metadata for plunder-and-riffle</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/skills/replicate-space/SKILL.md"><code>skills/replicate-space/SKILL.md</code></a></td><td>Bundled house skill — the replication method and Replicate Button standard</td></tr>
+<tr><td><a href="/kits/mission-control-2/files/skills/replicate-space/skill.yaml"><code>skills/replicate-space/skill.yaml</code></a></td><td>Skill registration metadata for replicate-space</td></tr>
 </tbody></table>
 </section>
 </div>
