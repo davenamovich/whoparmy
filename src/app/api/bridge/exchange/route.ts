@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BRIDGE_TOKEN_TTL_MS, BridgeError, exchangeBridgeCode } from "@/lib/muse-bridge";
+import { BridgeError, exchangeBridgeCode } from "@/lib/muse-bridge";
 import { captureServerEvent } from "@/lib/posthog-events.server";
 import { db } from "@/lib/db";
 
@@ -7,11 +7,12 @@ export const runtime = "nodejs";
 
 /**
  * POST /api/bridge/exchange { code } — the member's Muse trades the
- * one-time bridge code for the 7-day bridge token. This is the ONLY
+ * one-time bridge code for the permanent bridge token (it never dies
+ * by time; the member revokes it from /bridge-code). This is the ONLY
  * response in the app that carries a bridge token, and it carries it
  * once, to the agent the member pasted the code to. The token is not a
  * P&R key: it spends nothing outside /api/bridge/mcp's allowlist and
- * budget, and the member can revoke it from /muse-week at any time.
+ * budget.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -25,8 +26,10 @@ export async function POST(req: NextRequest) {
       {
         bridge_token: out.token,
         token_type: "Bearer",
-        expires_in: Math.floor(BRIDGE_TOKEN_TTL_MS / 1000),
-        expires_at: out.expiresAt,
+        // Permanent token (Dave, 2026-12-02): no time expiry to
+        // report — it lives until the member revokes it.
+        expires_in: null,
+        expires_at: null,
         budget_credits: out.budgetCredits,
         // Week tokens keep the historical "connected" label; a clips
         // token says what it is. `purpose` carries the raw scope for

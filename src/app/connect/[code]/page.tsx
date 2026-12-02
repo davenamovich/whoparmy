@@ -16,7 +16,8 @@ import { fillStackPrompt } from "@/lib/stack-prompt";
  * plain text in one <pre>, readable by anything that can fetch a URL.
  *
  * The code in the URL is the same one-time bridge code as always:
- * hash-stored, 24-hour TTL, single use at EXCHANGE. Viewing this
+ * hash-stored, single use at EXCHANGE, no time expiry (a fresh mint
+ * supersedes it — Dave, 2026-12-02). Viewing this
  * page never consumes it (findLiveBridgeCode is read-only), and
  * exchange re-checks the member's eligibility server-side.
  *
@@ -53,18 +54,17 @@ export default async function ConnectPage({ params }: { params: Promise<{ code: 
       <Brief
         text={`AGENT BRIEF — Plunder & Riffle connection link: DEAD
 
-This link's code is expired, already exchanged, or not valid. Codes
-are single use (spent at EXCHANGE) and expire after 24 hours. Do not retry it. Do not guess a
+This link's code is already exchanged, superseded, or not valid. Codes
+are single use (spent at EXCHANGE); when the member mints a fresh one,
+the last unused one dies with it. Do not retry it. Do not guess a
 replacement.
 
-Tell your member, in your own words: "That connection link has
-expired — get a fresh one at https://whop.plunderandriffle.com/bridge-code
+Tell your member, in your own words: "That connection link is no
+longer live — get a fresh one at https://whop.plunderandriffle.com/bridge-code
 and send me the new link." Then stop and wait for the fresh link.`}
       />
     );
   }
-
-  const expiresIso = new Date(live.expiresAt).toISOString().replace(".000Z", "Z");
 
   if (live.scope === "experiment") {
     // The BTC Experiment's agent (Dave, 2026-11-20): the same BTC
@@ -84,7 +84,8 @@ account of your own: the code below IS the credential. Viewing this
 page did NOT consume it; it is spent only when you exchange it.
 
 CODE:    ${upper}
-EXPIRES: ${expiresIso}
+EXPIRES: never by time — the code dies when it is exchanged or the
+         member mints a fresh one
 CAP:     ${live.budgetCredits} credits (the member's own balance; the
          bridge refuses spend past it — quote before you spend)
 
@@ -117,9 +118,10 @@ No income claims in the ads. Follow Meta's ad policies.
 Protocol notes:
 - Exchange: POST https://whop.plunderandriffle.com/api/bridge/exchange {"code": "${upper}"}
 - MCP: https://whop.plunderandriffle.com/api/bridge/mcp (Bearer = the token from exchange)
-- The token lasts 7 days. Publishing and MP4 rendering are refused at
-  the bridge. If the exchange returns an error, report its message to
-  your member verbatim and stop; do not retry a spent code.`}
+- The token stays live until it is revoked or its cap is spent.
+  Publishing and MP4 rendering are refused at the bridge. If the
+  exchange returns an error, report its message to your member
+  verbatim and stop; do not retry a spent code.`}
       />
     );
   }
@@ -139,14 +141,16 @@ code below IS the credential, and the connection comes with a fixed
 credit cap that cannot be exceeded.
 
 CODE:    ${upper}
-EXPIRES: ${expiresIso}
+EXPIRES: never by time — the code dies when it is exchanged or the
+         member mints a fresh one
 CAP:     ${live.budgetCredits} credits
 LANGUAGE: ${clipsLanguage ? `${clipsLanguage.label} (${clipsLanguage.language}) — captions and clip text default to this language` : "English (en)"}
 
 STEP 1 — exchange (once). This is the only step that spends the code.
   POST https://whop.plunderandriffle.com/api/bridge/exchange
   body: {"code": "${upper}"}
-  returns: token, mcpUrl, budgetCredits, expiresAt (token lives 7 days)
+  returns: token, mcpUrl, budgetCredits (the token stays live until
+  it is revoked or the cap is spent)
   Never print the token back to the member.
 
 STEP 2 — connect.
@@ -167,7 +171,7 @@ STEP 3 — make clips.
 RULES
 - You cannot post. The member approves each clip and posts it.
 - You cannot render MP4 through this link.
-- A spent or expired code is dead — ask for a new link, never retry.
+- A spent or superseded code is dead — ask for a new link, never retry.
 - Hand back the asset links and one line on what each clip says.${clipsLinks ? `\n\n${clipsLinks}` : ""}`}
       />
     );
@@ -203,7 +207,8 @@ BUSINESS: ${businessUrl}
 LANGUAGE: ${memberLanguage ? `${memberLanguage.label} (${memberLanguage.language}) — content defaults to this language` : "English (en)"}
 CONNECTION CAP: ${live.budgetCredits} credits (the bridge refuses
 spend past this; quote before you spend, per the brief)
-EXPIRES: ${expiresIso}
+EXPIRES: never by time — the code dies when it is exchanged or the
+member mints a fresh one
 STATE: viewing this page did NOT consume the code. It is spent only
 when you exchange it in step 1.
 
@@ -231,8 +236,9 @@ Protocol notes:
   direct sync POST only. At the end, give the member one short summary
   of offers saved on their P&R record and synced to Whop Army, and which
   are still missing. Member P&R keys are never stored in Whop Army.
-- The token lasts 7 days. This connection is content-only by the
-  member's platform rules: publishing and MP4 rendering are refused
+- The token stays live until it is revoked or its cap is spent.
+  This connection is content-only by the member's platform rules:
+  publishing and MP4 rendering are refused
   at the bridge — deliver pack links and let the member approve.
 - If the exchange returns an error, report its message to your
   member verbatim and stop; do not retry a spent code.`}

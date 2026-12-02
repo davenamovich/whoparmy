@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isDesignatedOperator } from "@/lib/auth";
-import { EXPERIMENT_GENERATING_COSTS, codeTtlMsForScope } from "@/lib/experiment-scope";
+import { EXPERIMENT_GENERATING_COSTS } from "@/lib/experiment-scope";
 import { BRIDGE_FREE_TOOLS, bridgeToolAllowedByTables, filterBridgeTools, withMissingBridgeTools } from "@/lib/bridge-tool-policy";
 export { BRIDGE_FREE_TOOLS } from "@/lib/bridge-tool-policy";
 import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byok";
@@ -61,8 +61,11 @@ export type { BridgeByokView } from "@/lib/bridge-byok";
  * - The derived agent key is fetched server-to-server, cached in memory
  *   only, NEVER written to the database, NEVER returned to a browser or
  *   to the member's Muse. The only credential the agent holds is the
- *   bridge token (prb_…), stored here as a SHA-256 hash, revocable,
- *   dead after 7 days (one pairing funds one week — Dave, 2026-11-17).
+ *   bridge token (prb_…), stored here as a SHA-256 hash, revocable —
+ *   and permanent: bridge credentials never die by time, for member
+ *   and demo connections alike (Dave, 2026-12-02, Option 1; supersedes
+ *   the 7-day token of 2026-11-17). Revocation is the only kill switch;
+ *   a demo token's budget cap still binds exactly as before.
  * - The token carries ONE approved budget (the week quote). Generating
  *   calls reserve their list cost against it before they run and settle
  *   at the engine's actual charge (balance delta) after; a failed call
@@ -83,8 +86,17 @@ export function bridgeSharedKey(): string | null {
 }
 
 export const BRIDGE_TOKEN_PREFIX = "prb_";
-export const BRIDGE_TOKEN_TTL_MS = 7 * 24 * 60 * 60_000; // one pairing = one week
-export const BRIDGE_CODE_TTL_MS = 24 * 60 * 60_000; // 24 hours to paste (Dave, 2026-11-23; was 15 minutes)
+/**
+ * Bridge credentials never die by time (Dave, 2026-12-02, Option 1):
+ * a code lives until it is used or superseded by a fresh mint, and a
+ * token lives until the member revokes it. The expiresAt columns on
+ * BridgeCode/BridgeToken are non-nullable, so minting writes this
+ * far-future sentinel and every verification path ignores the field.
+ */
+export const BRIDGE_PERMANENT_EXPIRES_AT = new Date(Date.UTC(9999, 11, 31, 23, 59, 59));
+export function bridgePermanentExpiry(): Date {
+  return new Date(BRIDGE_PERMANENT_EXPIRES_AT.getTime());
+}
 /** The week at list prices: 7 × create_demo_pack (115). The member sees
  *  this number and the bot-quoted balance before anything spends. */
 export const WEEK_BUDGET_CREDITS = 7 * 115;
@@ -149,7 +161,7 @@ export function assertBridgeEligible(user: Pick<User, "plan" | "whopId" | "whopU
 
 // "experiment" is the BTC Experiment's agent connection (Dave,
 // 2026-11-20, lib/experiment-scope.ts): any plan with a saved DH
-// Media link, on the member's own balance, 24-hour code.
+// Media link, on the member's own balance, permanent code.
 export type BridgeScope = "week" | "clips" | "experiment";
 
 export function normalizeScope(raw: unknown): BridgeScope {
@@ -566,9 +578,10 @@ export async function mintBridgeCode(
   const budget =
     Math.max(0, Math.min(MAX_BUDGET_CREDITS, Number.isFinite(truncated) ? truncated : 0));
   const code = newBridgeCode();
-  // 24 hours for every scope (Dave, 2026-11-23; experiment codes were already 24h, 2026-11-20),
-  // so a code survives the member setting up their agent.
-  const expiresAt = new Date(Date.now() + codeTtlMsForScope(scope));
+  // Codes never die by time (Dave, 2026-12-02): a code lives until it
+  // is exchanged or the fresh mint below supersedes it. The sentinel
+  // fills the non-nullable expiresAt column; nothing reads it back.
+  const expiresAt = bridgePermanentExpiry();
   // A fresh code retires every unused one before it: only one live code
   // per member (across BOTH scopes), so a code left on an old page can
   // never be exchanged. Retire + create run in ONE transaction: two
@@ -587,15 +600,11 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
   if (!row || row.usedAt) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
   const scope = scopeFromStored(row.scope);
   if (!scope) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
-  if (row.expiresAt.getTime() <= Date.now()) {
-    const where = scope === "clips" ? "in the Clip Factory" : scope === "experiment" ? "at www.plunderandriffle.com/bridge" : "on /bridge-code";
-    throw new BridgeError(400, "BAD_CODE", `That bridge code expired. Generate a fresh one ${where}.`);
-  }
   // Eligibility is re-checked at exchange, PER SCOPE: a member
   // downgraded after minting holds a week code that no longer opens
   // the offer; a clips code re-checks the linked-account test instead
   // (plan never enters it). The code is NOT consumed by this refusal —
-  // it works again if eligibility returns inside its 24 hours.
+  // it works again if eligibility returns (codes never die by time).
   const owner = await db.user.findUnique({ where: { id: row.userId } });
   if (!owner) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
   if (scope === "clips") assertClipsEligible(owner);
@@ -606,7 +615,7 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
   // without issuing a token. A raced double exchange fails the
   // conditional claim and rolls the whole exchange back.
   const token = BRIDGE_TOKEN_PREFIX + randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + BRIDGE_TOKEN_TTL_MS);
+  const expiresAt = bridgePermanentExpiry();
   await db.$transaction(async (tx) => {
     const claimed = await tx.bridgeCode.updateMany({
       where: { id: row.id, usedAt: null },
@@ -621,11 +630,13 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
 }
 
 /**
- * Look up a live (unused, unexpired) bridge code WITHOUT consuming
- * it — the /connect/[code] agent-link page renders from this.
- * Viewing never burns the code; only exchangeBridgeCode claims it,
- * and exchange re-checks eligibility per scope. Returns null for
- * unknown, used, or expired codes alike (no oracle about which).
+ * Look up a live (unused) bridge code WITHOUT consuming it — the
+ * /connect/[code] agent-link page renders from this. Viewing never
+ * burns the code; only exchangeBridgeCode claims it, and exchange
+ * re-checks eligibility per scope. Codes never die by time, so an
+ * unused code is live until it is exchanged or superseded by a fresh
+ * mint. Returns null for unknown or used codes alike (no oracle
+ * about which).
  */
 export async function findLiveBridgeCode(
   rawCode: string,
@@ -633,7 +644,7 @@ export async function findLiveBridgeCode(
   const code = (rawCode ?? "").trim().toUpperCase();
   if (!code) return null;
   const row = await db.bridgeCode.findUnique({ where: { codeHash: sha256(code) }, include: { user: true } });
-  if (!row || row.usedAt || row.expiresAt.getTime() <= Date.now()) return null;
+  if (!row || row.usedAt) return null;
   const scope = scopeFromStored(row.scope);
   if (!scope) return null;
   return {
@@ -656,7 +667,10 @@ export interface BridgeSession {
 export async function verifyBridgeToken(raw: string | null): Promise<BridgeSession | null> {
   if (!raw || !raw.startsWith(BRIDGE_TOKEN_PREFIX)) return null;
   const row = await db.bridgeToken.findUnique({ where: { tokenHash: sha256(raw) }, include: { user: true } });
-  if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()) return null;
+  // Tokens never die by time (Dave, 2026-12-02): revocation is the
+  // only way a stored token stops verifying. expiresAt is the
+  // permanent sentinel and is deliberately not consulted.
+  if (!row || row.revokedAt) return null;
   const scope = scopeFromStored(row.scope);
   if (!scope) return null; // unknown stored scope: not a usable token
   await db.bridgeToken.update({ where: { id: row.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
@@ -786,7 +800,7 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
     const now = Date.now();
     const reservation = await db.$transaction(async (tx) => {
       const tok = await tx.bridgeToken.findUnique({ where: { id: session.tokenId } });
-      if (!tok || tok.revokedAt || tok.expiresAt.getTime() <= now) return { ok: false as const, dead: true, spent: 0 };
+      if (!tok || tok.revokedAt) return { ok: false as const, dead: true, spent: 0 };
       let pending = tok.pendingCredits;
       let pendingSince = tok.pendingSince;
       if (pending > 0 && pendingSince && now - pendingSince.getTime() > RESERVATION_STALE_MS) {
@@ -804,7 +818,7 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
     });
     if (!reservation.ok) {
       if (reservation.dead) {
-        return toolError("This bridge connection has expired or been revoked. Nothing was charged. The member can open a fresh connection in Whoparmy.");
+        return toolError("This bridge connection has been revoked. Nothing was charged. The member can open a fresh connection in Whoparmy.");
       }
       return toolError(
         session.scope === "clips"
@@ -946,7 +960,7 @@ export async function getBridgeAccountView(user: User): Promise<BridgeAccountVie
       budgetCredits: t.budgetCredits,
       spentCredits: t.spentCredits,
       expiresAt: t.expiresAt,
-      active: !t.revokedAt && t.expiresAt.getTime() > Date.now(),
+      active: !t.revokedAt,
       scope: normalizeScope(t.scope),
     })),
     weekBudgetCredits: WEEK_BUDGET_CREDITS,

@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   const bearer = /^Bearer\s+(\S+)$/i.exec((req.headers.get("authorization") ?? "").trim())?.[1];
   const credential = bearer ? await verifyBridgeToken(bearer) : null;
-  if (!credential) return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
+  if (!credential) return NextResponse.json({ error: "Invalid or revoked bridge token." }, { status: 401 });
   const userId = credential.user.id;
   const raw = await req.text();
   let body: { date?: unknown } = {};

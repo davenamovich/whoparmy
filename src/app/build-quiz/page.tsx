@@ -618,8 +618,8 @@ export default function BuildPage() {
                             Bridge code: <span data-ph-mask className="font-mono font-bold">{created.bridgeCode}</span>
                             <br />
                             <span className="text-muted-foreground">
-                              Connect link: <span className="font-mono">{created.connectLink}</span> — 7 days, on your
-                              own credits, content-only.
+                              Connect link: <span className="font-mono">{created.connectLink}</span> — permanent
+                              until you revoke it, on your own credits, content-only.
                             </span>
                           </p>
                         ) : (

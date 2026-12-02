@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     const bearer = bearerOf(req);
     const credential = bearer ? await verifyBridgeToken(bearer) : null;
     if (!credential) {
-      return NextResponse.json({ error: "Invalid or expired bridge token." }, { status: 401 });
+      return NextResponse.json({ error: "Invalid or revoked bridge token." }, { status: 401 });
     }
     const userId = credential.user.id;
 

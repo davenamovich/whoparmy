@@ -16,7 +16,15 @@ import { readStashedGift, stashGiftFromUrl } from "@/lib/ref-stash";
 
 type Session = { connected: boolean; user?: { name?: string | null; whopUsername?: string | null } };
 
+type TokenRow = { id: string; budgetCredits: number; spentCredits: number; active: boolean; scope: string };
+
 const ENDPOINT = "https://www.plunderandriffle.com/api/bridge/mcp";
+
+function scopeLabel(scope: string): string {
+  if (scope === "clips") return "Clip Factory connection";
+  if (scope === "experiment") return "Experiment connection";
+  return "Content connection";
+}
 
 export default function BridgeCodePage() {
   const [session, setSession] = useState<Session | null>(null);
@@ -25,6 +33,8 @@ export default function BridgeCodePage() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tokens, setTokens] = useState<TokenRow[] | null>(null);
+  const [revoking, setRevoking] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -75,6 +85,43 @@ export default function BridgeCodePage() {
       setBusy(false);
     }
   }, []);
+
+  // The member's live bridge connections (budgets + spend only — the
+  // account API never returns a token value). Revoking is the only
+  // way a connection dies; tokens never expire by time.
+  const loadTokens = useCallback(async () => {
+    try {
+      const res = await fetch("/api/bridge/account");
+      if (!res.ok) return;
+      const json = (await res.json()) as { account?: { tokens?: TokenRow[] } };
+      if (json.account?.tokens) setTokens(json.account.tokens);
+    } catch {
+      // The connections list is a bonus surface; the code flow stands alone.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (session?.connected) void loadTokens();
+  }, [session?.connected, loadTokens]);
+
+  const revoke = useCallback(
+    async (tokenId: string) => {
+      setRevoking(tokenId);
+      try {
+        await fetch("/api/bridge/revoke", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tokenId }),
+        });
+      } catch {
+        // The refetch below shows the truth either way.
+      } finally {
+        setRevoking(null);
+        void loadTokens();
+      }
+    },
+    [loadTokens],
+  );
 
   const copy = useCallback(async (what: string, value: string) => {
     try {
@@ -156,12 +203,43 @@ export default function BridgeCodePage() {
                   {copied === "code" ? "Copied" : "Copy code only"}
                 </button>
                 <p className="mt-3 text-[12px] leading-relaxed text-[#6e6e73]">
-                  Works once, expires in 24 hours. Endpoint: <span className="font-mono">{ENDPOINT}</span>
+                  Works once. The connection it creates is permanent — it stays live until you revoke it
+                  below. Endpoint: <span className="font-mono">{ENDPOINT}</span>
                 </p>
               </div>
             )}
 
             {error ? <p className="mt-4 text-[13px] text-red-700">{error}</p> : null}
+
+            {tokens && tokens.length > 0 ? (
+              <div className="mt-8 rounded-2xl border border-[#d2d2d7] bg-white p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                  Your connections
+                </p>
+                <ul className="mt-3 space-y-3">
+                  {tokens.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[14px] font-semibold text-[#1d1d1f]">{scopeLabel(t.scope)}</p>
+                        <p className="text-[12px] leading-relaxed text-[#6e6e73]">
+                          {t.spentCredits} of {t.budgetCredits} credits used ·{" "}
+                          {t.active ? "Live — stays live until you revoke it" : "Revoked"}
+                        </p>
+                      </div>
+                      {t.active ? (
+                        <button
+                          onClick={() => void revoke(t.id)}
+                          disabled={revoking === t.id}
+                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[#d2d2d7] px-4 text-[13px] font-semibold text-[#1d1d1f] transition hover:border-red-700 hover:text-red-700 disabled:opacity-50"
+                        >
+                          {revoking === t.id ? "Revoking…" : "Revoke"}
+                        </button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
             <ul className="mt-8 space-y-2 text-[14px] text-[#6e6e73]">
               <li>Your Muse asks four questions — what you sell, your market, your listings, your goal.</li>

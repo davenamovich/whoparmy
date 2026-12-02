@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   const session = await verifyBridgeToken(token);
   if (!session) {
-    return rpcError(id, -32001, "Bridge token missing, expired or revoked. The member generates a fresh pairing code on /bridge-code and the agent exchanges it again.", 401);
+    return rpcError(id, -32001, "Bridge token missing or revoked. If it was revoked, the member generates a fresh pairing code on /bridge-code and the agent exchanges it again.", 401);
   }
 
   if (method === "tools/list") return rpcResult(id, { tools: SUPPORT_TOOLS });

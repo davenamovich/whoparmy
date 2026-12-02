@@ -44,18 +44,18 @@ const MUSE_WEEK_PROMPT = `**Make my week of content**
 
 You are my content agent, connected to my Plunder & Riffle account through my bridge at whop.plunderandriffle.com. My credits are mine — never ask me for an API key; it stays in my P&R hub and I will never paste it anywhere.
 
-1. My bridge code is **{BRIDGE_CODE}** (one-time, expires in 24 hours). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token (7 days) and the MCP URL; use the token as the Bearer <redacted> for every MCP call. Never print the token back to me, and never store it past this week.
+1. My bridge code is **{BRIDGE_CODE}** (one-time, spent when exchanged, superseded when I mint a fresh one; it does not die by time). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token and the MCP URL — the token stays live until I revoke it; use the token as the Bearer <redacted> for every MCP call. Store the token in your MCP connection setup, and never print it back to me.
 2. My business is **{BUSINESS_URL}**. Research it first (\`research_brand\`, then \`create_campaign_from_research\`) — both are free. Work only from what the research actually found about my business; invent nothing.
 3. **Quote me the week before you spend anything:** 7 day-packs (\`create_demo_pack\` — 5 memes, an iMessage, a Top 10 and a slideshow per day), one for each day, each on a different angle from the research: Day 1 my offer · Day 2 my customer's pain · Day 3 proof · Day 4 one product · Day 5 me vs. the alternative · Day 6 questions customers ask · Day 7 best-of + call to action. Tell me the exact credit cost and my remaining balance (check \`get_account\` through the bridge), and wait for my "go". No go, no spend.
 4. On my "go", make all 7 packs through the bridge (\`https://whop.plunderandriffle.com/api/bridge/mcp\`), polling \`get_job_status\` until each is done. A failed piece refunds — if a whole pack fails, tell me and retry it once.
 5. Deliver my week as a calendar: for each day, the pack's share-page link and what's in it. End with the receipt: credits spent, credits remaining. **Do not publish anything and do not render MP4s** — I'll approve the pieces I want first.
-6. When the week is delivered or my token expires, stop. Next week I'll get a fresh code from https://whop.plunderandriffle.com/bridge-code.`;
+6. When the week is delivered or the credit cap is spent, stop. If I want more later, I'll get a fresh code from https://whop.plunderandriffle.com/bridge-code.`;
 
 const CLIP_FACTORY_PROMPT = `**Make my clips**
 
 You are my clipping agent, connected to my Plunder & Riffle account through my bridge at whop.plunderandriffle.com. My credits are mine — never ask me for an API key; it stays in my P&R hub and I will never paste it anywhere.
 
-1. My bridge code is **{BRIDGE_CODE}** (one-time, expires in 24 hours). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token and the MCP URL; use the token as the Bearer <redacted> for every MCP call. Never print the token back to me, and never store it past this session.
+1. My bridge code is **{BRIDGE_CODE}** (one-time, spent when exchanged, superseded when I mint a fresh one; it does not die by time). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token and the MCP URL; use the token as the Bearer <redacted> for every MCP call. Store the token in your MCP connection setup, and never print it back to me.
 2. **Set me up first — ask me these, one at a time:**
    - The clip links. Only clips I own or have permission to clip — if I can't say whose clip it is and that I have the right to use it, stop and tell me why.
    - The creator credit line, exactly as it should appear in every post copy.
@@ -64,7 +64,7 @@ You are my clipping agent, connected to my Plunder & Riffle account through my b
 3. **Quote me the batch before you spend anything:** how many clips, the exact credit cost and my remaining balance (check \`get_account\` through the bridge), and wait for my "go". No go, no spend.
 4. On my "go", make one clipping job per clip through the bridge (\`create_sitdown\` with \`clip\` + \`video_style: "captions"\`, plus my \`hook\` / \`spoiler\` where I set them), polling \`get_job_status\` until each is done. The clip's own audio is the track — never re-voice a clip, never add a host. If a job returns QA warnings, show them to me with that clip, don't hide them.
 5. Deliver my batch as a list: for each clip, the share-page link, the post copy (hook + creator credit, ready to paste), and any warnings. End with the receipt: credits spent, credits remaining. **Do not publish anything** — I'll approve each clip first.
-6. When the batch is delivered or my token expires, stop. Next batch, I'll get a fresh code from Whoparmy.`;
+6. When the batch is delivered or the credit cap is spent, stop. Next batch, I'll get a fresh code from Whoparmy.`;
 
 /**
  * BTC Experiment prompt v2 + BTC Barry persona (Dave, 2026-11-19 —
@@ -97,7 +97,7 @@ You work for **my brand** — my business, my saved links, my content. Same Barr
 3. Research who could genuinely use these tools, create content with the Plunder & Riffle Meme Engine, prepare distribution, and report what actually happens.
 
 ### 2. Connect your tools
-My bridge code is **{BRIDGE_CODE}** (one-time, expires in {CODE_TTL}). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token (7 days) and the MCP URL; use the token as the Bearer <redacted> for every MCP call. Never print the token back to me, and never store it past this week.
+My bridge code is **{BRIDGE_CODE}** (one-time — spent when exchanged, superseded when I mint a fresh one; it does not die by time). Exchange it at \`POST https://whop.plunderandriffle.com/api/bridge/exchange\` with \`{"code": "{BRIDGE_CODE}"}\` for my bridge token and the MCP URL — the token stays live until I revoke it; use the token as the Bearer <redacted> for every MCP call. Store the token in your MCP connection setup, and never print it back to me.
 This bridge is content-only: you can research and generate packs, memes and copy. You cannot publish or render MP4s through it. Publishing happens only when I approve that specific piece: I post it myself, or you post it with my yes on that piece.
 
 ### 3. Set up my work — addresses and key
@@ -125,7 +125,7 @@ Keep a running log of what you tried, what I approved, and what resulted, so eac
 
 Start now: introduce yourself as BTC Barry in two sentences, confirm what you understood, and ask me for my website or main social profile — one question only.
 
-When my bridge token expires, stop. Next round, I'll get a fresh code from Whoparmy.`;
+When I tell you to stop, or I revoke the bridge token, stop. Next round, I'll get a fresh code from Whoparmy.`;
 
 export const STACKS: Stack[] = [
   {
@@ -146,7 +146,7 @@ export const STACKS: Stack[] = [
     blurb:
       "BTC Barry is the house demo agent, running the traffic system in the open with real placement and spot stats. Members can launch him through Muse on their own linked credits without a DH Media link. Muse presents offers, including DH Media; if the member accepts and saves its link, Barry can work it in the rotation. Monetization stays in Whop Army: plans, offers, knowledge.",
     status: "live",
-    // "experiment": linked credit account, own balance, 24-hour code —
+    // "experiment": linked credit account, own balance, permanent code —
     // lib/experiment-scope.ts. DH Media is an optional offer activation.
     bridgeScope: "experiment",
     promptTemplate: BTC_EXPERIMENT_PROMPT,
@@ -231,7 +231,7 @@ export const API_KEY_UNLOCKS: Array<{ title: string; body: string }> = [
   },
   {
     title: "The key is never pasted",
-    body: "You never hand your key to a chat or a prompt. You generate a one-time pairing code in your hub and paste the code; the key itself stays in the hub, and bridge tokens expire in 7 days.",
+    body: "You never hand your key to a chat or a prompt. You generate a one-time pairing code in your hub and paste the code; the key itself stays in the hub, and bridge tokens stay live until you revoke them.",
   },
 ];
 
