@@ -504,6 +504,7 @@ model GiftInvite {
   accountLabel   String // which Starimg account the sub-key lives on
   status         String   @default("draft") // draft | ready | handed_over | exhausted | revoked
   notes          String?
+  spaceSlug      String? // Space this invite includes free access to (records intent only; granted at handover via grant_space_access)
   createdById    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

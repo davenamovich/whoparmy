@@ -176,7 +176,18 @@ function MuseStartCard() {
       )}
       <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed">
         <li>Copy the code above.</li>
-        <li>Create your Muse account — you can sign up with any email account you already have.</li>
+        <li>
+          Download the Muse app —{" "}
+          <a className="underline" href="https://apps.apple.com/us/app/muse-from-meta/id6760173601" target="_blank" rel="noreferrer">
+            App Store
+          </a>{" "}
+          or{" "}
+          <a className="underline" href="https://play.google.com/store/apps/details?id=com.facebook.aura" target="_blank" rel="noreferrer">
+            Google Play
+          </a>{" "}
+          (publisher: Meta Platforms, Inc.), or use muse.ai on a computer — then create your account; you can sign
+          up with any email account you already have.
+        </li>
         <li>
           Redeem the code within 48 hours of joining: on mobile, Settings &gt; Redeem token; on the web, Settings
           &gt; General &gt; Usage &gt; Redeem invite code. You each get 1 billion Muse tokens.
@@ -187,6 +198,16 @@ function MuseStartCard() {
         <Button asChild>
           <a href="https://muse.ai" target="_blank" rel="noreferrer">
             Create your Muse account <ArrowRight className="h-4 w-4 ml-1.5" />
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <a href="https://apps.apple.com/us/app/muse-from-meta/id6760173601" target="_blank" rel="noreferrer">
+            Download on the App Store
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <a href="https://play.google.com/store/apps/details?id=com.facebook.aura" target="_blank" rel="noreferrer">
+            Get it on Google Play
           </a>
         </Button>
         <Button asChild variant="outline">

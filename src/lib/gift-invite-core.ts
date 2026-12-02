@@ -35,7 +35,18 @@ export interface GiftInviteInput {
   keyName: string;
   accountLabel: string;
   notes: string | null;
+  /** Optional Space this invite includes free access to (Dave, 2026-12-02).
+   *  The invite only RECORDS and communicates it — the entitlement itself
+   *  lands at handover when Muse runs the engine's grant_space_access. */
+  spaceSlug: string | null;
 }
+
+/** A plausible Space slug: lowercase letters/numbers joined by hyphens. */
+const SPACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Official Muse download links (verified live 2026-12-02). */
+export const MUSE_APP_STORE_URL = "https://apps.apple.com/us/app/muse-from-meta/id6760173601";
+export const MUSE_GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.facebook.aura";
 
 export type ValidationResult = { ok: true; value: GiftInviteInput } | { ok: false; error: string };
 
@@ -83,6 +94,15 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
   const notes = str(b.notes);
   if (notes.length > 500) return { ok: false, error: "Notes are too long (max 500)." };
 
+  let spaceSlug: string | null = null;
+  const spaceRaw = str(b.spaceSlug);
+  if (spaceRaw) {
+    if (spaceRaw.length > 60 || !SPACE_SLUG_RE.test(spaceRaw)) {
+      return { ok: false, error: "Space slug must be lowercase letters, numbers, and hyphens (max 60)." };
+    }
+    spaceSlug = spaceRaw;
+  }
+
   return {
     ok: true,
     value: {
@@ -93,6 +113,7 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
       keyName,
       accountLabel,
       notes: notes || null,
+      spaceSlug,
     },
   };
 }
@@ -117,6 +138,9 @@ export interface GiftInviteRow {
   accountLabel: string;
   status: string;
   notes: string | null;
+  /** Optional on the row shape so rows read through a client generated
+   *  before the column shipped still serialize (as null). */
+  spaceSlug?: string | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -139,6 +163,7 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     accountLabel: row.accountLabel,
     status: row.status,
     notes: row.notes,
+    spaceSlug: row.spaceSlug ?? null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -146,7 +171,23 @@ export function serializeGiftInvite(row: GiftInviteRow) {
 }
 
 /** The copyable invite note an operator hands to a recipient manually.
- *  Carries the invite code + tier only — no key material, ever. */
-export function giftInviteNote(invite: { code: string; tier: string; tokenCap: number }): string {
-  return `Plunder & Riffle gift invite ${invite.code} — ${invite.tokenCap.toLocaleString("en-US")} Starimg tokens for builds in your Muse. Your Muse will set it up with you during onboarding; your key is saved securely at handover, never shared in chat.`;
+ *  Carries the invite code + tier only — no key material, ever. The Get
+ *  Muse front door rides along (Dave, 2026-12-02): the official download
+ *  links and the redeem instruction — Muse only accepts an invite code
+ *  in the first 48 hours after joining, and the operator gives the
+ *  recipient their Muse code with this invite. When the invite includes
+ *  a free Space, the note says so; the entitlement itself is granted at
+ *  handover via the engine's grant_space_access, never by this note. */
+export function giftInviteNote(invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null }): string {
+  const lines = [
+    `Plunder & Riffle gift invite ${invite.code} — ${invite.tokenCap.toLocaleString("en-US")} Starimg tokens for builds in your Muse. Your Muse will set it up with you during onboarding; your key is saved securely at handover, never shared in chat.`,
+    `First — get Muse (free, publisher: Meta Platforms, Inc.): iPhone/iPad ${MUSE_APP_STORE_URL} · Android ${MUSE_GOOGLE_PLAY_URL} · on a computer, muse.ai.`,
+    `Then sign up and enter my Muse code right away — I'll give you the code with this invite. In the Muse app: Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up, so do it the same day.`,
+  ];
+  if (invite.spaceSlug) {
+    lines.push(
+      `This invite also includes free access to ${invite.spaceSlug} — when you connect, your Muse will find it in your Spaces, no purchase needed.`,
+    );
+  }
+  return lines.join("\n");
 }

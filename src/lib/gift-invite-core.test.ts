@@ -46,6 +46,24 @@ describe("validateGiftInviteInput", () => {
     assert.equal(validateGiftInviteInput({ ...base, recipientEmail: "not-an-email" }).ok, false);
   });
 
+  it("accepts an optional space slug and defaults it to null", () => {
+    const withSpace = validateGiftInviteInput({ ...base, spaceSlug: "super-muse-studios" });
+    assert.equal(withSpace.ok, true);
+    if (withSpace.ok) assert.equal(withSpace.value.spaceSlug, "super-muse-studios");
+    const without = validateGiftInviteInput(base);
+    assert.equal(without.ok, true);
+    if (without.ok) assert.equal(without.value.spaceSlug, null);
+    const blank = validateGiftInviteInput({ ...base, spaceSlug: "  " });
+    assert.equal(blank.ok, true);
+    if (blank.ok) assert.equal(blank.value.spaceSlug, null);
+  });
+
+  it("rejects a malformed space slug", () => {
+    for (const bad of ["Super Muse", "super_muse", "-leading", "trailing-", "a".repeat(61), "slug/with/slash"]) {
+      assert.equal(validateGiftInviteInput({ ...base, spaceSlug: bad }).ok, false, bad);
+    }
+  });
+
   it("REJECTS any payload carrying a raw key value field — references only, by design", () => {
     for (const field of ["apiKey", "keyValue", "secret", "rawKey"]) {
       const r = validateGiftInviteInput({ ...base, [field]: "FAKE-KEY-VALUE-FOR-TEST" });
@@ -78,6 +96,7 @@ const row: GiftInviteRow = {
   accountLabel: "Muse-email Starimg account",
   status: "draft",
   notes: null,
+  spaceSlug: null,
   createdById: "op_1",
   createdAt: new Date("2026-11-27T07:00:00Z"),
   updatedAt: new Date("2026-11-27T07:00:00Z"),
@@ -93,6 +112,11 @@ describe("serializeGiftInvite", () => {
       assert.doesNotMatch(k, /apiKey|keyValue|secret|rawKey/i, `serialized invite must not carry ${k}`);
     }
   });
+
+  it("carries the included free Space slug (and tolerates rows without one)", () => {
+    assert.equal(serializeGiftInvite({ ...row, spaceSlug: "super-muse-studios" }).spaceSlug, "super-muse-studios");
+    assert.equal(serializeGiftInvite(row).spaceSlug, null);
+  });
 });
 
 describe("giftInviteNote", () => {
@@ -101,5 +125,20 @@ describe("giftInviteNote", () => {
     assert.match(note, /gift_testcode123/);
     assert.match(note, /1,000,000 Starimg tokens/);
     assert.doesNotMatch(note, /gift-sam-1m/);
+  });
+
+  it("carries the Get Muse download links and the 48-hour redeem instruction", () => {
+    const note = giftInviteNote(row);
+    assert.match(note, /apps\.apple\.com\/us\/app\/muse-from-meta\/id6760173601/);
+    assert.match(note, /play\.google\.com\/store\/apps\/details\?id=com\.facebook\.aura/);
+    assert.match(note, /Settings → Redeem token/);
+    assert.match(note, /within 48 hours of signing up/);
+    assert.doesNotMatch(note, /free access to/);
+  });
+
+  it("names the included free Space when the invite carries one", () => {
+    const note = giftInviteNote({ ...row, spaceSlug: "super-muse-studios" });
+    assert.match(note, /free access to super-muse-studios/);
+    assert.match(note, /no purchase needed/);
   });
 });

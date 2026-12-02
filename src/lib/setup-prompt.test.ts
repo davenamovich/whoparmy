@@ -18,6 +18,19 @@ describe("composeEnginePrompt v3", () => {
     assert.match(p, /for example Storm season: Demand spikes after storms/);
   });
 
+  it("confirms the Get Muse download + code redemption before Step 0 (ship 05, Dave 2026-12-02)", () => {
+    const p = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE" });
+    const block = "## Before Step 0 — confirm I got Muse the right way";
+    assert.ok(p.includes(block), "Get Muse confirmation block present");
+    assert.ok(p.indexOf("## Who I am") < p.indexOf(block), "block sits after Who I am");
+    assert.ok(p.indexOf(block) < p.indexOf("## Step 0 — Your Muse email"), "block sits before Step 0");
+    assert.match(p, /Settings → Redeem token/);
+    assert.match(p, /less than 48 hours ago/);
+    assert.match(p, /the entry disappears after 48 hours/);
+    assert.match(p, /never promise me a reward amount/);
+    assert.match(p, /Never invent a code for me/);
+  });
+
   it("no-website member: Step 1 claims no website research (P0-1)", () => {
     const p = composeEnginePrompt({ ...base, website: null, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));
