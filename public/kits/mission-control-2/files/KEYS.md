@@ -1,0 +1,15 @@
+# KEYS — Mission Control checklist (names + get-your-own steps ONLY)
+
+No key values are in this kit, ever. Every key enters only through the recipient Muse's secure entry page into the recipient's own secure storage — never in chat, never in a file, never inside the Space. Spaces hold NO keys. Mission Control's Unlocks panel reads the owner's own P&R record via `check_my_unlock`; unlocks are saved/removed on that record via `save_my_key` / `delete_my_key` through secure storage only.
+
+| # (registry) | Service / Key | Required? | Where you get your own | Start cost | Verification (your Muse runs this) |
+|---|---|---|---|---|---|
+| 1 | Plunder & Riffle MCP key / bridge | **Required** | Join Plunder & Riffle via Whop, then connect in your own Muse app with the 1-click bridge — the key is issued to your member account. No key yet? Start with a scoped bridge code from your Whoparmy setup and exchange it for a bridge token — the bridge connection is permanent (since 2026-12-02): the token lives until you revoke it; there is no 7-day expiry. | 100 free credits/mo; packs $0.01/credit (1,000/$10 · 2,500/$25 · 5,000/$50). Generation on your own saved provider keys: 1 credit per call. MP4 renders: 25 credits on house servers, 1 credit with your own render worker saved. | `check_my_unlock`, `list_my_offers` and `get_brand_default` all return on your own record. |
+| 6 | Starimg (AI STAR) account key | Optional (Unlock: LLM) | ai.starimg.ru — create an account, then issue a key. Saved on your own P&R record via `save_my_key`. | ~$28 / 250M tokens (house figure — verify on the site). | `check_my_unlock` shows the LLM unlock saved; one chat completion returns. |
+| 3 | Agent37 API key | Optional (Unlock: own renderer) | agent37.com — sign up (your Muse can drive signup in the browser; you only verify the email), then create an API key. Saved as your render worker via `save_my_key`. | $5 free compute when a card is added. Own renderer drops MP4 renders 25 → 1 credit; also hosts agent instances. | `check_my_unlock` shows the renderer unlock; a 1-credit proof render bills correctly. |
+| 2 | Fish Audio API key | Optional (Unlock: voice) | fish.audio — sign up, then create the API key in developer / API settings. Saved on your own P&R record via `save_my_key`. | Free to start; usage-based after (~$10 ≈ a month, house figure). | `check_my_unlock` shows the Fish unlock; one TTS call returns audio. |
+| — | Giphy key | Optional (Unlock: Giphy) | developers.giphy.com — create an app to get a key. Saved on your own P&R record via `save_my_key`. | Free. | `check_my_unlock` shows the Giphy unlock saved. |
+
+The five Unlock rows in the Space are exactly: **My links** (from `list_my_offers`, not a key) · **My LLM key** · **My Giphy key** · **My Agent37 renderer** · **My Fish Audio key**. A row shows Unlocked only when the owner's own record says so — never hard-code Unlocked.
+
+Also note: there is **no Starimg iframe**. Their site blocks embedding. The Starimg panel is a status card ("Key saved ✓" only when the record says so) plus an **Open Starimg ↗** button that opens https://ai.starimg.ru/ in its own tab.

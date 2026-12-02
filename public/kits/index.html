@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication Kits — Plunder & Riffle</title>
+<meta name="description" content="Plunder & Riffle replication kits: Super Muse Studios and Mission Control 2. Every kit file readable in full; your Muse builds, the P&R engine runs it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101418;--paper:#F6F7F9;--steel:#5B6770;--amber:#E8A33D;--teal:#147D7A;--teal-dark:#0F5F5C;--success:#2E7D4F;--border:#D9DEE3;--border-dark:#262D33;--surface:#FFFFFF;--surface-dark:#171D23;--steel-on-dark:#A7B0B8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:var(--teal-dark)}
+a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.hero{background:var(--ink);color:var(--paper);padding:64px 0 48px}
+header.hero h1{font-size:48px;font-weight:800;max-width:20ch}
+header.hero p.lede{font-size:20px;color:var(--steel-on-dark);max-width:65ch;margin:16px 0 0}
+header.hero a{color:var(--amber)}
+.strip{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:32px}
+.strip .box{flex:1 1 180px;border:1px solid var(--border-dark);border-radius:10px;padding:16px;background:var(--surface-dark)}
+.strip .box strong{display:block;font-family:Archivo,system-ui,sans-serif;font-size:20px}
+.strip .box.engine{border-color:var(--teal);text-align:center}
+.strip .arrow{align-self:center;font-size:24px;color:var(--amber)}
+main{padding:48px 0 64px}
+section{margin-bottom:48px}
+h2{font-size:32px;margin-bottom:16px}
+h3{font-size:20px;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px}
+.badge{display:inline-block;border-radius:999px;background:var(--paper);border:1px solid var(--border);color:var(--steel);font-size:12px;padding:2px 10px;margin-bottom:12px}
+.badge.amber{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600}
+.btn{display:inline-block;background:var(--amber);color:var(--ink);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 20px;margin-top:16px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}
+th{background:var(--paper)}
+td code,th code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;word-break:break-all}
+ol.steps li{margin-bottom:16px}
+.note{border:1px solid var(--border);border-left:6px solid var(--amber);background:var(--surface);border-radius:10px;padding:16px 20px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
+figure img{width:100%;height:auto;border-radius:8px;display:block}
+figcaption{font-size:14px;color:var(--steel);margin-top:8px}
+footer{background:var(--ink);color:var(--steel-on-dark);padding:32px 0}
+footer a{color:var(--amber)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+@media (max-width:640px){header.hero h1{font-size:32px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<p><a href="/">Plunder &amp; Riffle</a></p>
+<h1>Replication kits</h1>
+<p class="lede">Each kit rebuilds one Space inside your own Muse. The private GitHub repo is the source of truth; this page is the delivery surface — every kit file below is readable and fetchable in full, so your Muse can build from it directly. The engine is the gate: a rebuilt Space does its work through your own Plunder &amp; Riffle connection.</p>
+
+<div class="strip" role="img" aria-label="The kit goes in, the Plunder and Riffle engine does the work, and your own Space comes out.">
+<div class="box"><strong>Kit in</strong>The recipe — every file on this page, readable in full.</div>
+<div class="arrow" aria-hidden="true">&rarr;</div>
+<div class="box engine"><strong>The P&amp;R engine</strong>Your Muse, connected to Plunder &amp; Riffle, does the work.</div>
+<div class="arrow" aria-hidden="true">&rarr;</div>
+<div class="box"><strong>Your Space out</strong>Rebuilt as yours — your character, your brand, your store.</div>
+</div>
+
+</div>
+</header>
+<main>
+<div class="wrap">
+<section aria-labelledby="kits-h">
+<h2 id="kits-h">The kits</h2>
+<div class="cards">
+<article class="card">
+<span class="badge amber">Studio unlock: $19 one-time on Whop, kit included</span>
+<h3>Super Muse Studios</h3>
+<p>The home of the Super Muse animated series: watch the finished episodes, share them, and let visitors create their own pieces — storylines, personalized commercials, roasts — in the same story world. Your first personalized commercial is free and comes first; Super Muse himself is free.</p>
+<p><a class="btn" href="/kits/super-muse-studios/">Open the Studios kit</a></p>
+</article>
+<article class="card">
+<span class="badge">Kit v1.0.0 — Built, not yet shipped</span>
+<h3>Mission Control 2</h3>
+<p>The home-base panel installed at Step 9 of onboarding: your agent army, approvals, production, links and rotator, unlocks, money lanes, the ladder, and the Affiliate Manager view — all pulled live through your own P&amp;R MCP connection. Honest status: the kit is built; the Step-9 install proof is still owed, and screenshots arrive in v1.0.1.</p>
+<p><a class="btn" href="/kits/mission-control-2/">Open the Mission Control kit</a></p>
+</article>
+</div>
+</section>
+<section aria-labelledby="how-h">
+<h2 id="how-h">How delivery works</h2>
+<ol class="steps">
+<li><strong>Read the kit here.</strong> Every file is linked in full text on its kit page. Verify the files against the kit's MANIFEST before building — a hash mismatch stops the build.</li>
+<li><strong>Your Muse builds.</strong> The build prompt in each kit is parameterized: it asks you for your character, brand, and store before building anything.</li>
+<li><strong>The engine runs it.</strong> Building is open; running is not. Work runs through your own Muse connected to Plunder &amp; Riffle, metered in credits, with unlocks checked by the engine server-side.</li>
+</ol>
+</section>
+</div>
+</main>
+
+<footer>
+<div class="wrap">
+<p>Plunder &amp; Riffle — the kit is the recipe; the engine is the kitchen. Building from a kit is open; running it runs through the Plunder &amp; Riffle engine, on the member's own connection. Nothing in any kit executes, and no kit contains key values — keys are names only, entered by the owner through secure entry.</p>
+<p><a href="/kits/">All kits</a> · <a href="/">plunderandriffle.com</a></p>
+</div>
+</footer>
+</body>
+</html>

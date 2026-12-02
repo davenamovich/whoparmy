@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Control 2 Kit v1.0.0 — Plunder & Riffle</title>
+<meta name="description" content="The Mission Control 2 replication kit v1.0.0 — built, not yet shipped; screenshots honestly absent until v1.0.1. Every kit file in full.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101418;--paper:#F6F7F9;--steel:#5B6770;--amber:#E8A33D;--teal:#147D7A;--teal-dark:#0F5F5C;--success:#2E7D4F;--border:#D9DEE3;--border-dark:#262D33;--surface:#FFFFFF;--surface-dark:#171D23;--steel-on-dark:#A7B0B8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:var(--teal-dark)}
+a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.hero{background:var(--ink);color:var(--paper);padding:64px 0 48px}
+header.hero h1{font-size:48px;font-weight:800;max-width:20ch}
+header.hero p.lede{font-size:20px;color:var(--steel-on-dark);max-width:65ch;margin:16px 0 0}
+header.hero a{color:var(--amber)}
+.strip{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:32px}
+.strip .box{flex:1 1 180px;border:1px solid var(--border-dark);border-radius:10px;padding:16px;background:var(--surface-dark)}
+.strip .box strong{display:block;font-family:Archivo,system-ui,sans-serif;font-size:20px}
+.strip .box.engine{border-color:var(--teal);text-align:center}
+.strip .arrow{align-self:center;font-size:24px;color:var(--amber)}
+main{padding:48px 0 64px}
+section{margin-bottom:48px}
+h2{font-size:32px;margin-bottom:16px}
+h3{font-size:20px;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px}
+.badge{display:inline-block;border-radius:999px;background:var(--paper);border:1px solid var(--border);color:var(--steel);font-size:12px;padding:2px 10px;margin-bottom:12px}
+.badge.amber{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600}
+.btn{display:inline-block;background:var(--amber);color:var(--ink);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 20px;margin-top:16px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}
+th{background:var(--paper)}
+td code,th code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;word-break:break-all}
+ol.steps li{margin-bottom:16px}
+.note{border:1px solid var(--border);border-left:6px solid var(--amber);background:var(--surface);border-radius:10px;padding:16px 20px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
+figure img{width:100%;height:auto;border-radius:8px;display:block}
+figcaption{font-size:14px;color:var(--steel);margin-top:8px}
+footer{background:var(--ink);color:var(--steel-on-dark);padding:32px 0}
+footer a{color:var(--amber)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+@media (max-width:640px){header.hero h1{font-size:32px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<p><a href="/kits/">All kits</a></p>
+<h1>Mission Control 2 — replication kit <span class="mono">v1.0.0</span></h1>
+<p class="lede">Mission Control is the home-base panel every Super Muse member's Muse installs at Step 9 of onboarding: the member's agent army, approvals, production, links and rotator, unlocks, money lanes, the ladder, and the Affiliate Manager view, in one view inside the member's own Muse.</p>
+
+<div class="strip" role="img" aria-label="The kit goes in, the Plunder and Riffle engine does the work, and your own Space comes out.">
+<div class="box"><strong>Kit in</strong>The recipe — every file on this page, readable in full.</div>
+<div class="arrow" aria-hidden="true">&rarr;</div>
+<div class="box engine"><strong>The P&amp;R engine</strong>Your Muse, connected to Plunder &amp; Riffle, does the work.</div>
+<div class="arrow" aria-hidden="true">&rarr;</div>
+<div class="box"><strong>Your Space out</strong>Rebuilt as yours — your character, your brand, your store.</div>
+</div>
+
+</div>
+</header>
+<main>
+<div class="wrap">
+<section aria-labelledby="status-h">
+<h2 id="status-h">Honest status</h2>
+<div class="note">
+<p><strong>Built — not yet shipped.</strong> The spec, schema, action contract, relay wording, layout, tokens, and panel copy were audited from the live mission-control-2 build on 2026-11-25. Production dispatch proof is still owed: the first real member submission through a kit-built Mission Control — and the fresh-member Step-9 install from this delivery page alone — is the unproven leg. Until it passes, this kit is <strong>Built-not-shipped</strong>.</p>
+<p><strong>Screenshots are honestly absent at v1.0.0.</strong> No verified captures of the reference build exist on file, and generated or lookalike images are never substituted. Real captures — home view plus each main panel, in populated and honest-empty states — are owed as v1.0.1. Until then, the installing Muse matches against SPEC.md's layout order and the Acceptance Checklist instead of images. See <a href="files/screenshots/README.md">screenshots/README.md</a>.</p>
+</div>
+</section>
+<section aria-labelledby="gate-h">
+<h2 id="gate-h">The gate</h2>
+<p>Building from this kit is a build; running Mission Control is another thing. The panel reads the member's own record through the member's own P&amp;R MCP connection — <strong>the panel is inert without the member's MCP connection because the connection is its data source.</strong> Every live value (unlocks, credits, links, brand, agents, Spaces, production, Affiliate Manager state) is pulled through that connection at open time; there is no second data path, and a copied panel with no connection shows honest empty states, not data. Unlocks and Space access stay checked by the engine server-side.</p>
+</section>
+<section aria-labelledby="read-h">
+<h2 id="read-h">Read in this order</h2>
+<ol class="steps">
+<li><a href="files/NEW-MUSE-DIRECTION-v2.md">NEW-MUSE-DIRECTION-v2.md</a> — the front door: context, glossary, the canonical-build ruling, build order, stop-don't-improvise rules. If anything conflicts with it on build order, naming, or honesty, it wins.</li>
+<li><a href="files/SPEC.md">SPEC.md</a> — Part I: the MCP data-source rule (hard requirement) + the Affiliate Manager view. Part II: the exact build spec.</li>
+<li><a href="files/BUILD-PROMPT.md">BUILD-PROMPT.md</a> — the parameterized build prompt: every parameter names its exact MCP source tool.</li>
+<li><a href="files/ACCEPTANCE-CHECKLIST.md">ACCEPTANCE-CHECKLIST.md</a> — run it panel by panel and report every line. You are not done until that report exists.</li>
+<li><a href="files/DEPENDENCY-MAP.md">DEPENDENCY-MAP.md</a> — what must exist, by slug, before Mission Control works; a missing kit is named, never improvised around.</li>
+</ol>
+<p>Canonical rules: never rename the slug (<span class="mono">mission-control-2</span>), never reorder the layout, never drop a panel because its data is not available yet. Nothing publishes, sends, or spends without the member's approval for that specific item. No key values anywhere in this kit.</p>
+</section>
+<section aria-labelledby="files-h">
+<h2 id="files-h">Every file in this kit</h2>
+<table>
+<thead><tr><th scope="col">File — fetch the full text</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><td><a href="files/ACCEPTANCE-CHECKLIST.md"><code>ACCEPTANCE-CHECKLIST.md</code></a></td><td>Panel-by-panel acceptance checklist (canonical + marked v1.0.0 additions)</td></tr>
+<tr><td><a href="files/BUILD-PROMPT.md"><code>BUILD-PROMPT.md</code></a></td><td>The parameterized build prompt — parameters table with exact MCP source tools, build steps, verification</td></tr>
+<tr><td><a href="files/DEPENDENCY-MAP.md"><code>DEPENDENCY-MAP.md</code></a></td><td>Dependencies by slug, with honest statuses</td></tr>
+<tr><td><a href="files/EXECUTOR.md"><code>EXECUTOR.md</code></a></td><td>The dispatch relay definition — there is no cron for this Space</td></tr>
+<tr><td><a href="files/KEYS.md"><code>KEYS.md</code></a></td><td>Keys checklist — names + get-your-own steps only; no key values</td></tr>
+<tr><td><a href="files/MANIFEST.json"><code>MANIFEST.json</code></a></td><td>The Space&#x27;s stored replication manifest (saved into the built Space&#x27;s settings at build time)</td></tr>
+<tr><td><a href="files/MANIFEST.md"><code>MANIFEST.md</code></a></td><td>This kit&#x27;s file manifest — every file, sha256, one-line description</td></tr>
+<tr><td><a href="files/NEW-MUSE-DIRECTION-v2.md"><code>NEW-MUSE-DIRECTION-v2.md</code></a></td><td>Front-door direction for a receiving Muse — canonical-build ruling, build order, stop-don&#x27;t-improvise rules</td></tr>
+<tr><td><a href="files/README.md"><code>README.md</code></a></td><td>Kit front door — publisher, private access model, the gate, read order, provenance, honest status</td></tr>
+<tr><td><a href="files/SCHEMA.md"><code>SCHEMA.md</code></a></td><td>The submissions table + settings/replication pair + full action contract</td></tr>
+<tr><td><a href="files/SPEC.md"><code>SPEC.md</code></a></td><td>Canonical build spec — Part I: MCP data-source rule + Affiliate Manager view; Part II: exact spec</td></tr>
+<tr><td><a href="files/VERSION"><code>VERSION</code></a></td><td>Kit version — 1.0.0</td></tr>
+<tr><td><a href="files/scaffold/AGENT-SCAFFOLD.md"><code>scaffold/AGENT-SCAFFOLD.md</code></a></td><td>The Day-1 build scaffold</td></tr>
+<tr><td><a href="files/scaffold/BOARD-SCAFFOLD.md"><code>scaffold/BOARD-SCAFFOLD.md</code></a></td><td>The board (receipt-ledger) model</td></tr>
+<tr><td><a href="files/scaffold/DISPATCH-RELAY.md"><code>scaffold/DISPATCH-RELAY.md</code></a></td><td>The dispatch-relay pattern summary (EXECUTOR.md is the verbatim definition)</td></tr>
+<tr><td><a href="files/scaffold/board.seed.json"><code>scaffold/board.seed.json</code></a></td><td>The board seed the scaffold provisions from</td></tr>
+<tr><td><a href="files/screenshots/README.md"><code>screenshots/README.md</code></a></td><td>Screenshots honestly absent at v1.0.0 — why, and what is owed</td></tr>
+<tr><td><a href="files/skills/SKILLS.md"><code>skills/SKILLS.md</code></a></td><td>Skills index for this Space&#x27;s build — names + sources</td></tr>
+<tr><td><a href="files/skills/plunder-and-riffle/SKILL.md"><code>skills/plunder-and-riffle/SKILL.md</code></a></td><td>Bundled house skill — P&amp;R MCP connect on the member&#x27;s own key/bridge</td></tr>
+<tr><td><a href="files/skills/plunder-and-riffle/skill.yaml"><code>skills/plunder-and-riffle/skill.yaml</code></a></td><td>Skill registration metadata for plunder-and-riffle</td></tr>
+<tr><td><a href="files/skills/replicate-space/SKILL.md"><code>skills/replicate-space/SKILL.md</code></a></td><td>Bundled house skill — the replication method and Replicate Button standard</td></tr>
+<tr><td><a href="files/skills/replicate-space/skill.yaml"><code>skills/replicate-space/skill.yaml</code></a></td><td>Skill registration metadata for replicate-space</td></tr>
+</tbody></table>
+</section>
+</div>
+</main>
+
+<footer>
+<div class="wrap">
+<p>Plunder &amp; Riffle — the kit is the recipe; the engine is the kitchen. Building from a kit is open; running it runs through the Plunder &amp; Riffle engine, on the member's own connection. Nothing in any kit executes, and no kit contains key values — keys are names only, entered by the owner through secure entry.</p>
+<p><a href="/kits/">All kits</a> · <a href="/">plunderandriffle.com</a></p>
+</div>
+</footer>
+</body>
+</html>
