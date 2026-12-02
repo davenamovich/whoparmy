@@ -8,8 +8,8 @@ export const maxDuration = 300;
 /**
  * POST /api/bridge/mcp — the Muse bridge connector endpoint.
  *
- * A member's Muse speaks MCP (JSON-RPC) here with its 7-day bridge
- * token; every call is forwarded to the P&R MCP on the MEMBER's own
+ * A member's Muse speaks MCP (JSON-RPC) here with its permanent
+ * bridge token; every call is forwarded to the P&R MCP on the MEMBER's own
  * derived agent key (fetched server-to-server from the bot's Whop
  * bridge, never exposed here). Allowlist + week budget are enforced in
  * lib/muse-bridge.ts. Publishing and MP4 tools are refused.
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
 
   const session = await verifyBridgeToken(token);
   if (!session) {
-    return rpcError(id, -32001, "Bridge token missing, expired or revoked. Generate a fresh code on /bridge-code and exchange it again.", 401);
+    return rpcError(id, -32001, "Bridge token missing or revoked. If it was revoked, generate a fresh code on /bridge-code and exchange it again.", 401);
   }
 
   try {

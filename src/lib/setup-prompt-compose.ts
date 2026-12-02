@@ -20,6 +20,7 @@ export function composeEnginePrompt(args: {
   firstResult?: string;
   neverDo?: string;
   houseAccount?: boolean;
+  giftCode?: string;
 }, explainerVideoUrl = EXPLAINER_VIDEO_URL): string {
   const bp = args.blueprint;
   const siteHost = (() => { try { return new URL(args.website ?? "").hostname.toLowerCase(); } catch { return ""; } })();
@@ -75,6 +76,16 @@ export function composeEnginePrompt(args: {
     ...unlocks.flatMap(([name, say, drive, save, proof, skip], i) => [`### ${i + 1}. ${name}`, `Learn first: ${learnFirst[name] ?? say}`, `Say first: ${say}`, `Drive: ${drive}`, `Save: ${save}`, `Read-back: ${proof}`, `Skip: ${skip}`]),
     "After all five, show each state as Unlocked or Skipped — finish later, then flow straight into the home-base build and first proof. Do not stop to ask what I want to do.",
   ].join("\n");
+  // Gift invite (Dave, 2026-12-02): a member who arrived on a gift invite
+  // carries it into the prompt so their Muse registers it at handover.
+  // Absent or malformed → no block, and the prompt is byte-identical.
+  const giftSection =
+    args.giftCode && /^[A-Za-z0-9_-]{1,80}$/.test(args.giftCode)
+      ? [
+          "## My gift invite — register it during this setup",
+          `I arrived with a Plunder & Riffle gift invite (code: ${args.giftCode}). It carries a free Space and gifted Starimg tokens for that Space. Three things about it: (1) Run the getting-to-know-you questions WITH me here in chat — do not send me to a web quiz — and research my business using your MCP research tools. (2) When we reach the handover step, register this gift code so the gifted Space and key are applied to my record. The grant itself is completed on the operator side: confirm my access when it lands, and do not promise it before then — never tell me the Space is already in my account. (3) Use the gifted tokens only for the gifted Space, and sparingly.`,
+        ].join("\n")
+      : null;
   return [
     "# Set up my Muse for my business",
     "You are my Muse. This setup is about MY business and MY stack. You do the work; I approve outcomes. I run a business, not a codebase — plain words, short sentences, no jargon.",
@@ -85,6 +96,10 @@ export function composeEnginePrompt(args: {
     `- The one result I want first: ${guarded ? "ask me in your first message" : args.firstResult ?? bp.objective}`,
     `- Language: ${args.languageLabel ?? "English"} — talk to me and make my content in it.`,
     `- Never use: ${args.neverDo ?? "nothing extra"}`,
+    "## Before Step 0 — confirm I got Muse the right way",
+    "Before anything else, ask me — in one line — two things: (1) did I download Muse from the official App Store / Google Play link (or muse.ai), and (2) did I enter my referrer's Muse code — Settings → Redeem token — and what did Muse say (accepted, pending, or a reason it refused)?",
+    "Record my answers for your final report. If I haven't redeemed the code yet and I joined Muse less than 48 hours ago, walk me through redeeming it right now, before Step 0 — the entry disappears after 48 hours. If the window has passed or the code was refused, say so plainly in one line, note it, and carry on to Step 0 — a missed code never blocks my setup, and you never promise me a reward amount; Muse's own screens state the terms. Never invent a code for me, and never use a code from an example — the only code that counts is the one my referrer gave me.",
+    ...(giftSection ? [giftSection] : []),
     "## Step 0 — Your Muse email",
     ...(explainerVideoUrl ? [`Before anything else, open this link and show me the short explainer video: ${explainerVideoUrl}. It walks through every step of this setup and how they build my system. The main point it makes is the one to repeat if I ask: everything happens right here in Muse — I never leave to work a website or fetch a key; you do the work, I approve. Play it, then start the email step below.`] : []),
     "Set up my Muse Mail FIRST — before any account, purchase, or build. This step is a hard gate: setup does not move on to any account, purchase, or build until I have ONE working agent inbox, created and verified in this step; a provider is skippable, the inbox is not. Decide my email with me FIRST, before you create any account anywhere. First, create my Muse Mail — my own mailbox at <handle>@muse.ai: propose the address from the name I choose, show me the exact address on the Muse Mail setup card, and create it only on my yes for that exact address; the address cannot change later, the display name can. My Muse Mail is the anchor inbox for this setup, because you can read it yourself — codes and confirmations that land there never wait on me. Then set up my Agent Mail on that anchor: Agent Mail — an inbox built for agents, which you create for me in this step: it is free, with 100 emails a day and no credit card. Sign me up through AgentMail's agent sign-up (AgentMail's agent onboarding flow) with my Muse Mail address as the human attached to the account, propose my address from the name I choose — <username>@agentmail.to — show me the exact address, and create it only on my yes for that exact address. AgentMail emails a 6-digit code to my Muse Mail — the code lands in my Muse Mail, which I read myself: read it there, verify it, and that unlocks sending; I never have to fetch a code for this. The API key AgentMail issues is shown once: capture it straight into secure storage through secure entry at that moment — never into chat, a file, my memory, or Mnemos — and record only the inbox address in my home base as the reference. Codes and confirmations for the accounts below can land in my Muse Mail or my Agent Mail inbox, where you can read them yourself. If I would rather anchor on an email I already have instead: Ask me what email I want to use as my personal email, and have me confirm I can open it and read new mail in it right now; only once it is confirmed does it serve as the human email for the Agent Mail sign-up above, and AgentMail's code goes to that inbox for me to read to you. Or use my Gmail if I'd rather — if it is the personal email I just confirmed, it is already verified; if it is a different address, confirm the address once, then use it throughout. Whichever I pick is the email you use to create my accounts in this setup — every one of them: my LLM provider, Giphy, Agent37, Fish Audio, and DH Media / my offers. Say that back to me in one line so I know it is locked in. The inbox itself is not skippable: if I try to skip this step, tell me plainly that setup pauses here until one inbox exists and is verified — I can pick a different provider, but I cannot move on without one, and there is no create-it-later path.",

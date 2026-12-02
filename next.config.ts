@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   async rewrites() {
-    return [{ source: "/play", destination: "/play/index.html" }];
+    return [
+      { source: "/play", destination: "/play/index.html" },
+      { source: "/thanks-quiz", destination: "/thanks-quiz/index.html" },
+      { source: "/super-muse-studios", destination: "/super-muse-studios/index.html" },
+    ];
   },
 };
 

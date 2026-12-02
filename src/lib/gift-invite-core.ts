@@ -20,7 +20,7 @@ export const GIFT_TIERS = {
 } as const;
 export type GiftTier = keyof typeof GIFT_TIERS;
 
-export const GIFT_INVITE_STATUSES = ["draft", "ready", "handed_over", "exhausted", "revoked"] as const;
+export const GIFT_INVITE_STATUSES = ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"] as const;
 export type GiftInviteStatus = (typeof GIFT_INVITE_STATUSES)[number];
 
 /** Fields that must never appear in a create/update payload — raw secrets
@@ -35,7 +35,18 @@ export interface GiftInviteInput {
   keyName: string;
   accountLabel: string;
   notes: string | null;
+  /** Optional Space this invite includes free access to (Dave, 2026-12-02).
+   *  The invite only RECORDS and communicates it — the entitlement itself
+   *  lands at handover when Muse runs the engine's grant_space_access. */
+  spaceSlug: string | null;
 }
+
+/** A plausible Space slug: lowercase letters/numbers joined by hyphens. */
+const SPACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Official Muse download links (verified live 2026-12-02). */
+export const MUSE_APP_STORE_URL = "https://apps.apple.com/us/app/muse-from-meta/id6760173601";
+export const MUSE_GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.facebook.aura";
 
 export type ValidationResult = { ok: true; value: GiftInviteInput } | { ok: false; error: string };
 
@@ -83,6 +94,15 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
   const notes = str(b.notes);
   if (notes.length > 500) return { ok: false, error: "Notes are too long (max 500)." };
 
+  let spaceSlug: string | null = null;
+  const spaceRaw = str(b.spaceSlug);
+  if (spaceRaw) {
+    if (spaceRaw.length > 60 || !SPACE_SLUG_RE.test(spaceRaw)) {
+      return { ok: false, error: "Space slug must be lowercase letters, numbers, and hyphens (max 60)." };
+    }
+    spaceSlug = spaceRaw;
+  }
+
   return {
     ok: true,
     value: {
@@ -93,6 +113,7 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
       keyName,
       accountLabel,
       notes: notes || null,
+      spaceSlug,
     },
   };
 }
@@ -117,6 +138,12 @@ export interface GiftInviteRow {
   accountLabel: string;
   status: string;
   notes: string | null;
+  /** Optional on the row shape so rows read through a client generated
+   *  before the column shipped still serialize (as null). */
+  spaceSlug?: string | null;
+  /** When the recipient accepted via the public /gift/<code> page.
+   *  Optional on the row shape for the same reason as spaceSlug. */
+  acceptedAt?: Date | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -139,14 +166,129 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     accountLabel: row.accountLabel,
     status: row.status,
     notes: row.notes,
+    spaceSlug: row.spaceSlug ?? null,
+    acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-/** The copyable invite note an operator hands to a recipient manually.
- *  Carries the invite code + tier only — no key material, ever. */
-export function giftInviteNote(invite: { code: string; tier: string; tokenCap: number }): string {
-  return `Plunder & Riffle gift invite ${invite.code} — ${invite.tokenCap.toLocaleString("en-US")} Starimg tokens for builds in your Muse. Your Muse will set it up with you during onboarding; your key is saved securely at handover, never shared in chat.`;
+/** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */
+export function spaceDisplayName(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+/** The public onboarding link for an invite — the /gift/<code> page is
+ *  where the recipient is walked in and the tokens register as accepted. */
+export function giftInviteUrl(code: string): string {
+  return `https://www.plunderandriffle.com/gift/${code}`;
+}
+
+/** The outcome line for a Space the invite includes — what the recipient
+ *  GETS from the Space, in their terms (Dave, 2026-12-02). Known Spaces
+ *  carry a specific outcome; any other slug gets null (generic shape). */
+const SPACE_OUTCOMES: Record<string, string> = {
+  "super-muse-studios": "your first personalized commercial, made for your business",
+};
+
+export function spaceOutcome(slug: string): string | null {
+  return SPACE_OUTCOMES[slug] ?? null;
+}
+
+/** The copyable invite note an operator hands to a recipient manually
+ *  (Dave, 2026-12-02: SHORT — the note is a pointer, the work happens on
+ *  the /gift/<code> page; SPACE-FIRST — when the invite includes a
+ *  Space, line 1 leads with the Space and its outcome, and the tokens
+ *  ride along as included fuel for that Space, used sparingly, never
+ *  the headline; CONFIRM-AT-CONNECT — the copy never claims the Space
+ *  is ready or already in the recipient's Spaces: their Muse confirms
+ *  access when they connect, because the entitlement is granted at
+ *  handover via the engine's grant_space_access, never by this note).
+ *  Structure: the gift line (outcome + token sentence), the start-here
+ *  link, and the Muse code line. When the caller passes the operator's
+ *  resolved Muse code, the code rides IN the note on its own line
+ *  (tap-to-copy friendly); without it, the final line says the code
+ *  comes with the invite. No key material, ever — the invite records
+ *  the serving Starimg key by name + account label only, and the Muse
+ *  code is the operator's own referral code from their engine record,
+ *  resolved by the caller, never hardcoded here. */
+export function giftInviteNote(
+  invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null },
+  museCode?: string | null,
+): string {
+  const tokens = invite.tokenCap.toLocaleString("en-US");
+  let line1: string;
+  if (invite.spaceSlug) {
+    const name = spaceDisplayName(invite.spaceSlug);
+    const outcome = spaceOutcome(invite.spaceSlug);
+    const tokenSentence = `${tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.`;
+    line1 = outcome
+      ? `Your free ${name} invite — get ${outcome}, with your own Muse. Your Muse will confirm your access when you connect. ${tokenSentence}`
+      : `Your free ${name} invite — your Muse will confirm your access when you connect. ${tokenSentence}`;
+  } else {
+    line1 = `Plunder & Riffle gift invite — ${tokens} Starimg tokens for builds in your Muse — your Muse uses them sparingly.`;
+  }
+  const lines = [line1, `Start here: ${giftInviteUrl(invite.code)}`];
+  if (museCode) {
+    lines.push(
+      `My Muse code — enter it in the Muse app → Settings → Redeem token the same day you sign up; the window is only 48 hours:`,
+      museCode,
+    );
+  } else {
+    lines.push(
+      `That page walks you in and registers your tokens as accepted. My Muse code comes with this invite — enter it the same day you sign up; Muse only takes codes in the first 48 hours.`,
+    );
+  }
+  return lines.join("\n");
+}
+
+/**
+ * The accept transition for the public /gift/<code> page (Dave,
+ * 2026-12-02). Pure decision, applied by the accept route:
+ *  - draft / ready → accepted, stamp acceptedAt (first accept only).
+ *  - accepted → idempotent success; the FIRST acceptedAt stands.
+ *  - handed_over → success without regressing the status (the handover
+ *    already happened); stamp acceptedAt only if it was never stamped.
+ *  - revoked / exhausted (or anything unknown) → refused.
+ */
+export type GiftAcceptPlan =
+  | { ok: true; nextStatus: GiftInviteStatus | null; stampAcceptedAt: boolean }
+  | { ok: false; error: string };
+
+/**
+ * Where an accepted recipient goes next (Dave, 2026-12-02 15:56 ET):
+ * /build — the connect door. /build forwards its full query string to
+ * /bridge-code (pairing code + paste-into-Muse message), and the gift
+ * code rides along so the recipient's Muse carries the gift into
+ * onboarding. Recipients are NEVER sent into the /build-quiz web flow:
+ * the quiz belongs in the member's own Muse, which asks the questions
+ * in chat and runs the research through its MCP tools.
+ */
+export function giftAcceptRedirect(code: string): string {
+  return `/build?gift=${encodeURIComponent(code)}`;
+}
+
+export function planGiftInviteAccept(status: string, acceptedAt: Date | null | undefined): GiftAcceptPlan {
+  switch (status) {
+    case "draft":
+    case "ready":
+      return { ok: true, nextStatus: "accepted", stampAcceptedAt: true };
+    case "accepted":
+      return { ok: true, nextStatus: null, stampAcceptedAt: false };
+    case "handed_over":
+      return { ok: true, nextStatus: null, stampAcceptedAt: !acceptedAt };
+    default:
+      return { ok: false, error: "This invite isn't active — ask the person who sent it for a fresh one." };
+  }
+}
+
+/** Statuses whose invite may be shown on the public gift page. Anything
+ *  else (revoked, exhausted, unknown) gets the honest dead-end. */
+export function isGiftInviteShowable(status: string): boolean {
+  return status === "draft" || status === "ready" || status === "accepted" || status === "handed_over";
 }

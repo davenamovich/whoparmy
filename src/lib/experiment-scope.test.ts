@@ -1,23 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  EXPERIMENT_CODE_TTL_MS,
   EXPERIMENT_GENERATING_COSTS,
-  codeTtlLabel,
-  codeTtlMsForScope,
   ownBalanceBudget,
 } from "./experiment-scope.ts";
 
 describe("experiment scope", () => {
-  it("gives every scope 24 hours", () => {
-    assert.equal(codeTtlMsForScope("experiment"), EXPERIMENT_CODE_TTL_MS);
-    assert.equal(EXPERIMENT_CODE_TTL_MS, 24 * 60 * 60_000);
-    assert.equal(codeTtlMsForScope("week"), 24 * 60 * 60_000);
-    assert.equal(codeTtlMsForScope("clips"), 24 * 60 * 60_000);
-    assert.equal(codeTtlLabel("experiment"), "24 hours");
-    assert.equal(codeTtlLabel("week"), "24 hours");
-  });
-
   it("allows the ad tools and never the clip, publish or MP4 tools", () => {
     for (const t of ["generate_ad_creative", "generate_ad_copy", "create_demo_pack"]) {
       assert.ok(Object.hasOwn(EXPERIMENT_GENERATING_COSTS, t), t);

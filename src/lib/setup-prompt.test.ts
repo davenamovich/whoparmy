@@ -18,6 +18,43 @@ describe("composeEnginePrompt v3", () => {
     assert.match(p, /for example Storm season: Demand spikes after storms/);
   });
 
+  it("confirms the Get Muse download + code redemption before Step 0 (ship 05, Dave 2026-12-02)", () => {
+    const p = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE" });
+    const block = "## Before Step 0 — confirm I got Muse the right way";
+    assert.ok(p.includes(block), "Get Muse confirmation block present");
+    assert.ok(p.indexOf("## Who I am") < p.indexOf(block), "block sits after Who I am");
+    assert.ok(p.indexOf(block) < p.indexOf("## Step 0 — Your Muse email"), "block sits before Step 0");
+    assert.match(p, /Settings → Redeem token/);
+    assert.match(p, /less than 48 hours ago/);
+    assert.match(p, /the entry disappears after 48 hours/);
+    assert.match(p, /never promise me a reward amount/);
+    assert.match(p, /Never invent a code for me/);
+  });
+
+  it("gift invite: block rides after the Get Muse check, before Step 0 (Dave, 2026-12-02)", () => {
+    const p = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE", giftCode: "gift_TEST123" });
+    const block = "## My gift invite — register it during this setup";
+    assert.ok(p.includes(block), "gift block present");
+    assert.ok(p.indexOf("## Before Step 0 — confirm I got Muse the right way") < p.indexOf(block), "gift block after the Part B material");
+    assert.ok(p.indexOf(block) < p.indexOf("## Step 0 — Your Muse email"), "gift block before Step 0");
+    assert.ok(p.includes("code: gift_TEST123"), "the member's own gift code rides in the prompt");
+    assert.match(p, /do not send me to a web quiz/);
+    assert.match(p, /research my business using your MCP research tools/);
+    assert.match(p, /completed on the operator side/);
+    assert.match(p, /do not promise it before then/);
+    assert.match(p, /only for the gifted Space, and sparingly/);
+    assert.doesNotMatch(p, /your Space is ready/i);
+  });
+
+  it("no gift invite: the composed prompt is byte-identical to today", () => {
+    const plain = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE" });
+    const explicitUndef = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE", giftCode: undefined });
+    const malformed = composeEnginePrompt({ ...base, link: "https://whop.plunderandriffle.com/connect/ONE", giftCode: "bad code!" });
+    assert.equal(explicitUndef, plain);
+    assert.equal(malformed, plain, "a malformed gift code adds no block");
+    assert.ok(!plain.includes("## My gift invite"));
+  });
+
   it("no-website member: Step 1 claims no website research (P0-1)", () => {
     const p = composeEnginePrompt({ ...base, website: null, link: null });
     const step1 = p.slice(p.indexOf("## Step 1"), p.indexOf("## Step 2"));

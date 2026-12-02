@@ -39,10 +39,14 @@
  *  a public referral surface in the same class — it renders no member
  *  data; the visitor's own ?ref= is stashed client-side exactly like
  *  the showcase pages. Gating it would break every shared link.
+ *  /gift/<code> is the gift-invite accept page (2026-12-02): the code
+ *  in the URL is the credential, same class as /connect — it renders
+ *  only the invite's tier/amount and included Space (never the key
+ *  reference), and accepting only stamps that invite's own record.
  *  /webinars is the Pat's Factory Webinar Lab grid (2026-12-01):
  *  the same public watch class, six films, no member data.
  */
-export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars"] as const;
+export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars", "/gift"] as const;
 
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a

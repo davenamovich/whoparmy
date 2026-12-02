@@ -6,7 +6,8 @@
 //
 // It applies prisma/schema.sql (generated from schema.prisma) with
 // IF NOT EXISTS semantics: an empty database gets every table; an
-// existing database is left untouched. This release starts with a fresh database; no additive columns are needed.
+// existing database's tables are left untouched — columns added to
+// existing tables after first ship go through ADDITIVE_COLUMNS below.
 import { Database } from "bun:sqlite";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -18,10 +19,32 @@ const sql = readFileSync(new URL("../prisma/schema.sql", import.meta.url), "utf8
   .replace(/CREATE UNIQUE INDEX /g, "CREATE UNIQUE INDEX IF NOT EXISTS ")
   .replace(/CREATE INDEX /g, "CREATE INDEX IF NOT EXISTS ");
 
+/**
+ * Columns added to EXISTING tables after their CREATE TABLE shipped.
+ * schema.sql is applied with CREATE TABLE IF NOT EXISTS semantics, so it
+ * never alters a production table — every new column on an existing table
+ * must ALSO be listed here (guarded ALTER TABLE, applied at boot) or
+ * production will not have the column and queries selecting it will fail
+ * (learned 2026-11-23, pricing-rebuild sign-in outage).
+ */
+const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
+  // Gift invites carry an optional free Space (Dave, 2026-12-02).
+  { table: "GiftInvite", column: "spaceSlug", ddl: '"spaceSlug" TEXT' },
+  // Gift invites record when the recipient accepted on /gift/<code> (Dave, 2026-12-02).
+  { table: "GiftInvite", column: "acceptedAt", ddl: '"acceptedAt" DATETIME' },
+];
+
 const db = new Database(path, { create: true });
 try {
   db.exec(sql);
   console.log(`[boot] applied schema to ${path}`);
+  for (const { table, column, ddl } of ADDITIVE_COLUMNS) {
+    const cols = db.query(`PRAGMA table_info("${table}")`).all() as { name: string }[];
+    if (cols.length > 0 && !cols.some((c) => c.name === column)) {
+      db.exec(`ALTER TABLE "${table}" ADD COLUMN ${ddl}`);
+      console.log(`[boot] added additive column ${table}.${column}`);
+    }
+  }
   // Lean reset (2026-11-30): drop the tables the lean schema retired. The
   // file is plain DROP TABLE IF EXISTS statements, so every later boot is a
   // no-op. Kept in its own file so schema.sql keeps zero baked-in

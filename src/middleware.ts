@@ -60,6 +60,11 @@ const PUBLIC_API_PREFIXES = [
   // hand out). The handler resolves the signed-in member's referrer
   // itself when a session exists; no member data is served.
   "/api/build-agent/muse-invite",
+  // Gift-invite accept (2026-12-02): POST /api/gift/<code>/accept is
+  // anonymous by design — the invite code in the URL is the credential
+  // (same class as /connect + /api/intake). The handler validates the
+  // code and the accept transition itself and serves no member data.
+  "/api/gift/",
   "/api/bridge/partners",
   "/api/bridge/rotator/go",
   "/api/clips/worker/",

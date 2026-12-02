@@ -3,7 +3,6 @@ import type { User } from "@prisma/client";
 import { db } from "@/lib/db";
 import type { Stack } from "@/lib/stacks";
 import { getMemberLanguage } from "@/lib/member-language";
-import { codeTtlLabel } from "@/lib/experiment-scope";
 import { fillDhMediaLink } from "@/lib/stack-prompt-core";
 
 /**
@@ -13,9 +12,10 @@ import { fillDhMediaLink } from "@/lib/stack-prompt-core";
  * (/api/bridge/agent) and the agent link (/connect/<code>) — so the
  * three can never disagree about what the agent is told.
  *
- * Slots: {BRIDGE_CODE}, {CODE_TTL} (the code's real lifetime for its
- * scope), {MEMBER_NAME}, {DH_MEDIA_LINK} (the CURRENT saved link,
- * never cached), {LANGUAGE} (the member's stored language).
+ * Slots: {BRIDGE_CODE}, {MEMBER_NAME}, {DH_MEDIA_LINK} (the CURRENT
+ * saved link, never cached), {LANGUAGE} (the member's stored
+ * language). (The old {CODE_TTL} slot retired 2026-12-02: bridge
+ * codes no longer carry a time lifetime to state.)
  */
 
 /** The member's saved DH Media link, read live from EngineLink.
@@ -43,7 +43,6 @@ export async function fillStackPrompt(
   code: string,
 ): Promise<string> {
   let prompt = (stack.promptTemplate ?? "").replaceAll("{BRIDGE_CODE}", code);
-  prompt = prompt.replaceAll("{CODE_TTL}", codeTtlLabel(stack.bridgeScope ?? "week"));
   if (prompt.includes("{MEMBER_NAME}")) {
     prompt = prompt.replaceAll("{MEMBER_NAME}", user.name ?? user.whopUsername ?? "a Whop Army member");
   }

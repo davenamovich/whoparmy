@@ -13,7 +13,10 @@ const KEY = "wa_ref";
 
 export function stashRefFromUrl(): void {
   try {
-    const code = new URLSearchParams(window.location.search).get("ref");
+    const params = new URLSearchParams(window.location.search);
+    // ?ref=CODE is ours; ?a=<whop username> is what members put on sale URLs.
+    // The code wins when both are present — it is the more specific identity.
+    const code = params.get("ref") || params.get("a");
     if (code) window.localStorage.setItem(KEY, code);
   } catch {
     // storage unavailable — attribution is best-effort pre-connect
@@ -48,6 +51,44 @@ export function readStashedRef(): string | null {
 export function clearStashedRef(): void {
   try {
     window.localStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+}
+
+const GIFT_KEY = "pr_gift_code";
+
+/**
+ * Gift-invite capture (Dave, 2026-12-02): a recipient who accepted on
+ * /gift/<code> lands on /build?gift=<code>, which forwards to
+ * /bridge-code — the connect surface stashes the code set-if-empty
+ * (same discipline as stashOwnerRef — the FIRST invite a visitor
+ * arrived on wins; a later link never silently replaces it) and rides
+ * it into the paste-into-Muse message, so the recipient's Muse
+ * registers the gift during onboarding. (/build-quiz still captures it
+ * too, for any older links in the wild.)
+ */
+export function stashGiftFromUrl(): void {
+  try {
+    const code = new URLSearchParams(window.location.search).get("gift");
+    if (!code || !/^[A-Za-z0-9_-]{1,80}$/.test(code)) return;
+    if (!window.localStorage.getItem(GIFT_KEY)) window.localStorage.setItem(GIFT_KEY, code);
+  } catch {
+    // storage unavailable — the handover is best-effort pre-connect
+  }
+}
+
+export function readStashedGift(): string | null {
+  try {
+    return window.localStorage.getItem(GIFT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearStashedGift(): void {
+  try {
+    window.localStorage.removeItem(GIFT_KEY);
   } catch {
     // ignore
   }

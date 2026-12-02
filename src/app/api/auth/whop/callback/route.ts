@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getWhopConfig, exchangeWhopCode, fetchWhopUserInfo } from "@/lib/whop";
 import { readPkceCookie, clearPkceCookie, setSessionCookie, resolveRedirectUri, canonicalOrigin } from "@/lib/session";
 import { upsertWhopUser } from "@/lib/auth";
+import { ensureWhopAffiliate } from "@/lib/whop-affiliate";
 import { safeReturnPath } from "@/lib/gate-paths";
 import { captureServerEvent } from "@/lib/posthog-events.server";
 
@@ -72,6 +73,20 @@ export async function GET(req: NextRequest) {
     const user = await upsertWhopUser(userInfo);
     await setSessionCookie(user.id);
     captureServerEvent(user.id, "signin_completed", { method: "whop" });
+
+    // Make them an affiliate of our company on every sign-in. Idempotent on Whop's
+    // side (returns the existing record, reactivates an archived one) and never
+    // throws, so the sign-in cannot fail because of it.
+    const affiliate = await ensureWhopAffiliate({
+      userId: userInfo.sub,
+      username: userInfo.preferred_username ?? null,
+      email: userInfo.email ?? null,
+    });
+    captureServerEvent(user.id, affiliate.ok ? "affiliate_ready" : "affiliate_failed", {
+      skipped: affiliate.skipped ?? false,
+      affiliateId: affiliate.affiliateId ?? null,
+      error: affiliate.error ?? null,
+    });
 
     return land("welcome", "whop");
   } catch (err) {

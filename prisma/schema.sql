@@ -337,6 +337,8 @@ CREATE TABLE "GiftInvite" (
     "accountLabel" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'draft',
     "notes" TEXT,
+    "spaceSlug" TEXT,
+    "acceptedAt" DATETIME,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL
