@@ -54,7 +54,21 @@ export async function attributeReferral(userId: string, rawCode: string) {
   const me = await db.user.findUnique({ where: { id: userId }, select: { referredById: true } });
   if (!me) return { ok: false as const, reason: "no-user" };
   if (me.referredById) return { ok: false as const, reason: "already-attributed" };
-  const referrer = await db.user.findUnique({ where: { refCode: code }, select: { id: true } });
+  // Two link shapes reach us (Dave, 2026-12-02):
+  //   ?ref=CODE      — our own referral code, used for app sign-ups
+  //   ?a=<username>  — a member's Whop username, appended to any
+  //                    plunderandriffle.com sale URL so their leads attribute
+  //                    to them. Codes first, then usernames, never both.
+  let referrer = await db.user.findUnique({ where: { refCode: code }, select: { id: true } });
+  if (!referrer) {
+    const raw = rawCode.trim().replace(/^@/, "");
+    if (raw) {
+      referrer = await db.user.findFirst({
+        where: { whopUsername: { equals: raw, mode: "insensitive" } },
+        select: { id: true },
+      });
+    }
+  }
   if (!referrer) return { ok: false as const, reason: "unknown-code" };
   if (referrer.id === userId) return { ok: false as const, reason: "self" };
   // Conditional claim: two concurrent attributions with different
