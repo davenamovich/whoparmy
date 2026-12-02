@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Super Muse Studios — Plunder &amp; Riffle</title>
+<meta name="description" content="Super Muse Studios is ground zero for Super Muse videos: watch the series, then create your own storyline — your business, your pile, your win — and your Muse produces the episode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101418; --paper:#F6F7F9; --steel:#5B6770; --amber:#E8A33D;
+  --teal:#147D7A; --border:#D9DEE3; --border-dark:#262D33;
+  --surface:#FFFFFF; --surface-dark:#171D23; --cape:#2B50C8;
+  --shadow-soft:0 8px 28px rgba(16,20,24,.10);
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;min-width:320px;background:var(--paper);color:var(--ink);
+  font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Archivo","Inter",sans-serif;line-height:1.05;margin:0}
+a{color:var(--teal)}
+.wrap{width:min(100%,1080px);margin:auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- hero ---------- */
+.hero{background:var(--ink);color:var(--paper);padding:24px 0 64px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 0 40px}
+.brand{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:.02em;color:var(--paper);text-decoration:none;font-size:18px}
+.brand span{color:var(--amber)}
+.topbar nav a{color:var(--paper);text-decoration:none;font-weight:600;font-size:14px;margin-left:24px}
+.topbar nav a:hover{color:var(--amber)}
+.hero h1{font-size:clamp(44px,8vw,64px);font-weight:800;letter-spacing:-.01em}
+.hero h1 .cape{color:var(--cape);-webkit-text-stroke:1px #7d9bff}
+.hero .tag{font-size:clamp(18px,3vw,24px);font-weight:600;margin:20px 0 8px;max-width:34ch}
+.hero .sub{color:#B9C2CB;max-width:62ch;margin:0 0 28px}
+.hero-video{border:1px solid var(--border-dark);border-radius:10px;overflow:hidden;background:#000;box-shadow:var(--shadow-soft)}
+.hero-video video{display:block;width:100%;aspect-ratio:3/2;background:#000}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-block;border-radius:8px;padding:13px 22px;font-weight:600;text-decoration:none;font-size:16px;border:1px solid transparent}
+.btn-amber{background:var(--amber);color:var(--ink)}
+.btn-amber:hover{background:#d1922c}
+.btn-ghost{background:transparent;color:var(--paper);border-color:var(--border-dark)}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:#0f655f}
+.hero .fineprint{color:#8B96A1;font-size:14px;margin-top:16px}
+
+/* ---------- engine strip ---------- */
+.strip{background:var(--surface);border-bottom:1px solid var(--border);padding:28px 0}
+.strip-grid{display:flex;align-items:stretch;gap:12px}
+.strip-cell{flex:1;border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--paper)}
+.strip-cell h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.strip-cell p{margin:0;color:var(--steel);font-size:14px}
+.strip-cell.engine{background:var(--ink);border-color:var(--ink);color:var(--paper);text-align:center}
+.strip-cell.engine h3{color:var(--teal);font-size:16px;text-transform:none;letter-spacing:0;font-family:"Archivo",sans-serif;font-weight:800}
+.strip-cell.engine p{color:#B9C2CB}
+.strip-arrow{align-self:center;font-size:22px;color:var(--steel);flex:none}
+
+/* ---------- sections ---------- */
+section{padding:64px 0}
+section.dark{background:var(--ink);color:var(--paper)}
+section h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin-bottom:12px}
+section .lede{color:var(--steel);max-width:65ch;margin:0 0 36px;font-size:18px}
+section.dark .lede{color:#B9C2CB}
+
+/* ---------- episode shelf ---------- */
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.ep{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ep video{display:block;width:100%;aspect-ratio:3/2;background:#000}
+.ep-body{padding:18px}
+.ep .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--steel);letter-spacing:.04em}
+.ep h3{font-size:20px;font-weight:700;margin:6px 0 8px}
+.ep p{margin:0;color:var(--steel);font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;vertical-align:middle}
+.badge-live{background:#E5F2EA;color:#2E7D4F}
+.badge-soon{background:#FBF0DA;color:#8a5f14}
+.ep.scripted{background:var(--paper)}
+.ep.scripted .ep-art{aspect-ratio:3/2;background:var(--surface-dark);color:#8B96A1;display:grid;place-items:center;text-align:center;padding:20px}
+.ep.scripted .ep-art .big{font-family:"Archivo",sans-serif;font-weight:800;font-size:22px;color:var(--paper);display:block;margin-bottom:6px}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;counter-reset:step}
+.step{border:1px solid var(--border-dark);border-radius:10px;padding:20px;background:var(--surface-dark)}
+.step .num{font-family:"IBM Plex Mono",monospace;color:var(--amber);font-size:14px}
+.step h3{font-size:18px;margin:8px 0}
+.step p{margin:0;color:#B9C2CB;font-size:14px}
+
+/* ---------- CTA ---------- */
+.cta-card{background:var(--surface);border:2px solid var(--amber);border-radius:10px;padding:36px;text-align:center;box-shadow:var(--shadow-soft)}
+.cta-card h2{font-size:clamp(28px,4.5vw,40px)}
+.cta-card .q{font-size:clamp(20px,3vw,26px);font-weight:600;margin:14px 0 6px}
+.cta-card p{color:var(--steel);max-width:58ch;margin:0 auto 24px}
+.cta-card .fineprint{font-size:14px;margin:18px auto 0}
+
+/* ---------- ladder ---------- */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.rung{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.rung h3{font-size:18px;margin-bottom:8px}
+.rung p{margin:0;color:var(--steel);font-size:14px}
+
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:#8B96A1;padding:40px 0;font-size:14px}
+footer a{color:#B9C2CB}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (max-width:640px){
+  .strip-grid{flex-direction:column}
+  .strip-arrow{transform:rotate(90deg)}
+  .topbar nav a{margin-left:14px}
+  section{padding:44px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">PLUNDER <span>&amp;</span> RIFFLE</a>
+      <nav aria-label="Site">
+        <a href="#series">The Series</a>
+        <a href="#create">Create Yours</a>
+        <a href="#unlock">Unlock</a>
+      </nav>
+    </div>
+    <h1>SUPER MUSE<br><span class="cape">STUDIOS</span></h1>
+    <p class="tag">Ground zero for Super Muse videos.</p>
+    <p class="sub">Everyone starts out with Muse. You need Super Muse. This is where the series is made — watch the episodes, then put your own business in one: your story, told in the series format, produced by your own Muse.</p>
+    <div class="hero-video">
+      <video controls preload="metadata" poster="teaser-poster.jpg" aria-label="Super Muse teaser: Everyone starts out with Muse. You need Super Muse.">
+        <source src="teaser.mp4" type="video/mp4">
+        <track kind="captions" src="teaser-captions.vtt" srclang="en" label="English" default>
+        Your browser does not support embedded video. <a href="teaser.mp4">Download the teaser</a>.
+      </video>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-amber" href="#create">Create your own storyline</a>
+      <a class="btn btn-ghost" href="#series">Watch the series</a>
+    </div>
+    <p class="fineprint">The teaser — 10 seconds. Season 1 is below.</p>
+  </div>
+</header>
+
+<div class="strip" role="presentation">
+  <div class="wrap strip-grid">
+    <div class="strip-cell">
+      <h3>In</h3>
+      <p>Your business, your pile, your win — three answers, in your own words.</p>
+    </div>
+    <div class="strip-arrow" aria-hidden="true">&rarr;</div>
+    <div class="strip-cell engine">
+      <h3>Super Muse Studios</h3>
+      <p>Your storyline in the series format — scenes invented for your shop, your yes on everything.</p>
+    </div>
+    <div class="strip-arrow" aria-hidden="true">&rarr;</div>
+    <div class="strip-cell">
+      <h3>Out</h3>
+      <p>Your episode, produced by your Muse and landed back in your library.</p>
+    </div>
+  </div>
+</div>
+
+<section id="series">
+  <div class="wrap">
+    <h2>The Series — Season 1</h2>
+    <p class="lede">A busy owner. A growing pile of unanswered messages and unwritten posts. And a small agent who spins in a flash and becomes Super Muse — blue cape, Mission Control chest panel — and gets the marketing done. Nothing ever goes out without the owner's yes.</p>
+    <div class="shelf">
+      <article class="ep">
+        <video controls preload="none" poster="ep1-poster.jpg" aria-label="Episode 1: Everyone Starts Out With Muse">
+          <source src="ep1.mp4" type="video/mp4">
+          Your browser does not support embedded video. <a href="ep1.mp4">Download Episode 1</a>.
+        </video>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 1 · 0:53</span> <span class="badge badge-live">Watch now</span>
+          <h3>Everyone Starts Out With Muse</h3>
+          <p>Lena's flower shop is drowning in busywork. Plain Muse walks in, spins in a flash — and everything changes.</p>
+        </div>
+      </article>
+      <article class="ep">
+        <video controls preload="none" poster="ep2-poster.jpg" aria-label="Episode 2: The Pile">
+          <source src="ep2.mp4" type="video/mp4">
+          Your browser does not support embedded video. <a href="ep2.mp4">Download Episode 2</a>.
+        </video>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 2 · 0:53</span> <span class="badge badge-live">Watch now</span>
+          <h3>The Pile</h3>
+          <p>Marcus the barber has a tower of papers on his counter. Super Muse sorts it, holds each piece up — and waits for Marcus to say yes.</p>
+        </div>
+      </article>
+      <article class="ep scripted">
+        <div class="ep-art"><div><span class="big">One Link</span>Episode 3</div></div>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 3</span> <span class="badge badge-soon">Scripted — in production</span>
+          <h3>One Link</h3>
+          <p>Dan the HVAC owner doesn't believe it: "From just my website? Come on." One link is the whole setup.</p>
+        </div>
+      </article>
+      <article class="ep scripted">
+        <div class="ep-art"><div><span class="big">The Team</span>Episode 4</div></div>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 4</span> <span class="badge badge-soon">Scripted — in production</span>
+          <h3>The Team</h3>
+          <p>Keisha's boutique, meet Mission Control — a whole crew of agents, one panel, one owner in charge.</p>
+        </div>
+      </article>
+      <article class="ep scripted">
+        <div class="ep-art"><div><span class="big">The Shiny Shortcut</span>Episode 5</div></div>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 5</span> <span class="badge badge-soon">Scripted — in production</span>
+          <h3>The Shiny Shortcut</h3>
+          <p>A slick rival bot offers Tom the coffee shop owner speed with no approval step. Speed without a yes is a liability, not a feature.</p>
+        </div>
+      </article>
+      <article class="ep scripted">
+        <div class="ep-art"><div><span class="big">Everyone</span>Episode 6 · Finale</div></div>
+        <div class="ep-body">
+          <span class="kicker">EPISODE 6</span> <span class="badge badge-soon">Scripted — in production</span>
+          <h3>Everyone</h3>
+          <p>The season's owners return — Lena, Marcus, Dan, Keisha, Tom — each with a Super Muse of their own.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="create">
+  <div class="wrap">
+    <h2>Create Your Own Storyline</h2>
+    <p class="lede">Inside the Studios Space, your business becomes the episode — about 30 seconds, built on the themes that carry every episode: the problem, the spin, working only with your yes, the win. The scenes are invented around your shop, never copied from ours.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="num">STEP 1</span>
+        <h3>Tell it your shop</h3>
+        <p>Your business, the owner (you), your trade — and your pile: the messages, posts, and follow-ups that keep not happening.</p>
+      </div>
+      <div class="step">
+        <span class="num">STEP 2</span>
+        <h3>Name the win</h3>
+        <p>What does handled look like for you? The storyline is written to that win, in the series format, and saved to your library.</p>
+      </div>
+      <div class="step">
+        <span class="num">STEP 3</span>
+        <h3>Queue it with one tap</h3>
+        <p>Your storyline queues for production by your own Muse. Nothing renders without your say-so — that's the rule, in the show and in the Space.</p>
+      </div>
+      <div class="step">
+        <span class="num">STEP 4</span>
+        <h3>Watch your episode</h3>
+        <p>Production happens in your Muse; the finished episode lands back in your library, next to your storyline, ready to share.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="unlock">
+  <div class="wrap">
+    <div class="cta-card">
+      <h2>Unlock Super Muse Studios for $19</h2>
+      <p class="q">Do you want to run this on your Muse?</p>
+      <p>One tap unlocks the Studios Space — the series shelf, the storyline builder, and your own episode queue — and includes access to Super Muse. Super Muse itself is free; the $19 is this Space's unlock, one time.</p>
+      <a class="btn btn-amber" href="https://whop.com/checkout/plan_NZNN9RLN19puf">Unlock for $19</a>
+      <p class="fineprint">Your own Muse sets it up — one Space first. Start here, and work your way up to full BYOK when you're ready.</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>One Space Is the First Rung</h2>
+    <p class="lede">Plunder &amp; Riffle is the showcase of Spaces — each one a useful thing you'd want if you knew it existed. Muse handles the onboarding; you climb at your own pace.</p>
+    <div class="ladder">
+      <div class="rung">
+        <h3>More Spaces, one at a time</h3>
+        <p>Studios is one door. The showcase holds the rest — quotes, reviews, content, follow-up — each unlocked on its own, each run by your Muse.</p>
+      </div>
+      <div class="rung">
+        <h3>Earn on it, after Whop</h3>
+        <p>Once you're in through Whop, Affiliate Manager opens: share the Spaces you use and earn on the ones other people unlock. Nothing is promised — the links and the record are yours.</p>
+      </div>
+      <div class="rung">
+        <h3>Full BYOK, after your first win</h3>
+        <p>When you're ready, bring your own keys and run everything on your own bill. It's offered after the first win — never as a gate before it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Plunder &amp; Riffle — the content engine that pays you to build it.</span>
+    <span><a href="/">Home</a> · <a href="https://whop.com/plunderandriffle/super-muse-studios/">Super Muse Studios on Whop</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
