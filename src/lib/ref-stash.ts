@@ -13,7 +13,10 @@ const KEY = "wa_ref";
 
 export function stashRefFromUrl(): void {
   try {
-    const code = new URLSearchParams(window.location.search).get("ref");
+    const params = new URLSearchParams(window.location.search);
+    // ?ref=CODE is ours; ?a=<whop username> is what members put on sale URLs.
+    // The code wins when both are present — it is the more specific identity.
+    const code = params.get("ref") || params.get("a");
     if (code) window.localStorage.setItem(KEY, code);
   } catch {
     // storage unavailable — attribution is best-effort pre-connect
