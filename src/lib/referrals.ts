@@ -49,13 +49,37 @@ export function checkoutBase(plan?: string | null): string {
   return (fromPlan || fallback).replace(/\/+$/, "");
 }
 
+/**
+ * Insert a member's referral identity into ANY Whop checkout URL.
+ *
+ * Dave, 2026-12-02: Whop checkouts need the referral link inserted, or the sale
+ * attributes to nobody. The affiliate code on a Whop checkout is `a`, so this
+ * appends `a=<username>` and leaves any existing query intact.
+ *
+ * Use this on every outbound checkout link we render — credit packs, plan
+ * upgrades, product pages. If a link goes to whop.com/checkout and it did not
+ * come through here, the member who referred that buyer earns nothing.
+ */
+export function checkoutWithReferral(url: string, username: string | null | undefined): string {
+  const handle = username?.trim();
+  if (!handle) return url;
+  try {
+    const u = new URL(url);
+    if (!u.searchParams.get("a")) u.searchParams.set("a", handle);
+    return u.toString();
+  } catch {
+    // Not a parseable URL — append defensively rather than drop attribution.
+    return `${url}${url.includes("?") ? "&" : "?"}a=${encodeURIComponent(handle)}`;
+  }
+}
+
 export function saleLink(
   user: { whopUsername: string | null; refCode: string | null },
   plan?: string | null,
 ): string {
   const handle = user.whopUsername?.trim();
   if (!handle) return referralLink(user.refCode ?? "");
-  return `${checkoutBase(plan)}/?a=${encodeURIComponent(handle)}`;
+  return checkoutWithReferral(`${checkoutBase(plan)}/`, handle);
 }
 
 export async function getReferralState(userId: string) {
@@ -72,6 +96,7 @@ export async function getReferralState(userId: string) {
     code,
     link: referralLink(code),
     saleLink: saleLink({ whopUsername: me?.whopUsername ?? null, refCode: me?.refCode ?? code }, me?.plan),
+    checkoutLink: checkoutWithReferral(checkoutBase(me?.plan), me?.whopUsername ?? null),
     recruits,
     recruitsCount: recruits.length,
     freeGenBalance: me?.freeGenBalance ?? 0,
