@@ -36,6 +36,13 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "GiftInvite", column: "expiresAt", ddl: '"expiresAt" DATETIME' },
   // Gift invites can point to any P&R page (Dave, 2026-12-03 00:35).
   { table: "GiftInvite", column: "destinationPath", ddl: '"destinationPath" TEXT' },
+  // Vendor Quote intake → Space handoff fields (Dave's pick A, 2026-12-03):
+  // the drain executor claims received rows and writes the Space request
+  // id back; these columns carry that bookkeeping on the existing table.
+  { table: "VendorQuoteRequest", column: "spaceRequestId", ddl: '"spaceRequestId" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffStatus", ddl: '"handoffStatus" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffError", ddl: '"handoffError" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffAttempts", ddl: '"handoffAttempts" INTEGER DEFAULT 0' },
 ];
 
 const db = new Database(path, { create: true });

@@ -561,6 +561,14 @@ model VendorQuoteRequest {
   source        String   @default("retail-page")
   userId        String?
   status        String   @default("received") // received | ...
+  // Intake → Space handoff bookkeeping (Dave's pick A, 2026-12-03):
+  // the drain executor claims a received row, creates the request in
+  // the Homeowner Quotes Space, and writes the Space request id back
+  // here. spaceRequestId set = handed off, exactly once, ever.
+  spaceRequestId  String?
+  handoffStatus   String? // claimed | handed_off | failed | exhausted
+  handoffError    String?
+  handoffAttempts Int     @default(0)
 
   @@index([createdAt])
   @@index([status])

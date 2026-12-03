@@ -8,12 +8,14 @@ import type { NormalizedVendorQuote } from "@/lib/vendor-quote";
  * Creates the VendorQuoteRequest row from validated input
  * (lib/vendor-quote.ts). The request is recorded with status
  * "received" and source "retail-page" (the public /vendorquotesaver
- * page). This is the handoff point: the operator reads received rows
- * and creates the request in the Homeowner Quotes Space, whose
- * createRequest action runs the pro search and drafts the outreach —
- * nothing is ever sent from this row directly. userId is stamped
- * only when the submitter already has a Whop session; the common
- * case is an anonymous request from the public page.
+ * page). This row is the handoff point: the drain executor (Dave's
+ * pick A, 2026-12-03 — the one scheduled lane for this Space) claims
+ * received rows through /api/vendor-quote/handoff and creates the
+ * request in the Homeowner Quotes Space, whose createRequest action
+ * runs the pro search and drafts the outreach — nothing is ever sent
+ * from this row directly. userId is stamped only when the submitter
+ * already has a Whop session; the common case is an anonymous request
+ * from the public page.
  */
 export async function createVendorQuoteRequest(input: NormalizedVendorQuote, userId: string | null) {
   const row = await db.vendorQuoteRequest.create({

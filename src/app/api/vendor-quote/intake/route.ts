@@ -11,9 +11,10 @@ export const runtime = "nodejs";
  * design (same pattern as /api/closing-gift/intake): a Whop session
  * only stamps userId on the record when one exists. Validation lives
  * in lib/vendor-quote.ts. The row is the handoff to the Homeowner
- * Quotes flow — the operator creates the request in the Space from
- * received rows; this endpoint never fires outreach itself. There is
- * deliberately no GET — requests are not a public listing.
+ * Quotes flow — the drain executor claims received rows and creates
+ * the request in the Space (lib/vendor-quote-handoff-server.ts);
+ * this endpoint never fires outreach itself. There is deliberately
+ * no GET — requests are not a public listing.
  */
 export async function POST(req: NextRequest) {
   try {

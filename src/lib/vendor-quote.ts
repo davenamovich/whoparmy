@@ -8,10 +8,11 @@
  * server half (vendor-quote-server.ts) writes the row.
  *
  * The row is the handoff: it lands in the whoparmy DB with status
- * "received", and the operator creates the request in the Homeowner
- * Quotes Space (its createRequest action takes the need in the
- * homeowner's own words + the city/area). Nothing here fires outreach
- * — the Space drafts, the homeowner approves, per the standing rule.
+ * "received", and the drain executor hands it to the Homeowner
+ * Quotes Space (lib/vendor-quote-handoff.ts; its createRequest
+ * action takes the need in the homeowner's own words + the
+ * city/area). Nothing here fires outreach — the Space drafts, the
+ * homeowner approves, per the standing rule.
  *
  * Rules:
  *  - homeownerName: 1..120 chars (trimmed)

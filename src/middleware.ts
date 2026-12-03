@@ -94,6 +94,14 @@ const PUBLIC_API_PREFIXES = [
   // field itself, serves no member data (no GET), and only stamps
   // userId when a session happens to exist.
   "/api/vendor-quote/intake",
+  // Vendor Quote handoff (2026-12-03, Dave's pick A): POST
+  // /api/vendor-quote/handoff/claim + /complete are the drain
+  // executor's doors into the intake queue — secret-gated inside the
+  // handlers (VENDOR_QUOTE_HANDOFF_SECRET, checked with
+  // timingSafeEqual), same class as /api/internal/support. Without
+  // the secret they serve nothing.
+  "/api/vendor-quote/handoff/claim",
+  "/api/vendor-quote/handoff/complete",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
