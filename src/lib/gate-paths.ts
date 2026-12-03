@@ -51,8 +51,16 @@
  *  member's entitlement itself and shows a buy/sign-in state signed-out;
  *  kit files stream only through the session-floored API after the
  *  entitlement check. Gating the store would break every shared link.
+ *  The affiliate campaign pages (2026-12-03: /agent37, /amelia, /bankr,
+ *  /fishaudio, /freebuff, /polyshares, /railway, /salarium, /dhmedia,
+ *  /uploadpost, /tinyfish, /amazon, /memeazon, /whop-start, /offer/<slug>)
+ *  are the same public class — marketing surfaces ported from
+ *  meme-loop-engine that render no member data; their buttons carry the
+ *  house (or the referring member's) affiliate link, resolved by the bot
+ *  API exactly as on the source site. Gating them would break every
+ *  shared campaign link.
  */
-export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars", "/gift", "/kits"] as const;
+export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars", "/gift", "/kits", "/agent37", "/amelia", "/bankr", "/fishaudio", "/freebuff", "/polyshares", "/railway", "/salarium", "/dhmedia", "/uploadpost", "/tinyfish", "/amazon", "/memeazon", "/whop-start", "/offer"] as const;
 
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a

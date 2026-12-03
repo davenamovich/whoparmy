@@ -1,0 +1,93 @@
+/* MEMEazon page scope — ported from meme-loop-engine/src/styles.css (2026-12-03).
+   The light arena palette for /memeazon only, plus the two utilities the
+   page uses that whoparmy's globals don't define. */
+.label-mono {
+  font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+  .theme-memeazon {
+    --background: #fbfaf5;
+    --foreground: #1b2538;
+    --surface: #fdf8ef;
+    --surface-2: #efe8da;
+    --card: #fffdf8;
+    --card-foreground: #1b2538;
+    --popover: #fffdf8;
+    --popover-foreground: #1b2538;
+    --primary: #f99a00;
+    --primary-foreground: #1b2538;
+    --secondary: #e9e1d3;
+    --secondary-foreground: #1b2538;
+    --muted: #e9e1d3;
+    --muted-foreground: #77736c;
+    --accent: #2f5fa8;
+    --accent-foreground: #1b2538;
+    --destructive: #a92e1a;
+    --destructive-foreground: #ffffff;
+    --border: #1b2538;
+    --input: #1b2538;
+    --ring: #f99a00;
+
+    --neon-cyan: #f99a00;
+    --neon-violet: #3b82f6;
+    --neon-amber: #f99a00;
+    --neon-acid: #3b82f6;
+    --neon-btc: #f0a020;
+
+    --grid-line: rgba(27, 37, 56, 0.1);
+    --panel-bg: linear-gradient(160deg, #fffdf8, #f2ebdd);
+    --panel-border-width: 2px;
+    --shadow-panel: 5px 5px 0 #1b2538;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  /* The body inherits the .dark vars from <html>, so the canvas behind the
+     page wrapper would stay #11120f and flash through on overscroll. Pin it
+     to cream whenever the memeazon scope is on the page. */
+  body:has(.theme-memeazon) {
+    background-color: #fbfaf5;
+    color: #1b2538;
+  }
