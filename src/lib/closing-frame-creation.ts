@@ -48,6 +48,19 @@ export const SPACE_STYLE_BY_SITE_STYLE: Record<CreationStyle, string> = {
 /** Failure completions a row tolerates before it is exhausted. */
 export const MAX_CREATION_ATTEMPTS = 5;
 
+/** Failed delivery-email attempts a done row tolerates before the drain stops trying. */
+export const MAX_EMAIL_ATTEMPTS = 5;
+
+/**
+ * A claimed delivery email becomes claimable again once its claim
+ * lease is this old. The lease is long because the send goes
+ * through a mail worker — the claiming run may end before the
+ * send's outcome is known, and the next claim must read the mail
+ * back before it even thinks about sending again (see
+ * emailSendOutcomeUnknown).
+ */
+export const EMAIL_CLAIM_LEASE_MS = 10 * 60 * 1000;
+
 /** A claimed row becomes claimable again once its lease is this old. */
 export const CLAIM_LEASE_MS = 4 * 60 * 1000;
 
@@ -176,6 +189,58 @@ export function publicCreationView(row: CreationRowShape): PublicCreation {
     createdAt: row.createdAt.toISOString(),
     hasPainting: row.paintingSize != null,
   };
+}
+
+export interface EmailDeliveryRowShape {
+  status: string;
+  email: string | null;
+  renderEmailedAt: Date | null;
+  renderEmailClaimedAt: Date | null;
+  renderEmailAttempts: number;
+}
+
+/**
+ * Whether the render drain may claim this row's delivery email
+ * right now. The rules that make the delivery send-once, ever:
+ * the row must be done, it must carry the visitor's own submitted
+ * email, it must never have been emailed (renderEmailedAt is the
+ * one-way marker), its failed attempts must be under the cap, and
+ * no live claim lease may be held by another drain run.
+ */
+export function emailDeliveryClaimable(row: EmailDeliveryRowShape, now: Date): boolean {
+  if (row.status !== "done") return false;
+  if (!row.email) return false;
+  if (row.renderEmailedAt) return false;
+  if (row.renderEmailAttempts >= MAX_EMAIL_ATTEMPTS) return false;
+  if (
+    row.renderEmailClaimedAt &&
+    now.getTime() - row.renderEmailClaimedAt.getTime() < EMAIL_CLAIM_LEASE_MS
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * True when this row was claimed for delivery before but that claim
+ * never completed — the send may or may not have happened. The
+ * drain must read the mail back (Muse Mail sent state) and only
+ * complete { sent } from what it finds; it must never re-send on
+ * suspicion. A row whose last attempt completed with an error has
+ * its claim stamp cleared, so it reads false here and may be sent
+ * fresh.
+ */
+export function emailSendOutcomeUnknown(row: EmailDeliveryRowShape, now: Date): boolean {
+  return emailDeliveryClaimable(row, now) && row.renderEmailClaimedAt != null;
+}
+
+/**
+ * The download link the delivery email carries: the creation's own
+ * download route with its per-creation access token, so it works
+ * signed-out for exactly the person the painting belongs to.
+ */
+export function creationDownloadUrl(id: string, accessToken: string): string {
+  return `https://www.plunderandriffle.com/api/closing-frame/creations/${id}/download?token=${accessToken}`;
 }
 
 /** Sniff an image mime from its leading bytes; null when unknown. */

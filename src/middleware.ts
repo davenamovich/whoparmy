@@ -129,6 +129,15 @@ const PUBLIC_API_PREFIXES = [
   // they serve nothing.
   "/api/closing-frame/handoff/claim",
   "/api/closing-frame/handoff/complete",
+  // Closing Frame delivery email (2026-12-03): POST
+  // /api/closing-frame/handoff/email-claim + /email-complete are
+  // the render drain's doors for emailing a finished painting to
+  // the visitor who submitted their email with the render —
+  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
+  // timingSafeEqual), same class as the render handoff above.
+  // Without the secret they serve nothing.
+  "/api/closing-frame/handoff/email-claim",
+  "/api/closing-frame/handoff/email-complete",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
