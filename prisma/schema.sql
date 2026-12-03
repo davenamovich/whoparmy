@@ -558,3 +558,41 @@ CREATE UNIQUE INDEX "ClosingFrameWaitlist_email_key" ON "ClosingFrameWaitlist"("
 
 -- CreateIndex
 CREATE INDEX "ClosingFrameWaitlist_createdAt_idx" ON "ClosingFrameWaitlist"("createdAt");
+
+
+-- CreateTable
+CREATE TABLE "ClosingFrameCreation" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "userId" TEXT,
+    "email" TEXT,
+    "accessToken" TEXT NOT NULL,
+    "listingUrl" TEXT,
+    "address" TEXT,
+    "style" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'received',
+    "pullJobId" TEXT,
+    "paintJobId" TEXT,
+    "paintingBlobKey" TEXT,
+    "paintingData" BLOB,
+    "paintingMime" TEXT,
+    "paintingSize" INTEGER,
+    "error" TEXT,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "claimedAt" DATETIME
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClosingFrameCreation_accessToken_key" ON "ClosingFrameCreation"("accessToken");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_createdAt_idx" ON "ClosingFrameCreation"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_status_idx" ON "ClosingFrameCreation"("status");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_userId_idx" ON "ClosingFrameCreation"("userId");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_email_idx" ON "ClosingFrameCreation"("email");

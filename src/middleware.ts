@@ -109,6 +109,26 @@ const PUBLIC_API_PREFIXES = [
   // optional), serves no member data (no GET — the list is never
   // readable through it), and a repeat email returns the existing row.
   "/api/closing-frame/waitlist",
+  // Closing Frame render + save (2026-12-03, Dave: "users can render
+  // and save their creations"): POST /api/closing-frame/render is the
+  // logged-out free-render intake — anonymous by design, same class
+  // as /api/closing-gift/intake; it validates every field itself and
+  // only stamps userId when a session exists. The creations subtree
+  // carries its own access rule inside the handlers (signed-in
+  // owner, verified-email match, or the per-creation access token
+  // issued at submit); the member list route additionally requires
+  // a session inside the handler and 401s without one. The floor
+  // must not block the token-holding anonymous visitor first.
+  "/api/closing-frame/render",
+  "/api/closing-frame/creations",
+  // Closing Frame handoff (2026-12-03): POST
+  // /api/closing-frame/handoff/claim + /complete are the render
+  // drain's doors into the creation queue — secret-gated inside the
+  // handlers (CLOSING_FRAME_HANDOFF_SECRET, timingSafeEqual), same
+  // class as the vendor-quote handoff above. Without the secret
+  // they serve nothing.
+  "/api/closing-frame/handoff/claim",
+  "/api/closing-frame/handoff/complete",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the

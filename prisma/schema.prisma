@@ -585,3 +585,42 @@ model ClosingFrameWaitlist {
 
   @@index([createdAt])
 }
+
+// A visitor's own rendered painting, saved on the site (Dave,
+// 2026-12-03: "users can render and save their creations"). The
+// /closinggift page posts a render request here; the render drain
+// (secret-gated handoff doors, the vendor-quote pattern) works it
+// through the Closing Frame Space's pull + paint chain and writes
+// the finished painting's bytes back onto this row — paintingData
+// is the real file the Space produced, served by the download
+// route. Identity is the lightest honest one: userId when a Whop
+// session exists at submit time, else the email the visitor gave
+// (lowercased; a later sign-in with the same verified Whop email
+// claims the row in My Creations) plus a per-creation accessToken
+// the page holds in the browser so an anonymous visitor can poll
+// status and download without an account.
+model ClosingFrameCreation {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  userId          String?
+  email           String?
+  accessToken     String    @unique
+  listingUrl      String?
+  address         String?
+  style           String // loose | ink | fine | oil (site style ids, lib/closing-frame-creation.ts)
+  status          String    @default("received") // received | claimed | done | failed | exhausted
+  pullJobId       String? // Closing Frame Space job ids, stored as text
+  paintJobId      String?
+  paintingBlobKey String? // the Space's blob key — audit link to the original
+  paintingData    Bytes? // the finished painting file, written back by the drain
+  paintingMime    String?
+  paintingSize    Int?
+  error           String?
+  attempts        Int       @default(0) // failure completions only; stage claims don't count
+  claimedAt       DateTime? // drain lease stamp
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+  @@index([email])
+}
