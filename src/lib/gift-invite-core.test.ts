@@ -339,11 +339,11 @@ describe("temp-page expiry (Dave, 2026-12-03)", () => {
 });
 
 describe("member invites — no credits, no keys (Dave, 2026-12-03 00:06 ET correction)", () => {
-  it("validateMemberGiftInviteInput accepts a plain invite and defaults the Space", () => {
+  it("validateMemberGiftInviteInput accepts a plain invite and defaults the Space to Thank You Engine (Dave, 2026-12-03 00:39 ET)", () => {
     const r = validateMemberGiftInviteInput({ recipientName: "Sam Rivera" });
     assert.equal(r.ok, true);
     if (!r.ok) return;
-    assert.equal(r.value.spaceSlug, "super-muse-studios");
+    assert.equal(r.value.spaceSlug, "thank-you-engine");
     assert.equal(r.value.recipientEmail, null);
   });
 
@@ -384,11 +384,11 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     assert.equal(studios.outcome, "your first personalized commercial, made for your business");
   });
 
-  it("defaults an unpicked Space to Super Muse Studios", () => {
+  it("defaults an unpicked Space to Thank You Engine (Dave, 2026-12-03 00:39 ET)", () => {
     for (const empty of [null, undefined, "", "  "]) {
       const v = resolveGiftSpace(empty);
-      assert.equal(v.slug, "super-muse-studios");
-      assert.equal(v.name, "Super Muse Studios");
+      assert.equal(v.slug, "thank-you-engine");
+      assert.equal(v.name, "Thank You Engine (Send)");
       assert.equal(v.catalogued, true);
     }
   });
@@ -415,11 +415,14 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     assert.equal(admin.ok, true);
   });
 
-  it("the MEMBER picker is the INVITE-READY allowlist only (Dave, 2026-12-03 00:31 ET) — real catalog Spaces that are not invite-built are rejected too", () => {
-    assert.deepEqual([...INVITE_READY_SPACES], ["super-muse-studios"]);
+  it("the MEMBER picker is the INVITE-READY allowlist only (Dave, 2026-12-03 00:31 ET, keyless re-audit 00:39 ET) — catalog Spaces that are not invite-ready are rejected too", () => {
+    assert.deepEqual([...INVITE_READY_SPACES], ["thank-you-engine", "super-muse-studios"]);
+    assert.equal(isInviteReadySpace("thank-you-engine"), true);
     assert.equal(isInviteReadySpace("super-muse-studios"), true);
-    // Catalog-real but NOT invite-built: rejected for members, fine for admin.
-    for (const slug of ["seo-audit-stage", "thank-you-engine", "find-leads", "super-muse", "mission-control-2"]) {
+    // Catalog-real but NOT invite-ready (find-leads requires a key by
+    // catalog; the paid Spaces run on the recipient's saved keys):
+    // rejected for members, fine for admin.
+    for (const slug of ["seo-audit-stage", "find-leads", "super-muse", "mission-control-2", "google-review-engine", "live-chat-pack"]) {
       assert.equal(isOfferableSpaceSlug(slug), true, slug);
       assert.equal(isInviteReadySpace(slug), false, slug);
       const r = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: slug });

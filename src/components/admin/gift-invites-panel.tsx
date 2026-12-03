@@ -23,8 +23,9 @@ interface GiftInvite {
   createdAt: string;
 }
 
-/** The free Space every invite includes by default (Dave, 2026-12-02). */
-const DEFAULT_SPACE_SLUG = "super-muse-studios";
+/** The free Space every invite includes by default — Thank You
+ *  Engine (Dave, 2026-12-03 00:39 ET; was Super Muse Studios). */
+const DEFAULT_SPACE_SLUG = "thank-you-engine";
 
 const STATUSES = ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"] as const;
 const inputCls =

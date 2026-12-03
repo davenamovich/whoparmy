@@ -263,7 +263,7 @@ export function validateMemberGiftInviteInput(body: unknown): MemberValidationRe
   // INVITE_READY_SPACES allowlist — not merely a real catalog Space
   // and never just a well-formed slug. The admin/operator validator
   // above keeps its flexibility.
-  let spaceSlug: string | null = "super-muse-studios";
+  let spaceSlug: string | null = DEFAULT_GIFT_SPACE_SLUG;
   if ("spaceSlug" in b) {
     const spaceRaw = str(b.spaceSlug);
     if (!spaceRaw) {
@@ -346,9 +346,13 @@ export function serializeGiftInvite(row: GiftInviteRow) {
   };
 }
 
-/** The default Space an invite selects when none is picked (Dave,
- *  2026-12-02, reaffirmed in the 2026-12-03 template requirement). */
-export const DEFAULT_GIFT_SPACE_SLUG = "super-muse-studios";
+/** The default Space an invite selects when none is picked. Was
+ *  Super Muse Studios (Dave, 2026-12-02); Dave changed the default
+ *  to Thank You Engine on 2026-12-03 00:39 ET — the keyless first
+ *  step of the ladder (gradual: keyless first win, then P&R / Super
+ *  Muse as Muse shows them what he can do). Already-created
+ *  invites keep whatever Space they carry — no migration. */
+export const DEFAULT_GIFT_SPACE_SLUG = "thank-you-engine";
 
 /** A slug is offerable when it is a real Space in the kit catalog
  *  (src/lib/kit-gate.ts SPACE_CATALOG — the paid kit Spaces plus the
@@ -367,17 +371,30 @@ export function isOfferableSpaceSlug(slug: string): boolean {
  * spaceSlug validation; a Space joins it only when its invite build
  * is verified, never merely because it exists in the catalog.
  *
- * Seeded conservatively from code evidence (2026-12-03):
- *  - super-muse-studios — the proven default: the invite lane's
- *    recorded default since 2026-12-02, registered in the Spaces
- *    gateway manifest (list_my_spaces), with the grant_space_access
+ * KEYLESS CRITERION (Dave, 2026-12-03 00:39 ET): a Space qualifies
+ * only if the RECIPIENT needs no key/BYOK to use it — broader appeal,
+ * gradual ladder (keyless first win → P&R / Super Muse later).
+ *
+ * The set, with the keyless evidence per Space (2026-12-03):
+ *  - thank-you-engine — THE DEFAULT (Dave, 2026-12-03 00:39 ET).
+ *    Keyless evidence: SPACE_CATALOG entry is free-shelf with
+ *    requiresKey: false; the Send side is the scoped no-P&R-gate door
+ *    (Muse does the work, member approves, Thanks.io mails) — no
+ *    key saving anywhere in the recipient's first-win flow.
+ *  - super-muse-studios — selectable, no longer the default.
+ *    Keyless evidence: SPACE_CATALOG requiresKey: false, and the
+ *    Studios funnel gives the recipient their personalized
+ *    commercial FIRST, free, before any Whop/BYOK step (BYOK is
+ *    offered after the first win, never as a gate before it). It is
+ *    also the invite lane's proven grant: registered in the Spaces
+ *    gateway manifest (list_my_spaces) with the grant_space_access
  *    handover rail documented on the invite itself.
- *  - thank-you-engine — deliberately OUT: it has a catalog entry but
- *    no code evidence in this repo that its free grant through the
- *    invite flow works (no gateway registration / invite wiring).
- * Every other catalog Space stays OUT until it is invite-built.
+ * Every other catalog Space stays OUT: find-leads carries
+ * requiresKey: true in the catalog; the remaining paid Spaces run
+ * their recipient flow on the member's own saved keys/BYOK, so they
+ * fail the keyless criterion until a keyless path exists.
  */
-export const INVITE_READY_SPACES = ["super-muse-studios"] as const;
+export const INVITE_READY_SPACES = ["thank-you-engine", "super-muse-studios"] as const;
 export type InviteReadySpace = (typeof INVITE_READY_SPACES)[number];
 
 export function isInviteReadySpace(slug: string): boolean {
