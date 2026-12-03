@@ -26,12 +26,15 @@ export interface ClosingFrameWaitlistInput {
   name?: unknown;
   email?: unknown;
   brokerage?: unknown;
+  /** The member whose link they arrived on — a Whop username or a ref code. */
+  refCode?: unknown;
 }
 
 export interface NormalizedClosingFrameWaitlist {
   name: string;
   email: string;
   brokerage: string | null;
+  refCode: string | null;
 }
 
 export type ClosingFrameWaitlistValidation =
@@ -64,5 +67,10 @@ export function validateClosingFrameWaitlistInput(
   }
   const brokerage = brokerageRaw ? brokerageRaw : null;
 
-  return { ok: true, value: { name, email, brokerage } };
+  // Attribution, not identity: a Whop username or our ref code. Never a reason
+  // to reject a lead, so anything unrecognisable is dropped rather than refused.
+  const refRaw = trimmed(body?.refCode).replace(/^@/, "");
+  const refCode = /^[A-Za-z0-9._-]{1,80}$/.test(refRaw) ? refRaw : null;
+
+  return { ok: true, value: { name, email, brokerage, refCode } };
 }
