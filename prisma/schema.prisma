@@ -574,3 +574,14 @@ model VendorQuoteRequest {
   @@index([status])
   @@index([userId])
 }
+
+model ClosingFrameWaitlist {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  name      String
+  email     String   @unique // stored lowercased by lib/closing-frame-waitlist.ts — the dedupe key
+  brokerage String?
+  source    String   @default("closinggift-page")
+
+  @@index([createdAt])
+}

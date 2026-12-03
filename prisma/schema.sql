@@ -541,3 +541,20 @@ CREATE INDEX "VendorQuoteRequest_status_idx" ON "VendorQuoteRequest"("status");
 
 -- CreateIndex
 CREATE INDEX "VendorQuoteRequest_userId_idx" ON "VendorQuoteRequest"("userId");
+
+
+-- CreateTable
+CREATE TABLE "ClosingFrameWaitlist" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "brokerage" TEXT,
+    "source" TEXT NOT NULL DEFAULT 'closinggift-page'
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClosingFrameWaitlist_email_key" ON "ClosingFrameWaitlist"("email");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameWaitlist_createdAt_idx" ON "ClosingFrameWaitlist"("createdAt");
