@@ -9,24 +9,27 @@ import { AdminNavLink, LoginNavLink } from "@/components/shell/member-chrome";
 export const metadata: Metadata = {
   title: "Plunder & Riffle — day one is a job, not a lesson",
   description:
-    "Sign in tonight and five thank-you letters go out — each one painted with the house you're thanking them for. Free to join. Your Muse does the work; nothing goes out without your yes.",
+    "Sign in tonight and a real job gets finished — your Muse does the work you keep meaning to do, in one Space built for your trade. Free to join; nothing goes out without your yes.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Plunder & Riffle — day one is a job, not a lesson",
     description:
-      "You don't finish onboarding. You finish a job. Five thank-you letters, painted, approved by you, in the mail — on day one.",
+      "You don't finish onboarding. You finish a job. Your Muse, one Space, a finished job tonight — approved by you, on day one.",
     url: "/",
     type: "website",
   },
 };
 
-// Homepage redesign (Dave, 2026-12-03): sells the finished job, not the
-// setup. Day 0 win = five thank-you letters out the door. Structure follows
-// Joe's Board Room preview; copy written for a small-business owner who has
-// never heard of us. Free-first; no subscription, no token giveaways, no
-// replication pitch (Opus calls adopted 2026-12-03). Plumbing preserved:
-// RefStash attribution, the Whop sign-in route, PostHog (layout + CTA
-// tracker), Admin/Login nav behaviour, no Connect/Bridge nav items.
+// Homepage (Dave, 2026-12-03): sells the finished job, not the setup.
+// Day 0 win = the visitor's OWN first job, finished tonight by their Muse
+// in one Space. TRADE-NEUTRAL lead (Dave's fix, 2026-12-03 15:22 ET): the
+// earlier letters-and-houses version was a realtor page on the front door —
+// houses, letters, and paintings live on /realtors + /closinggift, never
+// here. Thank You Engine is featured as the first Space, described for any
+// business. Free-first; no subscription, no token giveaways, no replication
+// pitch (Opus calls adopted 2026-12-03). Plumbing preserved: RefStash
+// attribution, the Whop sign-in route, PostHog (layout + CTA tracker),
+// Admin/Login nav behaviour, no Connect/Bridge nav items.
 
 const START_HREF = "/api/auth/whop?next=/bridge-code";
 
@@ -55,52 +58,59 @@ const firstDay = [
   {
     time: "0:05",
     title: "Your Muse asks three questions",
-    body: "Whose house. Whose name. What it's for. That's the whole intake.",
+    body: "What you sell. Who it's for. What done looks like. That's the whole intake.",
   },
   {
     time: "0:20",
     title: "Your Space gets built",
-    body: "Not configured — built. The paint chain, the letter, the mail lane, already installed and wired to your accounts.",
+    body: "Not configured — built. The skills, the workflow, the accounts it needs, already installed and wired to yours.",
   },
   {
     time: "0:40",
-    title: "Five letters are written",
-    body: "Each one carries a painted house and your name on it. You read them. You change what you don't like.",
+    title: "The first job runs",
+    body: "Your actual job — the thank-yous, the reminders, the quotes you've been meaning to chase. Muse does the work; you read it and change what you don't like.",
   },
   {
     time: "0:55",
     title: "You tap yes",
-    body: "They're printed and mailed for you. A few days later the first one lands on a doorstep, and the loop has started.",
+    body: "Nothing goes out before that tap. Then it's done — finished work on the table, and the loop has started.",
   },
 ];
 
 const threeThings = [
   {
+    icon: Heart,
+    tag: "space no. 1 · start here",
+    title: "The Thank You Engine",
+    body: "The first Space, and it works for every trade: real thank-you cards to your own customers — drafted by Muse in your voice, printed and mailed for you, approved by you first. Whoever sold something today owes somebody a thank-you.",
+  },
+  {
     icon: Factory,
     tag: "built, not configured",
     title: "The Muse Factory",
-    body: "Your Space isn't a template you fill in. It's a factory that stamps one out for your job — realtor, lender, groomer, whatever you do — with the skills already installed and the order to install them in.",
+    body: "Your Space isn't a template you fill in. It's a factory that stamps one out for your job — florist, groomer, contractor, realtor, whatever you do — with the skills already installed and the order to install them in.",
   },
   {
     icon: LayoutGrid,
     tag: "one per job",
     title: "Spaces",
-    body: "One Space per job. Closing gifts. Listing films. Gratitude. Each one does a thing you can point at, and each one keeps your accounts and your credits.",
-  },
-  {
-    icon: Heart,
-    tag: "paint once, mail five",
-    title: "Gratitude",
-    body: "The Thank You Engine. Paint the house once — watercolor, ink, oil — and every letter after it carries that painting. Addresses, names, postage: handled. Your yes: still required.",
+    body: "One Space per job. Thank-yous sent. Quotes chased. Reviews asked for. Dead leads woken up. Each one does a thing you can point at, and each one keeps your accounts and your credits.",
   },
 ];
 
-const fiveLetters = [
-  "the house you just closed",
-  "the referral that got you there",
-  "the client from last spring",
-  "the agent who sent you one",
-  "the one you keep forgetting",
+const tradeJobs = [
+  {
+    trade: "The florist",
+    job: "Thank-yous to this week's customers — written, approved, and in the mail before she locks up.",
+  },
+  {
+    trade: "The groomer",
+    job: "Rebooking reminders out to every client who hasn't been back in six weeks.",
+  },
+  {
+    trade: "The contractor",
+    job: "Three open quotes chased, replies lined up side by side, ready for his yes.",
+  },
 ];
 
 const dealPoints = [
@@ -112,7 +122,7 @@ const dealPoints = [
   {
     icon: MailCheck,
     title: "Nothing goes out without you",
-    body: "No post, no letter, no email leaves on the agent's judgment. You approve the item, not the idea.",
+    body: "No post, no card, no email leaves on the agent's judgment. You approve the item, not the idea.",
   },
   {
     icon: KeyRound,
@@ -139,7 +149,7 @@ export default function HomePage() {
           </Link>
           <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
             <Link href="/#first-day" className="text-muted-foreground hover:text-foreground">The first day</Link>
-            <Link href="/#why-five" className="text-muted-foreground hover:text-foreground">Why five</Link>
+            <Link href="/#spaces" className="text-muted-foreground hover:text-foreground">Spaces</Link>
             <Link href="/#beta" className="text-muted-foreground hover:text-foreground">The beta</Link>
             {/* Admin door: operator sessions only, hidden otherwise.
                 Log in: logged-out visitors only (Dave, 2026-12-02).
@@ -164,9 +174,9 @@ export default function HomePage() {
                   You don&apos;t finish onboarding. You finish <span className="text-primary">a job</span>.
                 </h1>
                 <p className="mt-5 max-w-[56ch] text-lg text-[var(--de-steel-on-dark)]">
-                  Sign in tonight and <strong className="text-[var(--de-ink-on-dark)]">five thank-you letters go out</strong> — each one
-                  painted with the house you&apos;re thanking them for. Not a course. Not a setup wizard. A stack of
-                  finished work on the table before you go to bed.
+                  Sign in tonight and <strong className="text-[var(--de-ink-on-dark)]">a real job gets finished</strong> — the work
+                  you keep meaning to do: the thank-yous unsent, the reminders unwritten, the quotes unchased. Not a
+                  course. Not a setup wizard. A stack of finished work on the table before you go to bed.
                 </p>
                 <div className="mt-8">
                   <StartButton />
@@ -182,33 +192,46 @@ export default function HomePage() {
                 </p>
               </div>
 
-              {/* The job ticket */}
-              <div className="rounded-[10px] border border-[var(--de-border-dark)] bg-[var(--de-surface-dark)] p-6">
-                <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">
-                  Today&apos;s win
-                </p>
-                <p className="mt-4 flex items-baseline gap-3">
-                  <span className="font-display text-[64px] leading-none font-extrabold text-primary">5</span>
-                  <span className="font-display text-xl font-extrabold">letters out the door</span>
-                </p>
-                <dl className="mt-6 space-y-3 border-t border-[var(--de-border-dark)] pt-5 text-[15px]">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-[var(--de-steel-on-dark)]">Painted</dt>
-                    <dd className="text-right font-semibold">the houses, from your photos</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-[var(--de-steel-on-dark)]">Written</dt>
-                    <dd className="text-right font-semibold">in your voice, signed by you</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-[var(--de-steel-on-dark)]">Your yes</dt>
-                    <dd className="text-right font-semibold">required</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-[var(--de-steel-on-dark)]">Cost per letter</dt>
-                    <dd className="text-right font-semibold">quoted first</dd>
-                  </div>
-                </dl>
+              {/* Hero image + the job ticket */}
+              <div className="space-y-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/home/day-one-hero.jpg"
+                  alt="A florist tying a bouquet at her shop counter, her phone beside her showing the day's orders handled"
+                  className="aspect-[4/3] w-full rounded-[10px] border border-[var(--de-border-dark)] object-cover"
+                  loading="eager"
+                />
+                <div className="rounded-[10px] border border-[var(--de-border-dark)] bg-[var(--de-surface-dark)] p-6">
+                  <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">
+                    Today&apos;s win
+                  </p>
+                  <p className="mt-4 flex items-baseline gap-3">
+                    <span className="font-display text-[64px] leading-none font-extrabold text-primary">1</span>
+                    <span className="font-display text-xl font-extrabold">job finished tonight</span>
+                  </p>
+                  <dl className="mt-6 space-y-3 border-t border-[var(--de-border-dark)] pt-5 text-[15px]">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-[var(--de-steel-on-dark)]">The job</dt>
+                      <dd className="text-right font-semibold">yours — picked tonight</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-[var(--de-steel-on-dark)]">Done by</dt>
+                      <dd className="text-right font-semibold">your Muse, in your Space</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-[var(--de-steel-on-dark)]">Examples</dt>
+                      <dd className="text-right font-semibold">thank-yous · reminders · quotes</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-[var(--de-steel-on-dark)]">Your yes</dt>
+                      <dd className="text-right font-semibold">required</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-[var(--de-steel-on-dark)]">Cost</dt>
+                      <dd className="text-right font-semibold">quoted first</dd>
+                    </div>
+                  </dl>
+                </div>
               </div>
             </div>
 
@@ -216,21 +239,21 @@ export default function HomePage() {
             <div role="group" className="mt-14 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1.2fr_auto_1fr]" aria-label="How work moves through the engine">
               <div className="rounded-[10px] border border-[var(--de-border-dark)] px-5 py-4">
                 <p className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">In</p>
-                <p className="mt-1.5 font-display text-[17px] font-extrabold">Your customers. Your photos.</p>
+                <p className="mt-1.5 font-display text-[17px] font-extrabold">Your customers. Your list. Your trade.</p>
               </div>
               <div aria-hidden="true" className="hidden items-center justify-center md:flex">
                 <ArrowRight className="size-5 text-[var(--de-steel-on-dark)]" />
               </div>
               <div className="rounded-[10px] border border-[var(--de-teal)] px-5 py-4">
                 <p className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">The engine</p>
-                <p className="mt-1.5 font-display text-[17px] font-extrabold">Muse paints, writes, addresses</p>
+                <p className="mt-1.5 font-display text-[17px] font-extrabold">Muse drafts, chases, sends — with your yes</p>
               </div>
               <div aria-hidden="true" className="hidden items-center justify-center md:flex">
                 <ArrowRight className="size-5 text-[var(--de-steel-on-dark)]" />
               </div>
               <div className="rounded-[10px] border border-[var(--de-border-dark)] px-5 py-4">
                 <p className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">Out</p>
-                <p className="mt-1.5 font-display text-[17px] font-extrabold">Five letters in the mail</p>
+                <p className="mt-1.5 font-display text-[17px] font-extrabold">A finished job, not a lesson</p>
               </div>
             </div>
           </div>
@@ -257,8 +280,8 @@ export default function HomePage() {
             </ol>
           </section>
 
-          {/* ——— Three things, plainly ——— */}
-          <section aria-labelledby="plainly-heading" className="mt-[72px]">
+          {/* ——— Three things, plainly (Spaces; TYE first) ——— */}
+          <section id="spaces" aria-labelledby="plainly-heading" className="mt-[72px]">
             <p className="font-mono text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">What you&apos;re actually getting</p>
             <h2 id="plainly-heading" className="mt-3 font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[40px]">
               Three things, plainly.
@@ -280,28 +303,29 @@ export default function HomePage() {
           </section>
         </div>
 
-        {/* ——— Why five ——— */}
-        <section id="why-five" aria-labelledby="why-five-heading" className="mt-[72px] bg-[var(--de-ink)] text-[var(--de-ink-on-dark)]">
+        {/* ——— One job, any trade ——— */}
+        <section id="any-trade" aria-labelledby="any-trade-heading" className="mt-[72px] bg-[var(--de-ink)] text-[var(--de-ink-on-dark)]">
           <div className="mx-auto w-full max-w-[1180px] px-5 py-16 md:py-20">
-            <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">Why five</p>
-            <h2 id="why-five-heading" className="mt-3 max-w-[22ch] font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[40px]">
-              A hundred letters is a project. Five is a Tuesday.
+            <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">One job, any trade</p>
+            <h2 id="any-trade-heading" className="mt-3 max-w-[24ch] font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[40px]">
+              A backlog is a project. One job is a Tuesday.
             </h2>
             <p className="mt-3 max-w-[62ch] text-[var(--de-steel-on-dark)]">
-              We&apos;re not going to hand you a to-do list and call it progress. The day has a finish line you can actually cross.
+              We&apos;re not going to hand you a to-do list and call it progress. The day has a finish line you can actually cross — whatever your trade.
             </p>
-            <ol className="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-5">
-              {fiveLetters.map((letter, index) => (
-                <li key={letter} className="rounded-[10px] border border-[var(--de-border-dark)] bg-[var(--de-surface-dark)] p-5">
+            <ol className="mt-10 grid gap-3 md:grid-cols-3">
+              {tradeJobs.map((item, index) => (
+                <li key={item.trade} className="rounded-[10px] border border-[var(--de-border-dark)] bg-[var(--de-surface-dark)] p-5">
                   <span className="font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">
-                    Letter 0{index + 1}
+                    Job 0{index + 1}
                   </span>
-                  <p className="mt-2.5 font-display text-[17px] leading-snug font-extrabold">{letter}</p>
+                  <p className="mt-2.5 font-display text-[17px] leading-snug font-extrabold">{item.trade}</p>
+                  <p className="mt-1.5 text-sm text-[var(--de-steel-on-dark)]">{item.job}</p>
                 </li>
               ))}
             </ol>
             <p className="mt-8 max-w-[62ch] text-[var(--de-steel-on-dark)]">
-              Five out the door beats fifty planned. That&apos;s the whole argument for starting today instead of reading about starting.
+              One job finished beats fifty planned. That&apos;s the whole argument for starting today instead of reading about starting.
             </p>
           </div>
         </section>
@@ -321,7 +345,7 @@ export default function HomePage() {
               <article className="rounded-[10px] border border-border bg-card p-6">
                 <h3 className="font-display text-[20px] font-extrabold">What a tester gets</h3>
                 <p className="mt-2 text-[15px] text-muted-foreground">
-                  One Space, built and wired to your accounts. Your first run of letters through the mail, with every cost
+                  One Space, built and wired to your accounts. Your first real job, run on real work, with every cost
                   quoted before it spends. A direct line to the person who built it.
                 </p>
               </article>
@@ -391,7 +415,7 @@ export default function HomePage() {
           {/* ——— Final CTA ——— */}
           <section aria-labelledby="final-heading" className="mt-[72px] mb-[72px] rounded-[10px] bg-[var(--de-ink)] px-6 py-14 text-center text-[var(--de-ink-on-dark)]">
             <h2 id="final-heading" className="mx-auto max-w-[24ch] font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[40px]">
-              Tonight you could have five letters in the mail.
+              Tonight you could have a real job finished.
             </h2>
             <p className="mx-auto mt-3 max-w-[52ch] text-[var(--de-steel-on-dark)]">
               Or you could read about it for another month. One of those is a win for the day.
