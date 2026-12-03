@@ -94,6 +94,43 @@ export interface GiftInviteInput {
    *  The invite only RECORDS and communicates it — the entitlement itself
    *  lands at handover when Muse runs the engine's grant_space_access. */
   spaceSlug: string | null;
+  /** Optional P&R page this invite points to (Dave, 2026-12-03 00:35):
+   *  a site-relative path, normalized by validateDestinationPath. This
+   *  is SEPARATE from the included-Space grant — inviting someone TO a
+   *  page grants nothing by itself. */
+  destinationPath: string | null;
+}
+
+/**
+ * Destination validation (Dave, 2026-12-03 00:35): an invite can point
+ * to ANY Plunder & Riffle page. Accepts a site-relative path ("/kits")
+ * or a full https://www.plunderandriffle.com URL (apex host accepted,
+ * normalized down to its path). Everything else — external hosts,
+ * http, protocol-relative "//", non-URL junk — is rejected. Empty
+ * input is null (no destination: today's default flow).
+ */
+export function validateDestinationPath(
+  raw: unknown,
+): { ok: true; value: string | null } | { ok: false; error: string } {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value) return { ok: true, value: null };
+  if (value.length > 300) return { ok: false, error: "Destination is too long (max 300)." };
+  if (value.startsWith("/")) {
+    if (value.startsWith("//")) return { ok: false, error: "Destination must be a Plunder & Riffle page — protocol-relative URLs are not accepted." };
+    if (/[\s\\]/.test(value)) return { ok: false, error: "Destination path looks invalid." };
+    return { ok: true, value };
+  }
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, error: "Destination must be a site path starting with / or a full plunderandriffle.com URL." };
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (url.protocol !== "https:" || host !== "plunderandriffle.com") {
+    return { ok: false, error: "Destination must be a Plunder & Riffle page — external sites are not accepted." };
+  }
+  return { ok: true, value: `${url.pathname}${url.search}` || "/" };
 }
 
 /** A plausible Space slug: lowercase letters/numbers joined by hyphens. */
@@ -158,6 +195,9 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
     spaceSlug = spaceRaw;
   }
 
+  const destination = validateDestinationPath(b.destinationPath);
+  if (!destination.ok) return { ok: false, error: destination.error };
+
   return {
     ok: true,
     value: {
@@ -169,6 +209,7 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
       accountLabel,
       notes: notes || null,
       spaceSlug,
+      destinationPath: destination.value,
     },
   };
 }
@@ -183,6 +224,7 @@ export interface MemberGiftInviteInput {
   recipientEmail: string | null;
   notes: string | null;
   spaceSlug: string | null;
+  destinationPath: string | null;
 }
 
 export type MemberValidationResult = { ok: true; value: MemberGiftInviteInput } | { ok: false; error: string };
@@ -234,7 +276,9 @@ export function validateMemberGiftInviteInput(body: unknown): MemberValidationRe
       spaceSlug = spaceRaw;
     }
   }
-  return { ok: true, value: { recipientName, recipientEmail, notes: notes || null, spaceSlug } };
+  const destination = validateDestinationPath(b.destinationPath);
+  if (!destination.ok) return { ok: false, error: destination.error };
+  return { ok: true, value: { recipientName, recipientEmail, notes: notes || null, spaceSlug, destinationPath: destination.value } };
 }
 
 export function validateGiftInviteStatus(body: unknown): { ok: true; status: GiftInviteStatus } | { ok: false; error: string } {
@@ -267,6 +311,9 @@ export interface GiftInviteRow {
    *  the row shape for the same reason as spaceSlug; null = legacy row
    *  created before the rule, treated as non-expiring. */
   expiresAt?: Date | null;
+  /** Destination P&R page (Dave, 2026-12-03 00:35). Optional on the
+   *  row shape for the same reason as spaceSlug. */
+  destinationPath?: string | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -292,6 +339,7 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     spaceSlug: row.spaceSlug ?? null,
     acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
+    destinationPath: row.destinationPath ?? null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -476,7 +524,20 @@ export type GiftAcceptPlan =
  * the quiz belongs in the member's own Muse, which asks the questions
  * in chat and runs the research through its MCP tools.
  */
-export function giftAcceptRedirect(code: string): string {
+export function giftAcceptRedirect(code: string, destinationPath?: string | null): string {
+  // Destination (Dave, 2026-12-03 00:35): when the invite points to a
+  // specific P&R page, the post-accept redirect goes there instead of
+  // the default /build door — the gift code still rides along as a
+  // query param so attribution/onboarding can pick it up. The stored
+  // value was validated site-relative at creation; re-validate here
+  // so a hand-edited row can never turn this into an open redirect.
+  if (destinationPath) {
+    const checked = validateDestinationPath(destinationPath);
+    if (checked.ok && checked.value) {
+      const sep = checked.value.includes("?") ? "&" : "?";
+      return `${checked.value}${sep}gift=${encodeURIComponent(code)}`;
+    }
+  }
   return `/build?gift=${encodeURIComponent(code)}`;
 }
 

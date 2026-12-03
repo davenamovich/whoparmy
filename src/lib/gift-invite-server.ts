@@ -74,7 +74,7 @@ export async function getMemberInviteQuotaState(user: User): Promise<MemberInvit
   if (!eligible) {
     const missing: string[] = [];
     if (!byok) missing.push("no Starimg key saved yet — ask your Muse to save your Starimg (LLM) key on your engine record (BYOK)");
-    if (!hasPurchase) missing.push("no token purchase yet — invites unlock once you've bought tokens with your Muse account (each purchase also adds 10 invites)");
+    if (!hasPurchase) missing.push("no token purchase yet — a token purchase Muse can see via Muse Mail is all it takes: that purchase is how Muse sees and manages your Starimg account, and each one adds 10 invites. No other proof or setup is needed");
     reason = `Invites aren't unlocked yet: ${missing.join("; ")}. If the engine can't be reached, we can't verify your key, so invites stay locked rather than guessed.`;
   }
   return {

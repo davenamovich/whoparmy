@@ -189,6 +189,13 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
             No purchase needed — your invite covers access to {spaceName}.
           </p>
         )}
+        {invite.destinationPath && (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            This invite points to a specific page: after you accept, you&apos;ll head to{" "}
+            <span className="font-mono">{invite.destinationPath}</span> — your Muse connection comes first, the
+            page is where you land.
+          </p>
+        )}
         <div className="mt-4">
           <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
         </div>

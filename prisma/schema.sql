@@ -340,6 +340,7 @@ CREATE TABLE "GiftInvite" (
     "spaceSlug" TEXT,
     "acceptedAt" DATETIME,
     "expiresAt" DATETIME,
+    "destinationPath" TEXT,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL

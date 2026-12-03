@@ -44,7 +44,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ code: 
   }
 
   return NextResponse.json(
-    { ok: true, redirect: giftAcceptRedirect(invite.code) },
+    { ok: true, redirect: giftAcceptRedirect(invite.code, invite.destinationPath) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

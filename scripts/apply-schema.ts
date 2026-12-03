@@ -34,6 +34,8 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "GiftInvite", column: "acceptedAt", ddl: '"acceptedAt" DATETIME' },
   // Gift invites carry a temp-page expiry, createdAt + 24h (Dave, 2026-12-03).
   { table: "GiftInvite", column: "expiresAt", ddl: '"expiresAt" DATETIME' },
+  // Gift invites can point to any P&R page (Dave, 2026-12-03 00:35).
+  { table: "GiftInvite", column: "destinationPath", ddl: '"destinationPath" TEXT' },
 ];
 
 const db = new Database(path, { create: true });

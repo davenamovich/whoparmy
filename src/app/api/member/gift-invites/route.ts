@@ -113,6 +113,7 @@ export async function POST(req: NextRequest) {
       accountLabel: MEMBER_INVITE_ACCOUNT_LABEL,
       notes: validated.value.notes,
       spaceSlug: validated.value.spaceSlug,
+      destinationPath: validated.value.destinationPath,
       status: "draft",
       expiresAt: inviteExpiresAt(now),
       createdById: user.id,

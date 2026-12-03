@@ -20,6 +20,7 @@ import {
   spaceDisplayName,
   spaceOutcome,
   TEMP_PAGE_TTL_MS,
+  validateDestinationPath,
   validateGiftInviteInput,
   validateGiftInviteStatus,
   validateMemberGiftInviteInput,
@@ -428,6 +429,55 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     const ok = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "super-muse-studios" });
     assert.equal(ok.ok, true);
     if (ok.ok) assert.equal(ok.value.spaceSlug, "super-muse-studios");
+  });
+});
+
+describe("destination — any P&R page (Dave, 2026-12-03 00:35)", () => {
+  it("accepts site-relative paths and full plunderandriffle.com URLs (normalized to path)", () => {
+    assert.deepEqual(validateDestinationPath("/kits"), { ok: true, value: "/kits" });
+    assert.deepEqual(validateDestinationPath("/kits/super-muse-studios/"), { ok: true, value: "/kits/super-muse-studios/" });
+    assert.deepEqual(validateDestinationPath("https://www.plunderandriffle.com/build?x=1"), { ok: true, value: "/build?x=1" });
+    assert.deepEqual(validateDestinationPath("https://plunderandriffle.com/webinar"), { ok: true, value: "/webinar" });
+  });
+
+  it("treats empty as null (no destination — default flow)", () => {
+    assert.deepEqual(validateDestinationPath(""), { ok: true, value: null });
+    assert.deepEqual(validateDestinationPath("  "), { ok: true, value: null });
+    assert.deepEqual(validateDestinationPath(undefined), { ok: true, value: null });
+  });
+
+  it("rejects external hosts, http, protocol-relative, and junk", () => {
+    for (const bad of ["https://evil.example.com/kits", "https://www.plunderandriffle.com.evil.com/", "http://www.plunderandriffle.com/kits", "//evil.com/x", "javascript:alert(1)", "kits", "https://sub.plunderandriffle.com/kits"]) {
+      assert.equal(validateDestinationPath(bad).ok, false, bad);
+    }
+  });
+
+  it("both validators carry a valid destination and reject an external one", () => {
+    const admin = validateGiftInviteInput({ ...base, destinationPath: "/webinar" });
+    assert.equal(admin.ok, true);
+    if (admin.ok) assert.equal(admin.value.destinationPath, "/webinar");
+    assert.equal(validateGiftInviteInput({ ...base, destinationPath: "https://evil.com/" }).ok, false);
+    const member = validateMemberGiftInviteInput({ recipientName: "Sam", destinationPath: "https://www.plunderandriffle.com/kits" });
+    assert.equal(member.ok, true);
+    if (member.ok) assert.equal(member.value.destinationPath, "/kits");
+    assert.equal(validateMemberGiftInviteInput({ recipientName: "Sam", destinationPath: "//evil.com" }).ok, false);
+    const none = validateMemberGiftInviteInput({ recipientName: "Sam" });
+    assert.equal(none.ok, true);
+    if (none.ok) assert.equal(none.value.destinationPath, null);
+  });
+
+  it("serializes destinationPath (null when unset)", () => {
+    assert.equal(serializeGiftInvite(row).destinationPath, null);
+    assert.equal(serializeGiftInvite({ ...row, destinationPath: "/kits" }).destinationPath, "/kits");
+  });
+
+  it("the post-accept redirect uses the destination when present, gift code riding along — and re-validates it", () => {
+    assert.equal(giftAcceptRedirect("gift_abc123", "/kits"), "/kits?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", "/build?x=1"), "/build?x=1&gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", null), "/build?gift=gift_abc123");
+    // A tampered row can never become an open redirect.
+    assert.equal(giftAcceptRedirect("gift_abc123", "https://evil.com/"), "/build?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", "//evil.com"), "/build?gift=gift_abc123");
   });
 });
 

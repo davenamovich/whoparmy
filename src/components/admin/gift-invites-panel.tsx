@@ -19,6 +19,7 @@ interface GiftInvite {
   spaceSlug: string | null;
   acceptedAt: string | null;
   expiresAt: string | null;
+  destinationPath: string | null;
   createdAt: string;
 }
 
@@ -38,7 +39,7 @@ const inputCls =
  */
 export function GiftInvitesPanel() {
   const [invites, setInvites] = useState<GiftInvite[] | null>(null);
-  const [form, setForm] = useState({ recipientName: "", recipientEmail: "", tier: "1m", keyName: "", accountLabel: "", notes: "", spaceSlug: DEFAULT_SPACE_SLUG });
+  const [form, setForm] = useState({ recipientName: "", recipientEmail: "", tier: "1m", keyName: "", accountLabel: "", notes: "", spaceSlug: DEFAULT_SPACE_SLUG, destinationPath: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -90,11 +91,11 @@ export function GiftInvitesPanel() {
       const res = await fetch("/api/admin/gift-invites", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, recipientEmail: form.recipientEmail || undefined, notes: form.notes || undefined, spaceSlug: form.spaceSlug.trim() || undefined }),
+        body: JSON.stringify({ ...form, recipientEmail: form.recipientEmail || undefined, notes: form.notes || undefined, spaceSlug: form.spaceSlug.trim() || undefined, destinationPath: form.destinationPath.trim() || undefined }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
-      setForm({ recipientName: "", recipientEmail: "", tier: "1m", keyName: "", accountLabel: "", notes: "", spaceSlug: DEFAULT_SPACE_SLUG });
+      setForm({ recipientName: "", recipientEmail: "", tier: "1m", keyName: "", accountLabel: "", notes: "", spaceSlug: DEFAULT_SPACE_SLUG, destinationPath: "" });
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Create failed");
@@ -203,6 +204,8 @@ export function GiftInvitesPanel() {
             onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           <input className={inputCls} placeholder="Free Space included — slug (clear for none)" value={form.spaceSlug}
             onChange={(e) => setForm({ ...form, spaceSlug: e.target.value })} />
+          <input className={inputCls} placeholder="Destination P&R page (optional, e.g. /kits or a plunderandriffle.com URL)" value={form.destinationPath}
+            onChange={(e) => setForm({ ...form, destinationPath: e.target.value })} />
         </div>
         <p className="text-sm text-muted-foreground">
           The free Space is recorded on the invite and named in the handover note; the entitlement itself is
@@ -227,6 +230,7 @@ export function GiftInvitesPanel() {
                   Code <code>{inv.code}</code>
                   {inv.recipientEmail ? ` · ${inv.recipientEmail}` : ""} · Key: {inv.keyName} on {inv.accountLabel}
                   {inv.spaceSlug ? ` · Includes free Space: ${inv.spaceSlug}` : ""}
+                  {inv.destinationPath ? ` · Points to: ${inv.destinationPath}` : ""}
                   {inv.acceptedAt ? ` · Accepted ${new Date(inv.acceptedAt).toLocaleString("en-US")}` : ""}
                   {inv.notes ? ` · ${inv.notes}` : ""}
                 </p>
