@@ -67,10 +67,12 @@ export default function BridgeCodePage() {
 
   const loadTokens = useCallback(async () => {
     try {
-      const res = await fetch("/api/bridge/tokens");
+      // The account API carries the live connections (budgets and spend only —
+      // it never returns a token value). Revoking is the only way one dies.
+      const res = await fetch("/api/bridge/account");
       if (!res.ok) return;
-      const json = (await res.json()) as { tokens?: Token[] };
-      setTokens(json.tokens ?? []);
+      const json = (await res.json()) as { account?: { tokens?: Token[] } };
+      if (json.account?.tokens) setTokens(json.account.tokens);
     } catch {
       // The list is a bonus surface; connecting stands alone.
     }
