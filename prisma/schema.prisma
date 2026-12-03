@@ -582,6 +582,8 @@ model ClosingFrameWaitlist {
   email     String   @unique // stored lowercased by lib/closing-frame-waitlist.ts — the dedupe key
   brokerage String?
   source    String   @default("closinggift-page")
+  // Who sent them (Dave, 2026-12-03): the member whose ?a= link they arrived on.
+  refCode   String?
 
   @@index([createdAt])
 }
