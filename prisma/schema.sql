@@ -550,7 +550,8 @@ CREATE TABLE "ClosingFrameWaitlist" (
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "brokerage" TEXT,
-    "source" TEXT NOT NULL DEFAULT 'closinggift-page'
+    "source" TEXT NOT NULL DEFAULT 'closinggift-page',
+    "refCode" TEXT
 );
 
 -- CreateIndex
