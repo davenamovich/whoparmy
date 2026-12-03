@@ -126,6 +126,13 @@ const SPACE_VIDEO_CAPTIONS: Record<string, string> = {
   "thank-you-engine": "/gift/thank-you-engine-invite.vtt",
 };
 
+/** Player posters for the catalogued invite films — a real frame
+ *  extracted from the film itself (never a lookalike), so the 9:16
+ *  player is filled before play. */
+const SPACE_VIDEO_POSTERS: Record<string, string> = {
+  "thank-you-engine": "/gift/thank-you-engine-invite-poster.jpg",
+};
+
 /**
  * "What you get" tiles — max 3, every line grounded in the selected
  * Space's real catalog record (kit-gate SPACE_CATALOG pitch/outcome)
@@ -239,6 +246,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // page with the still hero (no empty/broken player ever renders).
   const heroVideoUrl: string | null = space?.inviteVideoUrl ?? null;
   const heroCaptionsUrl = space ? SPACE_VIDEO_CAPTIONS[space.slug] : undefined;
+  const heroPosterUrl = space ? SPACE_VIDEO_POSTERS[space.slug] : undefined;
 
   const hero = space ? SPACE_HERO[space.slug] : undefined;
   // ONE line under the headline: the Space's outcome where one is
@@ -309,7 +317,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
               controls
               preload="metadata"
               src={heroVideoUrl}
-              poster={hero?.src}
+              poster={heroPosterUrl ?? hero?.src}
               aria-label={spaceName ? `${spaceName} — watch the short film` : "Watch the short film"}
             >
               {heroCaptionsUrl && <track kind="captions" src={heroCaptionsUrl} srcLang="en" label="English" />}
