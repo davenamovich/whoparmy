@@ -3,9 +3,11 @@
  *
  * The view model behind /home (Dave, 2026-12-03): one screen, four
  * tiles — bridge (invite code + credits + referrals, merged
- * 2026-12-03 09:28), memories, agents, stats — each fact fed by ONE
- * live read of its real source, assembled here from injected deps so
- * the assembly is unit-testable without I/O.
+ * 2026-12-03 09:28), memories, agents, stats — plus a Spaces section
+ * below the tiles (Dave, 2026-12-03 13:20): one compact row per
+ * catalog Space with the member's own state for it. Each fact is fed
+ * by ONE live read of its real source, assembled here from injected
+ * deps so the assembly is unit-testable without I/O.
  *
  * Degradation law (the dashboard brief): a source that is slow, down,
  * or unconfigured nulls ITS tile only — the page never breaks for one
@@ -20,6 +22,7 @@
  */
 
 import { HOUSE_PERSON, mnemosPersonFor } from "./mnemos-bridge.ts";
+import type { KitAccessState, SpaceCatalogEntry } from "./kit-gate.ts";
 
 export interface DashboardUserLike {
   id: string;
@@ -61,6 +64,21 @@ export interface MemberDashboardDeps {
   referrals: (userId: string) => Promise<ReferralSlice>;
   inviteCode: (userId: string) => Promise<{ code: string | null }>;
   stats: (userId: string) => Promise<StatsSlice>;
+  /** The member's kit-gate access state per paid Space slug, read
+   *  from the same entitlement sources the /kits pages use
+   *  (lib/kit-gate-server). Free Spaces need no read — the catalog
+   *  itself says they are free. */
+  spaces: (user: DashboardUserLike) => Promise<Partial<Record<string, KitAccessState>>>;
+  /** The Space catalog itself (SPACE_CATALOG + STOREFRONT_ORDER from
+   *  lib/kit-gate), injected as data like every other dep so this
+   *  module stays free of I/O and import-side effects. It is static —
+   *  it cannot fail, so it is not settled with the live reads. */
+  spaceCatalog: () => SpaceCatalogSlice;
+}
+
+export interface SpaceCatalogSlice {
+  entries: Readonly<Record<string, SpaceCatalogEntry>>;
+  order: readonly string[];
 }
 
 export interface MemberDashboard {
@@ -71,6 +89,56 @@ export interface MemberDashboard {
   referrals: ReferralSlice | null;
   inviteCode: { code: string | null } | null;
   stats: { linksSaved: number; linkClicks: number; memberSince: string } | null;
+  /** The Spaces section rows — always present (the catalog is static
+   *  data); only the per-Space state label depends on the live read. */
+  spaces: DashboardSpaceRow[];
+}
+
+export interface DashboardSpaceRow {
+  slug: string;
+  name: string;
+  /** The catalog's one-liner for the Space (SPACE_CATALOG pitch). */
+  pitch: string;
+  /** The Space's own kit/storefront page: its detail page when the
+   *  catalog has one, else its Get route, else the storefront. */
+  href: string;
+  /** Free | Included | Owned | $19 — or "—" when the entitlement
+   *  read failed for a paid Space (never an invented state). */
+  stateLabel: string;
+}
+
+/** One Space's state label for THIS member: free shelf reads Free
+ *  straight from the catalog; a paid Space is Included when a gift
+ *  invite opened it, Owned when the member holds the plan, and its
+ *  catalog price otherwise. An unreadable state is a quiet "—". */
+export function spaceStateLabel(entry: SpaceCatalogEntry, access: KitAccessState | undefined): string {
+  if (!entry.paid) return "Free";
+  if (access === "invited") return "Included";
+  if (access === "purchased") return "Owned";
+  if (access === "purchase") return `$${entry.priceUsd}`;
+  return "—";
+}
+
+/** The Spaces section rows, in the storefront's own order. A null
+ *  access map (the entitlement read failed) degrades every paid row
+ *  to "—"; free rows are unaffected — the catalog alone proves them. */
+export function dashboardSpaceRows(
+  catalog: SpaceCatalogSlice,
+  access: Partial<Record<string, KitAccessState>> | null,
+): DashboardSpaceRow[] {
+  return catalog.order.flatMap((slug) => {
+    const entry = catalog.entries[slug];
+    if (!entry) return [];
+    return [
+      {
+        slug: entry.slug,
+        name: entry.name,
+        pitch: entry.pitch,
+        href: entry.detailHref ?? entry.getHref ?? "/kits",
+        stateLabel: spaceStateLabel(entry, access?.[entry.slug]),
+      },
+    ];
+  });
 }
 
 /** The ONLY scope resolution for the dashboard's memory tile. Mirrors
@@ -146,13 +214,14 @@ export async function assembleMemberDashboard(
   now: Date = new Date(),
 ): Promise<MemberDashboard> {
   const scope = dashboardScope(user.id, isOperator);
-  const [account, memories, agents, referrals, inviteCode, stats] = await Promise.all([
+  const [account, memories, agents, referrals, inviteCode, stats, spaces] = await Promise.all([
     settle(() => deps.account(user)),
     settle(() => deps.memories(scope.person, scope.project)),
     settle(() => deps.agents(user.id)),
     settle(() => deps.referrals(user.id)),
     settle(() => deps.inviteCode(user.id)),
     settle(() => deps.stats(user.id)),
+    settle(() => deps.spaces(user)),
   ]);
 
   const liveAgents = agents.ok ? agents.value.filter((a) => isLiveAgent(a, now)) : [];
@@ -179,5 +248,6 @@ export async function assembleMemberDashboard(
           memberSince: user.createdAt.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
         }
       : null,
+    spaces: dashboardSpaceRows(deps.spaceCatalog(), spaces.ok ? spaces.value : null),
   };
 }

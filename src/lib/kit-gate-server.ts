@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { whopListMemberships } from "@/lib/whop";
+import { whopListMemberships, type WhopMembershipLite } from "@/lib/whop";
 import {
   KIT_PRODUCTS, SPACE_CATALOG, giftInviteGrantsKit, membershipGrantsKit, resolveFindLeadsAccess, resolveKitAccess,
   type FindLeadsAccessState, type KitAccessState, type KitProduct,
@@ -86,4 +86,61 @@ export async function resolveFindLeadsAccessForUser(
   const hasBridgeRecord = Boolean(connection || liveToken);
 
   return { state: resolveFindLeadsAccess({ hasPlan, hasBridgeRecord }), hasPlan, hasBridgeRecord };
+}
+
+/**
+ * Every kit-gated Space's access state for a signed-in member, in one
+ * pass — the read behind the /home dashboard's Spaces section. It is
+ * the SAME entitlement read as resolveKitAccessForUser, batched: the
+ * gift invites for all kit slugs in one query, the member's live Whop
+ * memberships in one list call, and the Find Leads bridge record in
+ * one pair of reads, each resolved with the same pure gates — never a
+ * second entitlement source. A failed Whop read degrades to "no
+ * purchase entitlement" for every Space, exactly as the per-Space
+ * read degrades for its one Space.
+ */
+export async function resolveSpaceAccessStatesForUser(
+  user: User,
+): Promise<Record<string, KitAccessState>> {
+  const products = Object.values(KIT_PRODUCTS);
+  const states: Record<string, KitAccessState> = {};
+  if (products.length === 0) return states;
+
+  const invites = await db.giftInvite.findMany({
+    where: { spaceSlug: { in: products.map((p) => p.slug) } },
+    select: { recipientEmail: true, spaceSlug: true, status: true },
+  });
+
+  let memberships: WhopMembershipLite[] = [];
+  if (user.whopId) {
+    try {
+      memberships = await whopListMemberships();
+    } catch {
+      memberships = [];
+    }
+  }
+  const hasPlanFor = (product: KitProduct): boolean =>
+    Boolean(user.whopId) && memberships.some((row) => membershipGrantsKit(row, user.whopId, product));
+
+  // The Find Leads key leg, read once for the whole batch (the same
+  // two records resolveFindLeadsAccessForUser checks).
+  let hasBridgeRecord = false;
+  if (products.some((p) => SPACE_CATALOG[p.slug]?.requiresKey)) {
+    const [connection, liveToken] = await Promise.all([
+      db.bridgeConnection.findUnique({ where: { userId: user.id }, select: { id: true } }),
+      db.bridgeToken.findFirst({ where: { userId: user.id, revokedAt: null }, select: { id: true } }),
+    ]);
+    hasBridgeRecord = Boolean(connection || liveToken);
+  }
+
+  for (const product of products) {
+    if (SPACE_CATALOG[product.slug]?.requiresKey) {
+      const dual = resolveFindLeadsAccess({ hasPlan: hasPlanFor(product), hasBridgeRecord });
+      states[product.slug] = dual === "open" ? "purchased" : "purchase";
+      continue;
+    }
+    const invited = invites.some((row) => giftInviteGrantsKit(row, user.email, product.slug));
+    states[product.slug] = resolveKitAccess({ signedIn: true, invited, hasPlan: hasPlanFor(product) });
+  }
+  return states;
 }

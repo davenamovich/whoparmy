@@ -8,6 +8,7 @@ import {
   dashboardScope,
   type MemberDashboardDeps,
 } from "./member-dashboard.ts";
+import { SPACE_CATALOG, STOREFRONT_ORDER } from "./kit-gate.ts";
 
 /**
  * Assembly tests for the /home dashboard view model: scope comes from
@@ -32,6 +33,14 @@ function goodDeps(overrides: Partial<MemberDashboardDeps> = {}): MemberDashboard
     referrals: async () => ({ code: "PAT-REF1", link: "https://www.plunderandriffle.com/?ref=PAT-REF1", recruitsCount: 2 }),
     inviteCode: async () => ({ code: "MUSE42" }),
     stats: async () => ({ linksSaved: 9, linkClicks: 13 }),
+    spaces: async () => ({
+      "super-muse-studios": "invited",
+      "seo-audit-stage": "purchased",
+      "google-review-engine": "purchase",
+      "live-chat-pack": "purchase",
+      "find-leads": "purchase",
+    }),
+    spaceCatalog: () => ({ entries: SPACE_CATALOG, order: STOREFRONT_ORDER }),
     ...overrides,
   };
 }
@@ -99,7 +108,10 @@ test("assembly: every source down → all tiles null, scope still resolved", asy
   const dash = await assembleMemberDashboard(
     member,
     true,
-    { account: fail, memories: fail, agents: fail, referrals: fail, inviteCode: fail, stats: fail },
+    {
+      account: fail, memories: fail, agents: fail, referrals: fail, inviteCode: fail, stats: fail, spaces: fail,
+      spaceCatalog: () => ({ entries: SPACE_CATALOG, order: STOREFRONT_ORDER }),
+    },
     NOW,
   );
   assert.deepEqual(dash.scope, { person: "user", project: "global" });
@@ -194,4 +206,77 @@ test("bridge tile: unsaved code reads as unsaved, not as a failure", async () =>
   const deps = goodDeps({ inviteCode: async () => ({ code: null }) });
   const dash = await assembleMemberDashboard(member, false, deps, NOW);
   assert.equal(bridgeTileFacts(dash).codeState, "unsaved");
+});
+
+test("spaces: rows are the full catalog in storefront order, with catalog names, pitches and pages", async () => {
+  const dash = await assembleMemberDashboard(member, false, goodDeps(), NOW);
+  assert.deepEqual(
+    dash.spaces.map((r) => r.slug),
+    [
+      "super-muse", "mission-control-2", "thank-you-engine",
+      "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "find-leads",
+    ],
+  );
+  for (const row of dash.spaces) {
+    assert.equal(row.name, SPACE_CATALOG[row.slug].name);
+    assert.equal(row.pitch, SPACE_CATALOG[row.slug].pitch);
+    assert.ok(row.pitch.length > 0);
+  }
+  const bySlug = Object.fromEntries(dash.spaces.map((r) => [r.slug, r]));
+  assert.equal(bySlug["super-muse"].href, "/build");
+  assert.equal(bySlug["mission-control-2"].href, "/kits/mission-control-2/");
+  assert.equal(bySlug["super-muse-studios"].href, "/kits/super-muse-studios/");
+  assert.equal(bySlug["thank-you-engine"].href, "/kits");
+});
+
+test("spaces: state labels — free shelf Free, invited Included, purchased Owned, the rest the $19 price", async () => {
+  const dash = await assembleMemberDashboard(member, false, goodDeps(), NOW);
+  const bySlug = Object.fromEntries(dash.spaces.map((r) => [r.slug, r.stateLabel]));
+  assert.equal(bySlug["super-muse"], "Free");
+  assert.equal(bySlug["mission-control-2"], "Free");
+  assert.equal(bySlug["thank-you-engine"], "Free");
+  assert.equal(bySlug["super-muse-studios"], "Included");
+  assert.equal(bySlug["seo-audit-stage"], "Owned");
+  assert.equal(bySlug["google-review-engine"], "$19");
+  assert.equal(bySlug["live-chat-pack"], "$19");
+  assert.equal(bySlug["find-leads"], "$19");
+});
+
+test("spaces: a member who owns nothing paid reads the price on every paid row", async () => {
+  // The server read states every kit-gated Space explicitly — a
+  // member with no invite and no plan is "purchase" on all of them.
+  const deps = goodDeps({
+    spaces: async () => ({
+      "super-muse-studios": "purchase",
+      "seo-audit-stage": "purchase",
+      "google-review-engine": "purchase",
+      "live-chat-pack": "purchase",
+      "find-leads": "purchase",
+    }),
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  for (const row of dash.spaces) {
+    assert.equal(row.stateLabel, SPACE_CATALOG[row.slug].paid ? "$19" : "Free", row.slug);
+  }
+});
+
+test("spaces: a failed entitlement read degrades paid rows to a dash — free rows and tiles unaffected", async () => {
+  const deps = goodDeps({
+    spaces: async () => {
+      throw new Error("whop unreachable");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  for (const row of dash.spaces) {
+    assert.equal(row.stateLabel, SPACE_CATALOG[row.slug].paid ? "—" : "Free", row.slug);
+  }
+  assert.equal(dash.credits?.balance, 407);
+  assert.equal(dash.stats?.linksSaved, 9);
+});
+
+test("spaces: no raw referral URL anywhere in the rows", async () => {
+  const dash = await assembleMemberDashboard(member, false, goodDeps(), NOW);
+  const rendered = JSON.stringify(dash.spaces);
+  assert.ok(!rendered.includes("?ref="), rendered);
+  assert.ok(!rendered.includes("http"), rendered);
 });

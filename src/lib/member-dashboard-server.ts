@@ -10,6 +10,8 @@ import {
   type MemberDashboard,
   type MemberDashboardDeps,
 } from "@/lib/member-dashboard";
+import { SPACE_CATALOG, STOREFRONT_ORDER } from "@/lib/kit-gate";
+import { resolveSpaceAccessStatesForUser } from "@/lib/kit-gate-server";
 import { getBridgeAccountView } from "@/lib/muse-bridge";
 import { getReferralState } from "@/lib/referrals";
 
@@ -36,6 +38,11 @@ import { getReferralState } from "@/lib/referrals";
  *               (clicks this app itself served on their links — the
  *               model's own rule: clicks never served are never
  *               invented).
+ *  - spaces     resolveSpaceAccessStatesForUser — the kit gate's own
+ *               entitlement read (gift invites + live Whop
+ *               memberships + the Find Leads bridge record), batched
+ *               over every kit-gated Space; the catalog supplies the
+ *               free shelf, so no Space gets a second source.
  *
  * Assembly + per-source degradation live in lib/member-dashboard.ts.
  */
@@ -72,6 +79,8 @@ const liveDeps: MemberDashboardDeps = {
     ]);
     return { linksSaved, linkClicks };
   },
+  spaces: async (user) => resolveSpaceAccessStatesForUser(user as User),
+  spaceCatalog: () => ({ entries: SPACE_CATALOG, order: STOREFRONT_ORDER }),
 };
 
 export async function loadMemberDashboard(user: User): Promise<MemberDashboard> {

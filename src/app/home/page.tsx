@@ -25,6 +25,15 @@ export const dynamic = "force-dynamic";
  * "—" for its fact only. Less is more: no marketing copy, no wall
  * of text, one obvious tap per tile to its full surface.
  *
+ * Below the tiles, the Spaces section (Dave, 2026-12-03 13:20 —
+ * "Add a Spaces section to /home, keep the 4 tiles"): one compact
+ * row per catalog Space — name, the catalog's one-liner, and this
+ * member's state (Free / Included / Owned / $19) from the kit
+ * gate's own entitlement read — each row linking to that Space's
+ * kit/storefront page. Rows, not cards-within-cards; the same
+ * contract treatment as the tiles (10px radius, border-only, kit
+ * stat-label, mono for the state only).
+ *
  * Signed out: a single sign-in card — no tile, no number, nothing
  * member-shaped leaks.
  *
@@ -157,6 +166,30 @@ function DashboardTiles({ dash }: { dash: MemberDashboard }) {
   );
 }
 
+function SpacesSection({ dash }: { dash: MemberDashboard }) {
+  return (
+    <section aria-labelledby="home-spaces" className="mt-10">
+      <h2 id="home-spaces" className={LABEL_CLASS}>Spaces</h2>
+      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[10px] border border-border bg-card">
+        {dash.spaces.map((row) => (
+          <li key={row.slug}>
+            <Link
+              href={row.href}
+              className="flex items-baseline justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/50"
+            >
+              <span className="min-w-0">
+                <span className="font-medium">{row.name}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground">{row.pitch}</span>
+              </span>
+              <span className={`${FACT_VALUE_CLASS} shrink-0`}>{row.stateLabel}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default async function MemberHomePage() {
   let dash: MemberDashboard | null = null;
   try {
@@ -179,6 +212,7 @@ export default async function MemberHomePage() {
                 Your home
               </h1>
               <DashboardTiles dash={dash} />
+              <SpacesSection dash={dash} />
             </>
           ) : (
             <div className="mx-auto max-w-[520px] pt-16 text-center">
