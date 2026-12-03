@@ -102,6 +102,13 @@ const PUBLIC_API_PREFIXES = [
   // the secret they serve nothing.
   "/api/vendor-quote/handoff/claim",
   "/api/vendor-quote/handoff/complete",
+  // Closing Frame waitlist (2026-12-03): POST /api/closing-frame/waitlist
+  // is the logged-out realtor waiting-list signup on /closinggift —
+  // anonymous by design, same class as /api/closing-gift/intake. The
+  // handler validates every field itself (name + email, brokerage
+  // optional), serves no member data (no GET — the list is never
+  // readable through it), and a repeat email returns the existing row.
+  "/api/closing-frame/waitlist",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
