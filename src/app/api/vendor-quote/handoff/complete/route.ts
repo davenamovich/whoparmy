@@ -34,7 +34,12 @@ export async function POST(req: NextRequest) {
   const rowId = typeof body?.rowId === "string" ? body.rowId : "";
   if (!rowId) return NextResponse.json({ error: "rowId is required" }, { status: 400 });
 
-  const spaceRequestId = typeof body?.spaceRequestId === "string" ? body.spaceRequestId.trim() : "";
+  // The Space's request ids are numeric — accept a number and store
+  // its string form (the column is the audit link, compared as text).
+  const spaceRequestId =
+    typeof body?.spaceRequestId === "string" || typeof body?.spaceRequestId === "number"
+      ? String(body.spaceRequestId).trim()
+      : "";
   const error = typeof body?.error === "string" ? body.error.trim() : "";
   if (!spaceRequestId && !error) {
     return NextResponse.json({ error: "Pass spaceRequestId (success) or error (failure)." }, { status: 400 });
