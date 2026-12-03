@@ -1,0 +1,91 @@
+{
+  "actions": [
+    "getBoard",
+    "submitClip",
+    "recordDispatchResult",
+    "retryDispatch",
+    "getReplicationManifest",
+    "queueReplicationKit",
+    "completeReplicationKit"
+  ],
+  "crons": [],
+  "dependencies": [
+    {
+      "kit": "space-replication/kits/clip-desk-kit",
+      "slug": "clip-desk",
+      "why": "Mission Control's Clip Desk panel dispatches INTO Clip Desk by slug (addYourClip / addSitdownJob). Without a Clip Desk Space in the same Muse account, dispatch honestly fails and Retry is offered — it never fakes a job id."
+    },
+    {
+      "kit": "Build from the SEO Audit Stage replication kit / seo-gaps skill if not present.",
+      "slug": "seo-audit-stage",
+      "why": "The SEO toggle queues queueAudit on SEO Audit Stage by slug. Without it, the clip leg still dispatches and the submission lands as 'partial' with an honest note."
+    }
+  ],
+  "executor": "No cron. Two live mechanisms only: (1) submitClip inserts the submissions row as 'dispatching' and IMMEDIATELY spawns a dispatch relay agent task (ctx.agent.spawnTask, expectsAction recordDispatchResult, dedupeKey mission-control-submit-<id>) — the relay invokes clip-desk addYourClip/addSitdownJob and, when the SEO toggle is on, seo-audit-stage queueAudit, then writes the real job ids back via recordDispatchResult; retryDispatch re-spawns it. (2) The client polls getBoard every 5s ONLY while any submission is in 'dispatching'. A copy whose Submit only creates a local card, or whose relay is missing, is the known broken pattern — Dave rejected exactly that on 2026-11-24.",
+  "keys": [
+    {
+      "registryRow": 1,
+      "required": true,
+      "service": "Plunder & Riffle MCP key / bridge",
+      "startCost": "100 free credits/mo; packs $0.01/credit (1,000/$10, 2,500/$25, 5,000/$50). Generation on your own saved provider keys: 1 credit per call. MP4 renders: 25 credits on house servers, 1 credit with your own render worker saved.",
+      "verify": "check_my_unlock, list_my_offers and get_brand_default all return on your own record.",
+      "whereToGet": "Join Plunder & Riffle via Whop, then connect in your own Muse app with the 1-click bridge — the key is issued to your member account. No key yet? Start with a scoped, expiring bridge code from your Whoparmy setup and exchange it for a 7-day bridge token."
+    },
+    {
+      "registryRow": 6,
+      "required": false,
+      "service": "Starimg (AI STAR) account key",
+      "startCost": "~$28 / 250M tokens (house figure — verify on the site). Optional — the LLM unlock.",
+      "verify": "check_my_unlock shows the LLM unlock saved; one chat completion returns.",
+      "whereToGet": "ai.starimg.ru — create an account, then issue a key. Saved on your own P&R record via save_my_key — never in the Space. The Starimg panel is a link-out card only: their site blocks embedding, there is NO iframe."
+    },
+    {
+      "registryRow": 3,
+      "required": false,
+      "service": "Agent37 API key",
+      "startCost": "$5 free compute when a card is added. Optional — own render worker drops MP4 renders from 25 credits to 1, and hosts agent instances (onboarding step 2, after Muse).",
+      "verify": "check_my_unlock shows the renderer unlock; a 1-credit proof render bills correctly.",
+      "whereToGet": "agent37.com — sign up (your Muse can drive the signup in the browser; you only verify the email), then create an API key. Saved as your own render worker via save_my_key."
+    },
+    {
+      "registryRow": 2,
+      "required": false,
+      "service": "Fish Audio API key",
+      "startCost": "Free account to start; usage-based after (~$10 lasts about a month, house figure). Optional BYOK unlock for voice lanes.",
+      "verify": "check_my_unlock shows the Fish unlock; one TTS call returns audio.",
+      "whereToGet": "fish.audio — sign up, then create the API key in developer / API settings. Saved on your own P&R record via save_my_key — never in the Space."
+    }
+  ],
+  "kind": "web_fullstack",
+  "note": "Manifest audited 2026-11-25 directly from the live mission-control-2 source (client/src/App.tsx 1,126 lines, server/src/actions.ts, server/src/schema.ts, client/src/theme.css) — NOT from the generic ready-made / Super Muse prompt, which Dave found produces a lacking copy. The exact build spec is SPEC.md in this kit; BUILD-PROMPT.md carries it inline.",
+  "personalization": "The original Dave saw was populated with HIS verified state (3 army cards, 12 named link cards, 5 unlocks Unlocked, 2,754 credits, 3 production pieces). NONE of those values travel. A correct copy personalizes EVERY panel from the NEW OWNER's own live reads before first delivery: list_my_offers → link cards + count; check_my_unlock → the five Unlock rows, render rate, Engine credit balance; the owner's real agents → My Army (empty roster = only the Build-a-new-agent card); real finished pieces → Production (none yet = honest empty state, never Dave's three pieces); wallet state labeled SIMULATED until real payments exist.",
+  "privateDataExcluded": true,
+  "schemaSummary": "submissions (one row per Clip Desk dispatch from Mission Control: video_url, platform auto-detected, lane enum your_clips_bestof|your_clips_before|sitdown, prospect_name, notes, seo_enabled, status enum dispatching|dispatched|dispatched_seo|partial|failed, clip_job_id, seo_business_id, seo_audit_id, seo_job_id, seo_dispatched, dispatch_note, created_at, updated_at) · settings (key/value, incl. the stored replication manifest) · replication_kits (kit assembly jobs: status, kit URL, note). NO other tables: Army, Approvals, Production, Links, Unlocks, Money, Ladder, Engine and Starimg are rendered panels fed by the owner's Muse from live P&R MCP reads at build/personalization time — they are NOT database tables in the original, and a copy that invents tables for them is wrong.",
+  "skillsCore": [
+    {
+      "name": "plunder-and-riffle",
+      "purpose": "The engine skill: one-click P&R MCP connect on the member's own key (or bridge start), the three verification reads (check_my_unlock, list_my_offers, get_brand_default) that PERSONALIZE Mission Control — links, unlocks, credits, brand — plus save_my_key/delete_my_key for the Unlocks panel and list_my_offers as the only source of link cards."
+    },
+    {
+      "name": "replicate-space",
+      "purpose": "The replication method: audit, manifest, kit assembly, and the Replicate Button standard this kit follows."
+    }
+  ],
+  "skillsSupporting": [
+    {
+      "fallback": "Connect by hand following Lane 1 / Lane 2 in the plunder-and-riffle skill, then tell the owner to describe their first agent's job in plain words.",
+      "name": "ultimate-muse-prompt",
+      "purpose": "Builds the personalized onboarding prompt that connects a new member's Muse to the P&R MCP and creates their first agent (the agent that then appears in My Army)."
+    },
+    {
+      "fallback": "Use the exact design tokens in SPEC.md §2 verbatim — they ARE the P&R contract values for this Space. Do not substitute another palette.",
+      "name": "design_engine",
+      "purpose": "House design contract for P&R pages (navy/gold/teal, kit tokens, finish gate)."
+    }
+  ],
+  "spaceName": "Mission Control",
+  "spaceSlug": "mission-control-2",
+  "price": 0,
+  "priceNote": "Free — house kit (price 0 cents). Granted full and forever when this Space is claimed as the Free Space of the Day (KIT mode). This kit is not a marketplace listing, so the $20 one-time marketplace listing fee does not apply to it.",
+  "demo": null
+}

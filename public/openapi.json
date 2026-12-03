@@ -1,0 +1,741 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Plunder & Riffle agent API",
+    "version": "1.0.0",
+    "description": "Pitch pages, audioscript pages and MP4s for agents. Prices are in USD (GET /api/agent/services); credits are the list price rounded up at $0.01/credit, so a page is 10 credits and an audioscript or MP4 is 25. Failed jobs are refunded. Pay with x-api-key credits or x402 USDC on Base via Bankr. 1 credit = $0.01. BYOK (a Plunder & Riffle API key plus the member's own provider keys, saved in /hub): every API call is 1 credit ($0.01), the first 100 each month free; an MP4 is 1 credit ($0.01) when your own Railway render worker is saved, otherwise the full 25 credits ($0.25) on our servers. Without BYOK a key pays the list credits; x402 pays the list USD price (both run on our provider keys). Two kinds of call: one on your own keys (BYOK) is $0.01 and runs on them, plain HTTP or MCP (one tool call is one call); one on our keys pays its list price. What a BYOK key makes is the owner's to resell — the assets, API access wrapped for their own clients, or a branded bot on the engine."
+  },
+  "servers": [
+    {
+      "url": "https://bot.plunderandriffle.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    }
+  },
+  "paths": {
+    "/api/agent/services": {
+      "get": {
+        "summary": "Public menu: services, prices, limits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/agent/before": {
+      "post": {
+        "summary": "Personalized pitch page for one person (10 credits)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "string",
+                    "description": "Website, x.com/linkedin link or a sentence about them (<=1500 chars)"
+                  },
+                  "offer": {
+                    "type": "string",
+                    "description": "What the sender sells (<=600 chars)"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language name or code"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/audioscript": {
+      "post": {
+        "summary": "Script (<150 words, verbatim) or the caller's OWN audio (audio_url, audio_base64 in JSON, or a multipart upload in field `audio`; <=3 min, <=24MB) -> beat-timed captioned page (25 credits, $0.25; +25 with render_mp4: true which returns mp4Url in the same job). Audio wins over script; audio_url is pre-flighted (instant 400 on a dead/blocked link).",
+        "responses": {
+          "202": {
+            "description": "Job accepted with step-level progress — poll the status endpoint (free) for { status: rendering, step, progress }."
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+          },
+          "429": {
+            "description": "Renderer busy"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "script": {
+                    "type": "string",
+                    "description": "Exact words to speak, under 150 words. Ignored when audio is also sent."
+                  },
+                  "audio_url": {
+                    "type": "string",
+                    "description": "https mp3/m4a/wav, <=3 min, <=24MB. Pre-flighted before any credit moves. Use this OR audio_base64 OR a multipart upload."
+                  },
+                  "audio_base64": {
+                    "type": "string",
+                    "description": "The audio bytes base64-encoded (a data: URL prefix is fine), <=24MB. Use this OR audio_url OR a multipart upload."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language"
+                  },
+                  "render_mp4": {
+                    "type": "boolean",
+                    "description": "true renders the MP4 in the same job — the finished result carries { pageUrl, mp4Url } (+25 credits, refunded if only the MP4 fails)."
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "description": "Optional HTTPS webhook — POSTed a signed {event:\"job.done\"|\"job.failed\", jobId, pageUrl?, ...} when the render settles (X-Airing-Signature: sha256=HMAC). Receivers MUST treat replays as no-ops."
+                  }
+                },
+                "description": "Script alone, or audio (audio_url OR audio_base64). Also accepts multipart/form-data with the audio file in field `audio` (+ title/language/render_mp4 text fields)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/audioscript/{jobId}": {
+      "get": {
+        "summary": "Audioscript job status (free) — while rendering: { status, step: validating|transcribing|analyzing|scene_generation|captions|mp4, progress }; when done: pageUrl (+ mp4Url for render_mp4 jobs)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/one-minute": {
+      "post": {
+        "summary": "One of topic (engine writes + voices the ~60s take), audio_url (your own mp3/m4a/wav), or link (extract audio from a clip/page) -> 9:16 captioned page (25 credits, $0.25; MP4 is a separate step)",
+        "responses": {
+          "202": {
+            "description": "Job accepted. Poll the status endpoint (free)."
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+          },
+          "429": {
+            "description": "Renderer busy"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {
+                    "type": "string",
+                    "description": "The take's topic (<=600 chars). Engine writes and voices it."
+                  },
+                  "audio_url": {
+                    "type": "string",
+                    "description": "https mp3/m4a/wav <=24MB — your OWN take."
+                  },
+                  "link": {
+                    "type": "string",
+                    "description": "A page/clip URL (YouTube, here.now page, direct mp3) to extract audio from."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "description": "Optional HTTPS webhook — POSTed a signed {event:\"job.done\"|\"job.failed\", jobId, pageUrl?, ...} when the render settles (X-Airing-Signature: sha256=HMAC). Receivers MUST treat replays as no-ops."
+                  }
+                },
+                "description": "Send exactly one of topic, audio_url, or link."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/one-minute/{jobId}": {
+      "get": {
+        "summary": "One-minute job status (free)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/one-minute/{jobId}/regen": {
+      "post": {
+        "summary": "Regen a finished one-minute with the take's own context: variant = style | imessage | hottake | meme | text (10–20 credits, refunded on failure)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Invalid variant"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call, first 100 each month free)."
+          },
+          "404": {
+            "description": "Unknown jobId"
+          },
+          "409": {
+            "description": "Job not done yet"
+          },
+          "500": {
+            "description": "Regeneration failed (refunded)"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "variant": {
+                    "type": "string",
+                    "enum": [
+                      "style",
+                      "imessage",
+                      "hottake",
+                      "meme",
+                      "text"
+                    ],
+                    "description": "Which control to press."
+                  }
+                },
+                "description": "variant is required."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/mp4": {
+      "post": {
+        "summary": "Render an engine page to MP4 (25 credits on our servers; 1 credit on your own render worker)",
+        "responses": {
+          "202": {
+            "description": "Job accepted. Poll the status endpoint (free)."
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+          },
+          "429": {
+            "description": "Renderer busy"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageUrl": {
+                    "type": "string",
+                    "description": "An engine page URL (/m/<id> or *.here.now)"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "description": "Optional HTTPS webhook — POSTed a signed {event:\"job.done\"|\"job.failed\", jobId, pageUrl?, ...} when the render settles (X-Airing-Signature: sha256=HMAC). Receivers MUST treat replays as no-ops."
+                  }
+                },
+                "required": [
+                  "pageUrl"
+                ]
+              }
+            }
+          }
+        },
+        "description": "With your own render worker saved (deploy https://github.com/davenamovich/plunder-riffle-video-worker-template on Railway, then save it in /hub under VIP · advanced), every MP4 your key requests renders there for 1 credit ($0.01) instead of 25 ($0.25)."
+      }
+    },
+    "/api/agent/mp4/{jobId}": {
+      "get": {
+        "summary": "MP4 job status (free)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/agent/brands/memes": {
+      "post": {
+        "summary": "Branded-bot meme, slideshow or hot take, 23 languages (10 credits; the hybrid/iMessage kind is 20)",
+        "responses": {
+          "200": {
+            "description": "{ success, meme: { kind, url, imageUrl, title, language }, brand, creditCost, creditsRemaining }"
+          },
+          "400": {
+            "description": "Missing `brief`, or an unknown `kind` / `brand` — the error names the valid kinds (GET /api/agent/brands/kinds)"
+          },
+          "402": {
+            "description": "Out of credits for that kind's price — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call)."
+          },
+          "404": {
+            "description": "Unknown or disabled `brand` — see GET /api/agent/brands"
+          },
+          "502": {
+            "description": "Generation failed — the credits are refunded"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "type": "string",
+                    "description": "What the meme is about, <=800 chars. Required (`topic` is accepted as an alias; `input` is NOT read)."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "image | carousel | confession | hottake | xaiver-reply (10 credits each) or hybrid (20). Aliases: single, slideshow, hot-take, imessage, reply. Defaults to image."
+                  },
+                  "brand": {
+                    "type": "string",
+                    "description": "A brand key from GET /api/agent/brands; omitted = the default XAIVER brand"
+                  },
+                  "brandProfile": {
+                    "type": "object",
+                    "description": "Ad-hoc brand voice with no bot: { name (required), voice, hashtag, token }"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent/xaiver/memes": {
+      "post": {
+        "summary": "Alias of /api/agent/brands/memes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "type": "string",
+                    "description": "What the meme is about, <=800 chars. Required (`topic` is accepted as an alias; `input` is NOT read)."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "image | carousel | confession | hottake | xaiver-reply (10 credits each) or hybrid (20). Aliases: single, slideshow, hot-take, imessage, reply. Defaults to image."
+                  },
+                  "brand": {
+                    "type": "string",
+                    "description": "A brand key from GET /api/agent/brands; omitted = the default XAIVER brand"
+                  },
+                  "brandProfile": {
+                    "type": "object",
+                    "description": "Ad-hoc brand voice with no bot: { name (required), voice, hashtag, token }"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/agent/credits/packs": {
+      "get": {
+        "summary": "Credit packs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "post": {
+        "summary": "MCP server (Streamable HTTP, stateless). Tools: list_services, create_before_pitch, create_audioscript, get_audioscript_status, request_mp4, get_mp4_status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ]
+      }
+    },
+    "/api/agent/invite-bot": {
+      "post": {
+        "summary": "Free-bot invite: the recipient's /before pitch plus a one-time claim link for a free branded bot with 200 generations (10 credits)",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "type": "string",
+                    "description": "Recipient's website, x.com/linkedin link or a sentence about them (<=1500 chars)"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Language name or code"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK: { code, inviteUrl, beforeUrl, who, freeGenerations, message, expiresInDays }"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call, first 100 each month free)."
+          },
+          "429": {
+            "description": "3 new invites per day / 10 unclaimed per key"
+          }
+        }
+      }
+    },
+    "/api/agent/one-minute/{jobId}/localize": {
+      "post": {
+        "summary": "Localization + social-copy bundle: native rewrite → narrator voice → beat-timed 9:16 page in the target language, bundled with brand social copy in one job result (40 credits, $0.40).",
+        "description": "The 🌍 language buttons, headless. Runs on a DONE /1minute job. The job result carries { pageUrl, title, narration, captions, socialCopy } — a copy-only failure refunds 10 credits and the result carries copyError with the localized page intact.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "A done one-minute job owned by this key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "language"
+                ],
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "description": "Target language (e.g. Spanish, Japanese — 23 supported)"
+                  },
+                  "callbackUrl": {
+                    "type": "string",
+                    "description": "Optional HTTPS webhook — POSTed a signed {event:\"job.done\"|\"job.failed\", jobId, pageUrl?, ...} when the render settles (X-Airing-Signature: sha256=HMAC). Receivers MUST treat replays as no-ops."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Localize job accepted. Poll GET /api/agent/one-minute/localize/{jobId} (free)."
+          },
+          "400": {
+            "description": "Invalid language, or the source job has no transcript"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+          },
+          "404": {
+            "description": "Unknown source job"
+          },
+          "409": {
+            "description": "Source job still rendering"
+          },
+          "429": {
+            "description": "Already 2 localizations rendering"
+          }
+        }
+      }
+    },
+    "/api/agent/one-minute/localize/{jobId}": {
+      "get": {
+        "summary": "Localize job status (owner only, free).",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ status: rendering|done|failed, step?, progress, pageUrl?, title?, socialCopy?, copyError?, error? }"
+          },
+          "404": {
+            "description": "Unknown or expired jobId"
+          }
+        }
+      }
+    },
+    "/api/agent/publish": {
+      "post": {
+        "summary": "Post a finished clip to X and/or Telegram with your ?ref= tracking link attached (10 credits, $0.10; refunded if every network refuses).",
+        "description": "X uses the key owner's saved Upload-Post connection (/connect once in Telegram); Telegram uses the bot API (the bot must be able to post in the target chat). The first https URL in the caption gets ?ref=<code> (&ref= if it already has a query); with no URL, the default landing page carries it. The ref code defaults to the poster's telegram id.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mp4Url",
+                  "networks"
+                ],
+                "properties": {
+                  "mp4Url": {
+                    "type": "string",
+                    "description": "https link to the finished clip (POST /api/agent/mp4 renders one)"
+                  },
+                  "networks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "x",
+                        "telegram"
+                      ]
+                    }
+                  },
+                  "caption": {
+                    "type": "string",
+                    "description": "Post copy — the localize bundle's socialCopy.headline is made for this"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "chatId": {
+                    "type": "string",
+                    "description": "Telegram target chat/channel (defaults to the key owner's chat)"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "description": "Tracking code (default: the poster's telegram id)"
+                  },
+                  "refUrl": {
+                    "type": "string",
+                    "description": "Landing URL when the caption has no URL (default https://www.plunderandriffle.com/api)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ success, posted: [...], results: { x?: {...}, telegram?: {...} }, ref }"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "402": {
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+          },
+          "403": {
+            "description": "This key cannot publish — it needs the mcp:publish scope, which the key's owner turns on in /hub"
+          },
+          "502": {
+            "description": "Every network refused — nothing published, credit refunded"
+          }
+        }
+      }
+    }
+  }
+}

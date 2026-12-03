@@ -1,0 +1,201 @@
+/**
+ * Kit download gate (Dave, 2026-12-02): every premium Space's kit page has
+ * two doors — invited (a gift entitlement on the member's record downloads
+ * free) and purchase (everyone else sees the Whop purchase button).
+ * Purchases bundle API credits at 50% equivalent: half the price returns
+ * as credits at the standing rate 1 credit = $0.01, so credits = price × 50
+ * ($20 → 1,000, $19 → 950). This settles the bundle ratio.
+ *
+ * The gate is the storefront + entitlement surface. The real gated goods
+ * are Space access (Whop entitlement, server-side) and the credit grant
+ * (engine record) — the kit files also live in public repos by Dave's
+ * ruling (inert without a bridge key); this module never pretends the
+ * page cryptographically locks them.
+ */
+
+export interface KitProduct {
+  slug: string;
+  name: string;
+  /** Whop plan id — entitlement keys on the plan, because the webhook
+   *  records plan ids (house rule, proven with the Spaces gateway).
+   *  Null until the Space's Whop product exists — never invent one. */
+  whopPlanId: string | null;
+  priceUsd: number;
+  checkoutUrl: string | null;
+}
+
+/** API credits bundled with a purchase: 50% of the price, at $0.01/credit. */
+export function bundleCreditsForPrice(priceUsd: number): number {
+  return Math.floor(priceUsd * 50);
+}
+
+/**
+ * The Space catalog — the ONE data source for price / free-vs-paid /
+ * key-required that kit pages (and the coming storefront) read. Dave,
+ * 2026-12-02: every paid Space is $19 one-time, uniform. Free shelf:
+ * Super Muse, Mission Control, Thank You Engine (Send side). Find Leads
+ * (the Thank You Engine Grow side) is its own $19 item and requires a
+ * P&R key / bridge record. A paid Space gets a checkoutUrl + whopPlanId
+ * only when its Whop product verifiably exists.
+ */
+export interface SpaceCatalogEntry {
+  slug: string;
+  name: string;
+  paid: boolean;
+  priceUsd: number; // 0 when free; uniform 19 when paid (Dave, 2026-12-02)
+  requiresKey: boolean; // a P&R key / bridge record is required to use it
+  whopPlanId: string | null;
+  checkoutUrl: string | null;
+  /** Storefront (/kits/) card facts — one-line pitch, Lucide icon key, and
+   *  the free shelf's Get route (null when the Space travels by invite —
+   *  the card explains that honestly instead of showing a dead button). */
+  pitch: string;
+  icon: string;
+  getHref: string | null;
+  detailHref: string | null;
+}
+
+export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
+  "super-muse": {
+    slug: "super-muse", name: "Super Muse", paid: false, priceUsd: 0, requiresKey: false, whopPlanId: null, checkoutUrl: null,
+    pitch: "Your own Muse, upgraded to Super Muse — the free shell every Space plugs into. Your Muse does the work; you approve.",
+    icon: "sparkles", getHref: "/build", detailHref: null,
+  },
+  "mission-control-2": {
+    slug: "mission-control-2", name: "Mission Control 2", paid: false, priceUsd: 0, requiresKey: false, whopPlanId: null, checkoutUrl: null,
+    pitch: "The home-base panel inside your Muse: your agent army, approvals, production, links and unlocks — all read live from your own record.",
+    icon: "layout-dashboard", getHref: "/kits/mission-control-2/", detailHref: null,
+  },
+  "thank-you-engine": {
+    slug: "thank-you-engine", name: "Thank You Engine (Send)", paid: false, priceUsd: 0, requiresKey: false, whopPlanId: null, checkoutUrl: null,
+    pitch: "Your Muse sends real thank-you cards to your own customers through your own Thanks.io account — it drafts, you approve, nothing mails without your tap. $10 tries it.",
+    icon: "mail", getHref: null, detailHref: null,
+  },
+  "find-leads": {
+    slug: "find-leads", name: "Find Leads (Thank You Engine — Grow)", paid: true, priceUsd: 19, requiresKey: true,
+    whopPlanId: "plan_d3hZGpI3ypT1I", checkoutUrl: "https://whop.com/checkout/plan_d3hZGpI3ypT1I",
+    pitch: "The Grow side of the Thank You Engine: your Muse finds new customers for your business and drafts the outreach — DM-only, always for your approval.",
+    icon: "user-search", getHref: null, detailHref: null,
+  },
+  "super-muse-studios": {
+    slug: "super-muse-studios", name: "Super Muse Studios", paid: true, priceUsd: 19, requiresKey: false,
+    whopPlanId: "plan_NZNN9RLN19puf", checkoutUrl: "https://whop.com/checkout/plan_NZNN9RLN19puf",
+    pitch: "The home of the Super Muse animated series — watch the episodes, get your first personalized commercial free, then unlock the Studio and rebuild it as your own with the included kit.",
+    icon: "clapperboard", getHref: null, detailHref: "/kits/super-muse-studios/",
+  },
+  "seo-audit-stage": {
+    slug: "seo-audit-stage", name: "SEO Audit Stage", paid: true, priceUsd: 19, requiresKey: false,
+    whopPlanId: "plan_amsnK1bWhl2He", checkoutUrl: "https://whop.com/checkout/plan_amsnK1bWhl2He",
+    pitch: "One input — a business name + city, or a URL — and the Stage runs a full SEO audit: findings staged, plus the fix prompt your Muse can run.",
+    icon: "search", getHref: null, detailHref: null,
+  },
+  "google-review-engine": {
+    slug: "google-review-engine", name: "Google Review Engine", paid: true, priceUsd: 19, requiresKey: false,
+    whopPlanId: "plan_ZwRp4NZOe2j6n", checkoutUrl: "https://whop.com/checkout/plan_ZwRp4NZOe2j6n",
+    pitch: "Turn past customers into fresh Google reviews: your Muse drafts the outreach from one real fact about each customer, and you approve every send.",
+    icon: "star", getHref: null, detailHref: null,
+  },
+  "live-chat-pack": {
+    slug: "live-chat-pack", name: "Connect Your Muse — Live Chat Pack", paid: true, priceUsd: 19, requiresKey: false,
+    whopPlanId: "plan_7g59u606fcJQZ", checkoutUrl: "https://whop.com/checkout/plan_7g59u606fcJQZ",
+    pitch: "Your website answers customers while you work: your Muse as live chat on your own site, answering from your real FAQs, capturing leads, booking from your calendar — widget, chatbot pack, and replication kit included.",
+    icon: "messages-square", getHref: null, detailHref: null,
+  },
+};
+
+/** Storefront display order — free shelf first, then the $19 Spaces. */
+export const STOREFRONT_ORDER: readonly string[] = [
+  "super-muse", "mission-control-2", "thank-you-engine",
+  "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "find-leads",
+];
+
+/** Kit-gated Spaces: the paid catalog entries whose Whop product exists. */
+export const KIT_PRODUCTS: Readonly<Record<string, KitProduct>> = Object.fromEntries(
+  Object.values(SPACE_CATALOG)
+    .filter((s) => s.paid && s.whopPlanId && s.checkoutUrl)
+    .map((s) => [s.slug, { slug: s.slug, name: s.name, whopPlanId: s.whopPlanId, priceUsd: s.priceUsd, checkoutUrl: s.checkoutUrl }]),
+);
+
+/** planId → bundled credits, for the Whop webhook's purchase grant. */
+export const SPACE_BUNDLE_PLANS: Readonly<Record<string, number>> = Object.fromEntries(
+  Object.values(KIT_PRODUCTS).map((p) => [p.whopPlanId, bundleCreditsForPrice(p.priceUsd)]),
+);
+
+export type KitAccessState = "signed-out" | "invited" | "purchased" | "purchase";
+
+export interface KitAccessInput {
+  signedIn: boolean;
+  /** The member holds this Space's Whop plan (active membership). */
+  hasPlan: boolean;
+  /** A gift invite for this Space was accepted under the member's email. */
+  invited: boolean;
+}
+
+/** Door resolution: an entitlement of either kind opens the downloads;
+ *  invited wins the label when both hold (no purchase button either way). */
+export function resolveKitAccess(input: KitAccessInput): KitAccessState {
+  if (!input.signedIn) return "signed-out";
+  if (input.invited) return "invited";
+  if (input.hasPlan) return "purchased";
+  return "purchase";
+}
+
+const ENTITLED_STATUSES = new Set(["active", "trialing", "past_due", "completed", "canceling"]);
+
+/** Does this membership row prove the member holds the kit's plan? */
+export function membershipGrantsKit(
+  membership: { userId: string | null; planId: string | null; status: string },
+  whopUserId: string | null,
+  product: KitProduct,
+): boolean {
+  if (!whopUserId) return false;
+  return (
+    membership.userId === whopUserId &&
+    membership.planId === product.whopPlanId &&
+    ENTITLED_STATUSES.has(membership.status)
+  );
+}
+
+const INVITED_STATUSES = new Set(["accepted", "handed_over"]);
+
+/** Does this gift invite row prove the member was invited to this Space? */
+export function giftInviteGrantsKit(
+  invite: { recipientEmail: string | null; spaceSlug: string | null; status: string },
+  userEmail: string | null,
+  slug: string,
+): boolean {
+  if (!userEmail || !invite.recipientEmail) return false;
+  return (
+    invite.recipientEmail.toLowerCase() === userEmail.toLowerCase() &&
+    invite.spaceSlug === slug &&
+    INVITED_STATUSES.has(invite.status)
+  );
+}
+
+/**
+ * Find Leads dual gate (Dave, 2026-12-02, key-first): the Grow unlock opens
+ * only with BOTH the Find Leads purchase entitlement (its Whop plan on the
+ * member's memberships) AND a P&R record (a bridge record — the member has
+ * connected, so a BridgeConnection or a live BridgeToken exists on their
+ * whoparmy user). Either one alone stays locked:
+ *   - purchase without a key → "needs-key" (route them to connect first);
+ *   - a key without the purchase → "needs-purchase";
+ *   - neither → "needs-both".
+ * Unlike the kit downloads, an invite does NOT open Find Leads — it is an
+ * unlock on the member's own record, not a kit door.
+ */
+export type FindLeadsAccessState = "open" | "needs-key" | "needs-purchase" | "needs-both";
+
+export interface FindLeadsAccessInput {
+  /** The member holds the Find Leads Whop plan (active membership). */
+  hasPlan: boolean;
+  /** A P&R bridge record exists for the member (connected at least once). */
+  hasBridgeRecord: boolean;
+}
+
+export function resolveFindLeadsAccess(input: FindLeadsAccessInput): FindLeadsAccessState {
+  if (input.hasPlan && input.hasBridgeRecord) return "open";
+  if (input.hasPlan) return "needs-key";
+  if (input.hasBridgeRecord) return "needs-purchase";
+  return "needs-both";
+}
