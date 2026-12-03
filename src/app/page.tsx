@@ -55,7 +55,7 @@ function Ribbon() {
 function StartButton({ compact = false }: { compact?: boolean }) {
   return (
     <Button asChild size="lg" className={compact ? "h-10 rounded-full px-5 font-semibold shadow-[var(--de-shadow-soft)]" : "h-14 rounded-full px-9 text-base font-bold shadow-[var(--de-shadow-soft)]"}>
-      <CtaTracker href="/api/auth/whop?next=/bridge">Start your agent</CtaTracker>
+      <CtaTracker href="/api/auth/whop?next=/bridge-code">Start free with Whop</CtaTracker>
     </Button>
   );
 }
@@ -80,7 +80,6 @@ export default function HomePage() {
               Log in: logged-out visitors only (Dave, 2026-12-02). */}
           <AdminNavLink />
           <LoginNavLink />
-          <StartButton compact />
         </nav>
       </header>
 
@@ -93,9 +92,11 @@ export default function HomePage() {
             Your own agent keeps it going. Your accounts, your credits, your yes on every item.
           </p>
           <div className="mt-6"><StartButton /></div>
-          <p className="mt-3 text-sm text-muted-foreground">Free to join on Whop. One sitting to set up.</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Free to join. One sitting. Nothing to install — your Muse does the setup with you.
+          </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Already joined? <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Connect your agent</Link> · <Link href="/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Bridge &amp; pairing code</Link>
+            Already joined? <Link href="/api/auth/whop?next=/bridge-code" className="font-semibold text-foreground underline underline-offset-4">Sign in</Link>
           </p>
           <p className="mt-5 text-sm text-muted-foreground">
             Works with <strong className="text-foreground">Muse</strong> — or <strong className="text-foreground">Agent37</strong> if you don&apos;t have one yet.
