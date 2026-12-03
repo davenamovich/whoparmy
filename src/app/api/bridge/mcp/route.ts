@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BridgeError, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/tools";
+import { GIFT_INVITE_TOOLS, isGiftInviteTool } from "@/lib/gift-invite-tools";
+import { callGiftInviteTool } from "@/lib/gift-invite-tools-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -15,7 +17,11 @@ export const maxDuration = 300;
  * lib/muse-bridge.ts. Publishing and MP4 tools are refused.
  *
  * The Support Desk tool family is also handled HERE, not forwarded (see
- * lib/support/tools.ts). The Clipper's local `clip_*` family was retired
+ * lib/support/tools.ts). The Gift Invite family (create_gift_invite,
+ * list_my_gift_invites — lib/gift-invite-tools.ts) is handled here too:
+ * it serves the session-gated member gift-invite lane to the member's
+ * own Muse on its bridge token, reusing the member core. The
+ * Clipper's local `clip_*` family was retired
  * with the clips models in the 2026-11-30 lean reset — Clip Desk lives
  * in its own Space/executor, not in this app.
  *
@@ -84,7 +90,7 @@ export async function POST(req: NextRequest) {
       // (The formal standalone connection lives at /api/support/mcp on
       // the same handlers.)
       const proxied = (await proxyToolsList(session)) as { tools?: unknown[] };
-      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS] });
+      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS, ...GIFT_INVITE_TOOLS] });
     }
     if (method === "tools/call") {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
@@ -93,6 +99,9 @@ export async function POST(req: NextRequest) {
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
       if (isSupportTool(name)) {
         return rpcResult(id, await callSupportTool(session.user, name, args, session.scope, session.tokenId));
+      }
+      if (isGiftInviteTool(name)) {
+        return rpcResult(id, await callGiftInviteTool(session.user, name, args));
       }
       const { reply } = await proxyToolCall(session, name, args);
       if (reply.error) return rpcError(id, reply.error.code ?? -32603, reply.error.message ?? "Engine error");

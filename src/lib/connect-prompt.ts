@@ -65,7 +65,7 @@ function connectSteps(credentialStep: string): string[] {
   return [
     credentialStep,
     `Create the Plunder & Riffle MCP connection: endpoint ${BRIDGE_MCP_URL}, with the token as its Bearer credential. Enter the token once through the secure connector entry (the secure card) — never paste it into a chat message, a file, or a web form.`,
-    `Verify before you say we are connected: list the connection's tools (you should see 25 tools), then call list_my_spaces and tell me what actually answered. If the connection fails, name the one blocking step — do not claim a connection you did not verify.`,
+    `Verify before you say we are connected: list the connection's tools (you should see 27 tools), then call list_my_spaces and tell me what actually answered. If the connection fails, name the one blocking step — do not claim a connection you did not verify.`,
   ];
 }
 
