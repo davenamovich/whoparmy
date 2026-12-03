@@ -57,7 +57,7 @@ const CSS = `
 .kits-store ol.steps li{margin-bottom:16px}
 .kits-store footer{background:var(--ink);color:var(--steel-on-dark);padding:32px 0}
 .kits-store footer a{color:var(--amber)}
-@media (max-width:640px){.kits-store header.hero h1{font-size:32px}.kits-store h2{font-size:24px}}
+@media (max-width:640px){.kits-store header.hero h1{font-size:32px}.kits-store h2{font-size:24px}.kits-store .strip .arrow{display:none}}
 `;
 
 function StoreCard({ entry }: { entry: SpaceCatalogEntry }) {
