@@ -71,8 +71,11 @@ export default function HomePage() {
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
           <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
-          <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Connect</Link>
-          <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Bridge</Link>
+          {/* Connect + Bridge nav links removed (Dave, 2026-12-03):
+              everything a member needs now lives on /home, the
+              one-screen dashboard; /bridge-code stays routable and
+              the dashboard tiles + the "Already joined?" line below
+              link to it. */}
           {/* Admin door: operator sessions only, hidden otherwise.
               Log in: logged-out visitors only (Dave, 2026-12-02). */}
           <AdminNavLink />

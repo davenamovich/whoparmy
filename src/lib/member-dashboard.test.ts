@@ -1,0 +1,127 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  assembleMemberDashboard,
+  creditsLabel,
+  dashboardScope,
+  type MemberDashboardDeps,
+} from "./member-dashboard.ts";
+
+/**
+ * Assembly tests for the /home dashboard view model: scope comes from
+ * the user (never a client parameter), every source degrades on its
+ * own, and no number is ever invented — a failed source is a null
+ * tile, and the page renders a quiet "—" for it.
+ */
+
+const NOW = new Date("2026-12-03T12:00:00Z");
+const member = { id: "cm123abc", name: "Pat Member", whopUsername: "pat", createdAt: new Date("2026-11-20T00:00:00Z") };
+
+function goodDeps(overrides: Partial<MemberDashboardDeps> = {}): MemberDashboardDeps {
+  return {
+    account: async () => ({ connected: true, credits: 407, granted: 100 }),
+    memories: async () => ({ total: 5 }),
+    agents: async () => [
+      { name: "Scout", status: "ACTIVE", expiresAt: null },
+      { name: "Old Timer", status: "PAUSED", expiresAt: null },
+      { name: "Referral Bot", status: "ACTIVE", expiresAt: new Date("2026-12-01T00:00:00Z") }, // expired grant
+      { name: "Maker", status: "ACTIVE", expiresAt: new Date("2027-01-01T00:00:00Z") },
+    ],
+    referrals: async () => ({ code: "PAT-REF1", link: "https://www.plunderandriffle.com/?ref=PAT-REF1", recruitsCount: 2 }),
+    inviteCode: async () => ({ code: "MUSE42" }),
+    stats: async () => ({ linksSaved: 9, linkClicks: 13 }),
+    ...overrides,
+  };
+}
+
+test("scope: member → member-<User.id>; operator → house scope", () => {
+  assert.deepEqual(dashboardScope("cm123abc", false), { person: "member-cm123abc", project: "global" });
+  assert.deepEqual(dashboardScope("cm123abc", true), { person: "user", project: "global" });
+});
+
+test("creditsLabel: null → dash, -1 → Unlimited, numbers grouped", () => {
+  assert.equal(creditsLabel(null), "—");
+  assert.equal(creditsLabel(-1), "Unlimited");
+  assert.equal(creditsLabel(0), "0");
+  assert.equal(creditsLabel(1234567), "1,234,567");
+});
+
+test("assembly: all sources live → every tile populated from its source", async () => {
+  const seen: { person?: string; project?: string } = {};
+  const deps = goodDeps({
+    memories: async (person, project) => {
+      seen.person = person;
+      seen.project = project;
+      return { total: 5 };
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  assert.deepEqual(seen, { person: "member-cm123abc", project: "global" });
+  assert.deepEqual(dash.credits, { balance: 407, granted: 100, connected: true });
+  assert.deepEqual(dash.memories, { total: 5 });
+  // Only live agents count: PAUSED and the expired REFERRAL grant are out.
+  assert.deepEqual(dash.agents, { active: 2, names: ["Scout", "Maker"], museConnected: true });
+  assert.deepEqual(dash.referrals, { code: "PAT-REF1", link: "https://www.plunderandriffle.com/?ref=PAT-REF1", recruitsCount: 2 });
+  assert.deepEqual(dash.inviteCode, { code: "MUSE42" });
+  assert.deepEqual(dash.stats, { linksSaved: 9, linkClicks: 13, memberSince: "Nov 2026" });
+});
+
+test("assembly: one failing source nulls only its own tile", async () => {
+  const deps = goodDeps({
+    memories: async () => {
+      throw new Error("bridge down");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  assert.equal(dash.memories, null);
+  assert.equal(dash.credits?.balance, 407);
+  assert.equal(dash.referrals?.recruitsCount, 2);
+  assert.equal(dash.stats?.linksSaved, 9);
+});
+
+test("assembly: account failure → credits tile null, agents keep their count without a connection claim", async () => {
+  const deps = goodDeps({
+    account: async () => {
+      throw new Error("bot bridge unreachable");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  assert.equal(dash.credits, null);
+  assert.deepEqual(dash.agents, { active: 2, names: ["Scout", "Maker"], museConnected: false });
+});
+
+test("assembly: every source down → all tiles null, scope still resolved", async () => {
+  const fail = async (): Promise<never> => {
+    throw new Error("down");
+  };
+  const dash = await assembleMemberDashboard(
+    member,
+    true,
+    { account: fail, memories: fail, agents: fail, referrals: fail, inviteCode: fail, stats: fail },
+    NOW,
+  );
+  assert.deepEqual(dash.scope, { person: "user", project: "global" });
+  assert.equal(dash.credits, null);
+  assert.equal(dash.memories, null);
+  assert.equal(dash.agents, null);
+  assert.equal(dash.referrals, null);
+  assert.equal(dash.inviteCode, null);
+  assert.equal(dash.stats, null);
+});
+
+test("assembly: a member with nothing yet gets honest zeros, not nulls", async () => {
+  const deps = goodDeps({
+    account: async () => ({ connected: false, credits: null, granted: 0 }),
+    memories: async () => ({ total: 0 }),
+    agents: async () => [],
+    referrals: async () => ({ code: "NEW-1", link: "https://www.plunderandriffle.com/?ref=NEW-1", recruitsCount: 0 }),
+    inviteCode: async () => ({ code: null }),
+    stats: async () => ({ linksSaved: 0, linkClicks: 0 }),
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  assert.deepEqual(dash.credits, { balance: null, granted: 0, connected: false });
+  assert.deepEqual(dash.memories, { total: 0 });
+  assert.deepEqual(dash.agents, { active: 0, names: [], museConnected: false });
+  assert.deepEqual(dash.inviteCode, { code: null });
+  assert.deepEqual(dash.stats, { linksSaved: 0, linkClicks: 0, memberSince: "Nov 2026" });
+});

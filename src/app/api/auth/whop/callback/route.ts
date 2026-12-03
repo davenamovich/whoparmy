@@ -32,8 +32,10 @@ export async function GET(req: NextRequest) {
   // signed in from /claim or /bridge goes back there, not to "/",
   // which the site gate closes. Re-validated here — the cookie is not
   // signed — so only the hand-off pages are ever a destination.
+  // Default landing is /home (Dave, 2026-12-03): the one-screen
+  // member dashboard is where a signed-in member lands.
   const stored = await readPkceCookie();
-  const back = safeReturnPath(stored?.next) ?? "/";
+  const back = safeReturnPath(stored?.next) ?? "/home";
   const land = (param: string, value: string) => {
     const url = new URL(back, origin);
     url.searchParams.set(param, value);

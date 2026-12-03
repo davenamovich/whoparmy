@@ -25,6 +25,7 @@ describe("safeReturnPath", () => {
     assert.equal(safeReturnPath("/bridge-code"), "/bridge-code");
     assert.equal(safeReturnPath("/bridge-code?from=teaser"), "/bridge-code?from=teaser");
     assert.equal(safeReturnPath("/"), "/");
+    assert.equal(safeReturnPath("/home"), "/home");
   });
 
   it("drops a fragment", () => {

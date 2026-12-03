@@ -69,8 +69,10 @@ export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/a
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a
  *  gate hand-off — it is NOT gate-exempt — but a member who signs in
- *  from its Connect card should land back on the flow, not home. */
-const RETURN_PATHS = new Set(["/", "/bridge", "/build", "/bridge-code"]);
+ *  from its Connect card should land back on the flow, not home.
+ *  /home (2026-12-03) is the member dashboard and the callback's
+ *  default landing — also a member page, not gate-exempt. */
+const RETURN_PATHS = new Set(["/", "/bridge", "/build", "/bridge-code", "/home"]);
 
 const MAX_RETURN_LENGTH = 1000;
 
