@@ -12,9 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
  * the /agents original in meme-loop-engine always had. The panel
  * reads /api/member/memory-graph, which resolves the scope from the
  * member's session server-side; this page names no scope and can
- * receive no one else's. Signed out, the API answers 404 and the
- * panel swaps in the connect card below — a signed-out visitor
- * learns nothing, not even that a graph exists.
+ * receive no one else's. Signed out, the API refuses (401 from the
+ * session floor, 404 for a stale session) and the panel swaps in
+ * the connect card below — a signed-out visitor learns nothing, not
+ * even that a graph exists.
  *
  * Read-only: this is a window into what your Muse remembers, not
  * an editor (corrections live on the /bridge-code Memory card).

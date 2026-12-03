@@ -139,9 +139,10 @@ export interface MemoryGraphPanelProps {
   endpoint?: string;
   /** Shown when the scope has no memories yet. */
   emptyMessage?: string;
-  /** Rendered instead of an error card when the endpoint answers 404
-   *  (the member page passes its sign-in card: a signed-out probe
-   *  learns nothing, not even that the graph exists). */
+  /** Rendered instead of an error card when the endpoint answers
+   *  404/401 — no usable session (the member page passes its sign-in
+   *  card: a signed-out probe learns nothing, not even that the
+   *  graph exists). */
   notFoundFallback?: ReactNode;
 }
 
@@ -168,7 +169,11 @@ export function MemoryGraphPanel({
     setNotFound(false);
     try {
       const res = await fetch(endpoint);
-      if (res.status === 404 && notFoundFallback) {
+      if ((res.status === 404 || res.status === 401) && notFoundFallback) {
+        // No usable session: the member API 404s a stale session in
+        // the handler and the middleware floor 401s a cookie-less
+        // call before the handler runs. Both mean the same thing to
+        // a signed-out visitor — show the fallback, learn nothing.
         setNotFound(true);
         return;
       }
