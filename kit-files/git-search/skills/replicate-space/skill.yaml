@@ -1,0 +1,5 @@
+name: "replicate_space"
+title: "Replicate a Space"
+description: "Build a replication kit for any Muse Space, with its skills, API key checklist and a Replicate Button, so another user's Muse can rebuild it on their own keys."
+category: "Work and knowledge"
+include_in_prompt: false

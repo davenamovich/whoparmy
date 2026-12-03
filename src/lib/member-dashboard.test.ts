@@ -38,6 +38,7 @@ function goodDeps(overrides: Partial<MemberDashboardDeps> = {}): MemberDashboard
       "seo-audit-stage": "purchased",
       "google-review-engine": "purchase",
       "live-chat-pack": "purchase",
+      "git-search": "purchase",
       "find-leads": "purchase",
     }),
     spaceCatalog: () => ({ entries: SPACE_CATALOG, order: STOREFRONT_ORDER }),
@@ -214,7 +215,7 @@ test("spaces: rows are the full catalog in storefront order, with catalog names,
     dash.spaces.map((r) => r.slug),
     [
       "super-muse", "mission-control-2", "thank-you-engine",
-      "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "find-leads",
+      "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "find-leads",
     ],
   );
   for (const row of dash.spaces) {
@@ -226,6 +227,7 @@ test("spaces: rows are the full catalog in storefront order, with catalog names,
   assert.equal(bySlug["super-muse"].href, "/build");
   assert.equal(bySlug["mission-control-2"].href, "/kits/mission-control-2/");
   assert.equal(bySlug["super-muse-studios"].href, "/kits/super-muse-studios/");
+  assert.equal(bySlug["git-search"].href, "/kits/git-search/");
   assert.equal(bySlug["thank-you-engine"].href, "/kits");
 });
 
@@ -239,6 +241,7 @@ test("spaces: state labels — free shelf Free, invited Included, purchased Owne
   assert.equal(bySlug["seo-audit-stage"], "Owned");
   assert.equal(bySlug["google-review-engine"], "$19");
   assert.equal(bySlug["live-chat-pack"], "$19");
+  assert.equal(bySlug["git-search"], "$19");
   assert.equal(bySlug["find-leads"], "$19");
 });
 
@@ -251,6 +254,7 @@ test("spaces: a member who owns nothing paid reads the price on every paid row",
       "seo-audit-stage": "purchase",
       "google-review-engine": "purchase",
       "live-chat-pack": "purchase",
+      "git-search": "purchase",
       "find-leads": "purchase",
     }),
   });

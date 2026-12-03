@@ -1,0 +1,5 @@
+name: grok_x_search
+title: Search X by topic with Grok Build (x_search)
+description: Find X posts by topic/keyword using the Grok Build CLI's x_search, then read the chosen posts with the FxTwitter method. Requires the user's own paid Grok plan and their own login.
+category: Research
+include_in_prompt: false

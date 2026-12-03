@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  Clapperboard, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
+  Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
 import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, type SpaceCatalogEntry } from "@/lib/kit-gate";
@@ -28,6 +28,7 @@ const ICONS: Record<string, LucideIcon> = {
   "search": Search,
   "star": Star,
   "messages-square": MessagesSquare,
+  "git-fork": GitFork,
 };
 
 const CSS = `
