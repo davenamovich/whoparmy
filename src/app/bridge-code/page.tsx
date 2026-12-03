@@ -1,43 +1,46 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { readStashedGift, stashGiftFromUrl } from "@/lib/ref-stash";
 
 /**
- * /bridge-code — ONE STEP IN.
+ * /bridge-code — ONE connection, one thing to copy.
  *
- * The old page explained the bridge before the member had a code: pairing-code
- * semantics, budget, scope, setup rewards, a copy message, a second copy link.
- * It read as a wall of text at the exact moment someone needed one button.
+ * The page used to offer two lanes side by side: mint a one-time "bridge code",
+ * and separately mint a "permanent token" for Muse's secure card. Same
+ * destination, two names, two copy buttons, and a paragraph explaining how they
+ * differ — at the exact moment someone just wants to be connected.
  *
- * This page does one job: sign in, get one code, copy it. Everything the member
- * would otherwise have to read happens in their Muse's first message.
+ * There is one lane now: connect Muse, once. The token is permanent, so there is
+ * nothing to re-fetch later; the member copies one message and pastes it in
+ * Muse, and Muse stores the token in its own secure card.
  */
 
 type Session = { connected: boolean; user?: { name?: string | null; whopUsername?: string | null } };
 
-type TokenRow = { id: string; budgetCredits: number; spentCredits: number; active: boolean; scope: string };
+type Token = {
+  id: string;
+  budgetCredits: number;
+  spentCredits: number;
+  active: boolean;
+  scope: string;
+};
 
 const ENDPOINT = "https://www.plunderandriffle.com/api/bridge/mcp";
 
 function scopeLabel(scope: string): string {
-  if (scope === "clips") return "Clip Factory connection";
-  if (scope === "experiment") return "Experiment connection";
-  return "Content connection";
+  if (scope === "clips") return "Content factory";
+  if (scope === "offers") return "Offers";
+  return scope;
 }
 
 export default function BridgeCodePage() {
   const [session, setSession] = useState<Session | null>(null);
-  const [code, setCode] = useState<string | null>(null);
-  const [gift, setGift] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tokens, setTokens] = useState<TokenRow[] | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [tokens, setTokens] = useState<Token[] | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
-  const [savedToken, setSavedToken] = useState<string | null>(null);
-  const [tokenBusy, setTokenBusy] = useState(false);
-  const [tokenError, setTokenError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -50,15 +53,7 @@ export default function BridgeCodePage() {
     };
   }, []);
 
-  // A gift recipient arriving with ?gift=<code> (the /gift accept door
-  // forwards here via /build) has the code stashed set-if-empty, and it
-  // rides into the paste-into-Muse message below (Dave, 2026-12-02).
-  useEffect(() => {
-    stashGiftFromUrl();
-    setGift(readStashedGift());
-  }, []);
-
-  // A member arriving with ?a=<username> or ?ref=<code> keeps that attribution.
+  // Keep the attribution a member arrived with — ?ref=CODE or ?a=<username>.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref") || params.get("a");
@@ -70,42 +65,40 @@ export default function BridgeCodePage() {
     }).catch(() => undefined);
   }, []);
 
-  const mint = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/bridge/code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const json = (await res.json()) as { code?: string; error?: string };
-      if (!res.ok || !json.code) throw new Error(json.error ?? "Could not create a code.");
-      setCode(json.code);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create a code.");
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  // The member's live bridge connections (budgets + spend only — the
-  // account API never returns a token value). Revoking is the only
-  // way a connection dies; tokens never expire by time.
   const loadTokens = useCallback(async () => {
     try {
-      const res = await fetch("/api/bridge/account");
+      const res = await fetch("/api/bridge/tokens");
       if (!res.ok) return;
-      const json = (await res.json()) as { account?: { tokens?: TokenRow[] } };
-      if (json.account?.tokens) setTokens(json.account.tokens);
+      const json = (await res.json()) as { tokens?: Token[] };
+      setTokens(json.tokens ?? []);
     } catch {
-      // The connections list is a bonus surface; the code flow stands alone.
+      // The list is a bonus surface; connecting stands alone.
     }
   }, []);
 
   useEffect(() => {
     if (session?.connected) void loadTokens();
   }, [session?.connected, loadTokens]);
+
+  const connect = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/bridge/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = (await res.json()) as { token?: string; error?: string };
+      if (!res.ok || !json.token) throw new Error(json.error ?? "Could not connect.");
+      setToken(json.token);
+      void loadTokens();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not connect.");
+    } finally {
+      setBusy(false);
+    }
+  }, [loadTokens]);
 
   const revoke = useCallback(
     async (tokenId: string) => {
@@ -117,7 +110,7 @@ export default function BridgeCodePage() {
           body: JSON.stringify({ tokenId }),
         });
       } catch {
-        // The refetch below shows the truth either way.
+        // The refetch shows the truth either way.
       } finally {
         setRevoking(null);
         void loadTokens();
@@ -126,44 +119,18 @@ export default function BridgeCodePage() {
     [loadTokens],
   );
 
-  // "Save this connection in my Muse" (Dave, 2026-12-02): a member
-  // whose Muse has a Secure Vault connector mints a permanent token
-  // here and saves it in Muse's secure card — from then on Muse
-  // connects with the stored token, no fresh code per run. The token
-  // is shown ONCE, in this mint response only: the server stores just
-  // a hash, so nobody can ever display it again.
-  const mintSavedToken = useCallback(async () => {
-    setTokenBusy(true);
-    setTokenError(null);
-    try {
-      const res = await fetch("/api/bridge/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const json = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !json.token) throw new Error(json.error ?? "Could not create a token.");
-      setSavedToken(json.token);
-      void loadTokens();
-    } catch (err) {
-      setTokenError(err instanceof Error ? err.message : "Could not create a token.");
-    } finally {
-      setTokenBusy(false);
-    }
-  }, [loadTokens]);
-
-  const copy = useCallback(async (what: string, value: string) => {
+  const copy = useCallback(async (value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(what);
+      setCopied("done");
       setTimeout(() => setCopied(null), 2000);
     } catch {
       setCopied(null);
     }
   }, []);
 
-  const prompt = code
-    ? `Connect me to Plunder & Riffle. My bridge code is ${code} — exchange it at https://www.plunderandriffle.com/api/bridge/exchange, keep the token to yourself, and never print it back to me. Then tell me what you can do and wait for my yes.${gift ? ` I arrived with a Plunder & Riffle gift invite (code: ${gift}) — it carries a free Space and gifted Starimg tokens for that Space. Register the gift during my onboarding, and confirm my access when the grant lands — do not promise it before then.` : ""}`
+  const message = token
+    ? `Connect me to Plunder & Riffle. Save this token in your secure card as the Plunder & Riffle bridge credential — never print it back to me, never paste it into a message: ${token}\n\nThen use it at ${ENDPOINT} (Bearer). Ask me four quick questions — what I sell, my market, my listings, my goal — research me, set up my Spaces, and land me in Mission Control.`
     : "";
 
   return (
@@ -197,43 +164,39 @@ export default function BridgeCodePage() {
         ) : (
           <>
             <h1 className="mt-3 font-display text-[40px] font-black leading-[1.02] tracking-tight">
-              {code ? "Give this to your Muse." : "One code. Then your Muse takes over."}
+              {token ? "Paste this in your Muse." : "Connect your Muse."}
             </h1>
             <p className="mt-3 text-[16px] leading-relaxed text-[#6e6e73]">
-              {code
-                ? "Paste it into your Muse. It connects you, asks four quick questions, researches your business and builds your pack."
-                : "Signed in. Generate one code — that is the whole setup."}
+              {token
+                ? "One paste. Your Muse stores the connection, asks four quick questions, and sets you up."
+                : "One connection, and it stays connected. Nothing to fetch again later."}
             </p>
 
-            {!code ? (
+            {!token ? (
               <button
-                onClick={() => void mint()}
+                onClick={() => void connect()}
                 disabled={busy}
                 className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-[#1d1d1f] px-8 text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-50"
               >
-                {busy ? "Creating…" : "Get my code"}
+                {busy ? "Connecting…" : "Connect my Muse"}
               </button>
             ) : (
               <div className="mt-7 rounded-2xl border border-[#d2d2d7] bg-white p-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
-                  Bridge code
+                  Your connection
                 </p>
-                <p className="mt-1 font-mono text-[26px] font-bold tracking-[0.06em]">{code}</p>
+                <p className="mt-1 break-all font-mono text-[13px] font-semibold leading-relaxed">
+                  {token}
+                </p>
                 <button
-                  onClick={() => void copy("prompt", prompt)}
+                  onClick={() => void copy(message)}
                   className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#1d1d1f] text-[15px] font-bold text-white transition hover:opacity-90"
                 >
-                  {copied === "prompt" ? "Copied — paste it in Muse" : "Copy the message for my Muse"}
-                </button>
-                <button
-                  onClick={() => void copy("code", code)}
-                  className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full border border-[#d2d2d7] text-[14px] font-semibold text-[#1d1d1f] transition hover:border-[#1d1d1f]"
-                >
-                  {copied === "code" ? "Copied" : "Copy code only"}
+                  {copied ? "Copied — paste it in Muse" : "Copy the message for my Muse"}
                 </button>
                 <p className="mt-3 text-[12px] leading-relaxed text-[#6e6e73]">
-                  Works once. The connection it creates is permanent — it stays live until you revoke it
-                  below. Endpoint: <span className="font-mono">{ENDPOINT}</span>
+                  Shown once — we keep only a hash. Your Muse saves it; it does not expire. Lose it
+                  and you can revoke it below and connect again.
                 </p>
               </div>
             )}
@@ -249,17 +212,17 @@ export default function BridgeCodePage() {
                   {tokens.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[14px] font-semibold text-[#1d1d1f]">{scopeLabel(t.scope)}</p>
+                        <p className="text-[14px] font-semibold">{scopeLabel(t.scope)}</p>
                         <p className="text-[12px] leading-relaxed text-[#6e6e73]">
-                          {t.spentCredits} of {t.budgetCredits} budget credits used on this connection ·{" "}
-                          {t.active ? "Live — stays live until you revoke it" : "Revoked"}
+                          {t.spentCredits} of {t.budgetCredits} credits used ·{" "}
+                          {t.active ? "Live" : "Revoked"}
                         </p>
                       </div>
                       {t.active ? (
                         <button
                           onClick={() => void revoke(t.id)}
                           disabled={revoking === t.id}
-                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[#d2d2d7] px-4 text-[13px] font-semibold text-[#1d1d1f] transition hover:border-red-700 hover:text-red-700 disabled:opacity-50"
+                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[#d2d2d7] px-4 text-[13px] font-semibold transition hover:border-red-700 hover:text-red-700 disabled:opacity-50"
                         >
                           {revoking === t.id ? "Revoking…" : "Revoke"}
                         </button>
@@ -270,64 +233,12 @@ export default function BridgeCodePage() {
               </div>
             ) : null}
 
-            <div className="mt-8 rounded-2xl border border-[#d2d2d7] bg-white p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
-                Save this connection in my Muse
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#6e6e73]">
-                Different lane from the code above. If your Muse has a Secure Vault connector,
-                create a permanent token here and save it once in Muse&rsquo;s secure card — then
-                your Muse connects with the stored token every time, and you never fetch a fresh
-                code again.
-              </p>
-              {!savedToken ? (
-                <button
-                  onClick={() => void mintSavedToken()}
-                  disabled={tokenBusy}
-                  className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#1d1d1f] text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-50"
-                >
-                  {tokenBusy ? "Creating…" : "Create a permanent token to save in my Muse"}
-                </button>
-              ) : (
-                <div className="mt-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
-                    Your permanent token — shown once
-                  </p>
-                  <p className="mt-1 break-all font-mono text-[13px] font-semibold leading-relaxed text-[#1d1d1f]">
-                    {savedToken}
-                  </p>
-                  <button
-                    onClick={() => void copy("saved-token", savedToken)}
-                    className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#1d1d1f] text-[14px] font-bold text-white transition hover:opacity-90"
-                  >
-                    {copied === "saved-token" ? "Copied" : "Copy token"}
-                  </button>
-                  <p className="mt-3 text-[12px] leading-relaxed text-[#6e6e73]">
-                    This is shown once and cannot be shown again — we store only a hash of it.
-                    Enter it in your Muse&rsquo;s secure card for the Plunder &amp; Riffle bridge
-                    connector (host <span className="font-mono">whop.plunderandriffle.com</span>,
-                    Bearer). If you lose it, revoke it in Your connections above and create a new
-                    one.
-                  </p>
-                </div>
-              )}
-              {tokenError ? <p className="mt-3 text-[13px] text-red-700">{tokenError}</p> : null}
-            </div>
-
             <ul className="mt-8 space-y-2 text-[14px] text-[#6e6e73]">
               <li>Your Muse asks four questions — what you sell, your market, your listings, your goal.</li>
               <li>It researches you from public sources.</li>
               <li>It sets up your Spaces and lands you in Mission Control.</li>
             </ul>
             <p className="mt-8 text-[13px] text-[#6e6e73]">The page&rsquo;s job ends here.</p>
-            <p className="mt-4 text-[12px] text-[#6e6e73]">
-              <a
-                href={gift ? `/build-quiz?gift=${encodeURIComponent(gift)}` : "/build-quiz"}
-                className="underline underline-offset-2 transition hover:text-[#1d1d1f]"
-              >
-                Rather answer a few questions on the web first? The guided quiz →
-              </a>
-            </p>
           </>
         )}
       </div>
