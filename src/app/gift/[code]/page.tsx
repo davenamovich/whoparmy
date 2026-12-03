@@ -71,6 +71,20 @@ interface ValueTile {
 }
 
 /**
+ * Public-page pitch scrub: the catalog pitch is shared with member
+ * surfaces where naming the mail vendor is fine, but PUBLIC pages
+ * never name it (Dave, 2026-12-03: visitors must not be able to
+ * bypass to the vendor). Scrub at render, catalog untouched.
+ */
+function publicPitch(pitch: string): string {
+  return pitch
+    .replace(" through your own Thanks.io account", "")
+    .replace(/thanks\.io/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
  * "What you get" tiles — max 3, every line grounded in the selected
  * Space's real catalog record (kit-gate SPACE_CATALOG pitch/outcome)
  * or in the template's standing facts. No invented numbers, no
@@ -140,7 +154,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
     ? (SPACE_TILES[space.slug] ??
       (space.pitch
         ? [
-            { title: space.name, body: space.pitch },
+            { title: space.name, body: publicPitch(space.pitch) },
             { title: "Free to start", body: "Your invite covers access — no purchase needed." },
             { title: "Muse does the setup", body: "Your Muse connects and walks you through it, one step at a time." },
           ]
@@ -202,7 +216,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
             <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
               Your free {spaceName} invite{outcome ? <> — get {outcome}</> : ""}.
             </h1>
-            {space?.pitch && <p className="mt-3 max-w-prose text-base leading-relaxed text-[#A7B0B8]">{space.pitch}</p>}
+            {space?.pitch && <p className="mt-3 max-w-prose text-base leading-relaxed text-[#A7B0B8]">{publicPitch(space.pitch)}</p>}
           </>
         ) : hasTokens ? (
           <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
