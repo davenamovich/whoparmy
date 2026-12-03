@@ -90,7 +90,21 @@ describe("buildConnectPrompt — picked Space kit (bridge-code selector)", () =>
   it("default variant carries no Space kit git and stays unchanged", () => {
     const p = buildConnectPrompt({ token: "tok_test_123" });
     assert.ok(!p.includes("mission-control-2-kit"), "no space kit in default");
+    assert.ok(!p.includes("thank-you-engine-kit"), "no space kit in default");
     assert.match(p, /first win in Thank You Engine/);
+    assertDoingPrompt(p);
+  });
+  it("thank-you-engine pick carries its own pinned kit git (scoped, bridge-lite)", () => {
+    const tye = SPACE_KITS["thank-you-engine"];
+    const p = buildConnectPrompt({ token: "tok_test_123", spaceKit: tye });
+    assert.ok(p.includes(tye.gitUrl), "pinned TYE kit URL");
+    assert.ok(p.includes(tye.commit), "full pinned TYE kit sha");
+    assert.match(p, /first win in Thank You Engine/);
+    // The connect steps ride along — the bridge-lite connect is how
+    // the new Muse registers the inviter and resolves the signup
+    // link per the kit; nothing in the prompt pastes a thanks.io link.
+    assert.match(p, /list_my_spaces/);
+    assert.ok(!p.includes("dashboard.thanks.io/r/"), "no pasted thanks.io referral link");
     assertDoingPrompt(p);
   });
 });

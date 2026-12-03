@@ -18,8 +18,16 @@ describe("SPACE_KITS — only verified kit gits are offered", () => {
       "964b41f3a35fd511964751de94656fe6a9b15588",
     );
   });
+  it("thank-you-engine is pinned to its verified v1.0.0 HEAD", () => {
+    // Verified live 2026-12-03 (kit run S2/S5: public repo, MANIFEST
+    // re-verified 17/17 anonymously at this pin).
+    assert.equal(
+      SPACE_KITS["thank-you-engine"].commit,
+      "a9bc898fff258f4c7512257e10f8e751fb47b4f7",
+    );
+    assert.equal(SPACE_KITS["thank-you-engine"].repo, "plunderandriffle/thank-you-engine-kit");
+  });
   it("Spaces without a verified public kit git stay out", () => {
     assert.equal(SPACE_KITS["super-muse-studios"], undefined, "studios kit is private");
-    assert.equal(SPACE_KITS["thank-you-engine"], undefined, "TYE rides the onboarding kit");
   });
 });

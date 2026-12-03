@@ -10,12 +10,20 @@
  *   (PUBLIC, MANIFEST.json + README.md at repo root, HEAD pinned
  *   below). Catalog record: kit-gate SPACE_CATALOG
  *   "mission-control-2" / "Mission Control 2".
+ * - thank-you-engine → plunderandriffle/thank-you-engine-kit
+ *   (PUBLIC, v1.0.0, MANIFEST.json re-verified 17/17 anonymously at
+ *   the pinned commit below; kit run report GIT-KIT-RUN-2026-12-03).
+ *   Catalog record: "thank-you-engine" / "Thank You Engine" —
+ *   one-liner "Send thank-yous to your own customers — Muse does
+ *   all the work". Depth scoped, bridge-lite (Dave, 2026-12-03
+ *   09:55 ET): the kit at the pin is the source of truth for its
+ *   signup flow — the inviter's thanks.io link is resolved via the
+ *   bridge after the connect, never pasted or hardcoded. The
+ *   selector's default (nothing picked) is unchanged: Thank You
+ *   Engine via the onboarding kit; picking Thank You Engine here
+ *   adds its own kit git to the prompt alongside it.
  *
  * Left OUT, with reasons:
- * - Thank You Engine — no verified standalone kit repo; its setup
- *   rides the onboarding kit (the connect prompt's default step).
- *   (The public "Gratitude-" repo carries no README or description
- *   and cannot be verified as the TYE kit.)
  * - Super Muse Studios — plunderandriffle/super-muse-studios-kit
  *   is PRIVATE, so a member's Muse cannot fetch it.
  * - Every other Space — no kit git on record.
@@ -44,6 +52,12 @@ export const SPACE_KITS: Record<string, SpaceKit> = {
     "Mission Control 2",
     "plunderandriffle/mission-control-2-kit",
     "964b41f3a35fd511964751de94656fe6a9b15588",
+  ),
+  "thank-you-engine": kit(
+    "thank-you-engine",
+    "Thank You Engine",
+    "plunderandriffle/thank-you-engine-kit",
+    "a9bc898fff258f4c7512257e10f8e751fb47b4f7",
   ),
 };
 
