@@ -397,6 +397,16 @@ export function isOfferableSpaceSlug(slug: string): boolean {
 export const INVITE_READY_SPACES = ["thank-you-engine", "super-muse-studios"] as const;
 export type InviteReadySpace = (typeof INVITE_READY_SPACES)[number];
 
+/**
+ * Invite-ready v2 gate (Dave, 2026-12-03): on top of the allowlist
+ * above, a Space's catalog record carries its approved invite film
+ * (explainer + Joe bridge, one Sitdown-presentation file) as
+ * `inviteVideoUrl` — Thank You Engine carries it and its /gift page
+ * renders the film as the hero. Super Muse Studios remains on the
+ * allowlist with no film on its record yet, so its invite pages
+ * render complete without a hero video until its film is catalogued.
+ */
+
 export function isInviteReadySpace(slug: string): boolean {
   return (INVITE_READY_SPACES as readonly string[]).includes(slug);
 }
@@ -412,6 +422,9 @@ export interface GiftSpaceView {
   pitch: string | null;
   /** True when the slug came from the catalog. */
   catalogued: boolean;
+  /** The catalog record's approved invite film (invite-ready v2
+   *  gate), when it carries one — the /gift page's hero video. */
+  inviteVideoUrl: string | null;
 }
 
 /**
@@ -427,9 +440,9 @@ export function resolveGiftSpace(slug: string | null | undefined): GiftSpaceView
   const effective = slug?.trim() ? slug.trim() : DEFAULT_GIFT_SPACE_SLUG;
   const entry = SPACE_CATALOG[effective];
   if (entry) {
-    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true };
+    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true, inviteVideoUrl: entry.inviteVideoUrl ?? null };
   }
-  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false };
+  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false, inviteVideoUrl: null };
 }
 
 /** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */

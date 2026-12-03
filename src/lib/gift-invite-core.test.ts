@@ -395,6 +395,12 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     assert.equal(v.catalogued, false);
     assert.equal(v.name, "Some Custom Space");
     assert.equal(v.pitch, null);
+    assert.equal(v.inviteVideoUrl, null);
+  });
+
+  it("invite-ready v2 gate: TYE's catalog record carries the approved invite film; Studios carries none yet", () => {
+    assert.equal(resolveGiftSpace("thank-you-engine").inviteVideoUrl, "/gift/thank-you-engine-invite.mp4");
+    assert.equal(resolveGiftSpace("super-muse-studios").inviteVideoUrl, null);
   });
 
   it("offerable = the kit catalog slugs (paid Spaces + free shelf)", () => {

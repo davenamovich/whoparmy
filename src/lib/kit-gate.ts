@@ -53,6 +53,13 @@ export interface SpaceCatalogEntry {
   icon: string;
   getHref: string | null;
   detailHref: string | null;
+  /** Invite-ready v2 gate (Dave, 2026-12-03): the Space's approved
+   *  invite film — the Sitdown-presentation explainer with Joe's
+   *  performed bridge segments (intro / TV hand-off / close) baked
+   *  into the same file — hosted on this site. The /gift page takes
+   *  its hero video from this URL. Absent/null = the record carries
+   *  no approved film yet; the invite page is complete without one. */
+  inviteVideoUrl?: string | null;
 }
 
 export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
@@ -70,6 +77,10 @@ export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
     slug: "thank-you-engine", name: "Thank You Engine (Send)", paid: false, priceUsd: 0, requiresKey: false, whopPlanId: null, checkoutUrl: null,
     pitch: "Your Muse sends real thank-you cards to your own customers through your own Thanks.io account — it drafts, you approve, nothing mails without your tap. $10 tries it.",
     icon: "mail", getHref: null, detailHref: null,
+    // Approved invite film (Sitdown presentation, house-free v3 —
+    // Dave, 2026-12-03): explainer + Joe bridge in one file, hosted
+    // in public/gift/ so www serves it from this service.
+    inviteVideoUrl: "/gift/thank-you-engine-invite.mp4",
   },
   "find-leads": {
     slug: "find-leads", name: "Find Leads (Thank You Engine — Grow)", paid: true, priceUsd: 19, requiresKey: true,

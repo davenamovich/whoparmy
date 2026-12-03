@@ -120,6 +120,12 @@ const SPACE_HERO: Record<string, { src: string; alt: string }> = {
   },
 };
 
+/** Caption tracks for the catalogued invite films (extracted from
+ *  the film's own subtitle track — same words, no paraphrase). */
+const SPACE_VIDEO_CAPTIONS: Record<string, string> = {
+  "thank-you-engine": "/gift/thank-you-engine-invite.vtt",
+};
+
 /**
  * "What you get" tiles — max 3, every line grounded in the selected
  * Space's real catalog record (kit-gate SPACE_CATALOG pitch/outcome)
@@ -226,11 +232,13 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   const expiryLine = invite.expiresAt
     ? `This invite expires ${invite.expiresAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" })} ET.`
     : null;
-  // VIDEO SLOT: the GiftInvite record carries no video today. When a
-  // personalized invite video lands on the record, resolve its URL
-  // here and it takes the hero spot below — until then the hero is
-  // complete without a player (no empty/broken player ever renders).
-  const heroVideoUrl: string | null = null;
+  // VIDEO SLOT: the hero film comes from the Space's catalog record
+  // (invite-ready v2 gate — the approved explainer with Joe's bridge
+  // segments baked in, hosted on this site). Thank You Engine carries
+  // one; a Space without a film on its record renders the complete
+  // page with the still hero (no empty/broken player ever renders).
+  const heroVideoUrl: string | null = space?.inviteVideoUrl ?? null;
+  const heroCaptionsUrl = space ? SPACE_VIDEO_CAPTIONS[space.slug] : undefined;
 
   const hero = space ? SPACE_HERO[space.slug] : undefined;
   // ONE line under the headline: the Space's outcome where one is
@@ -296,7 +304,15 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
             </p>
           )}
           {heroVideoUrl && (
-            <video className={styles.heroVideo} controls preload="metadata" src={heroVideoUrl}>
+            <video
+              className={styles.heroVideo}
+              controls
+              preload="metadata"
+              src={heroVideoUrl}
+              poster={hero?.src}
+              aria-label={spaceName ? `${spaceName} — watch the short film` : "Watch the short film"}
+            >
+              {heroCaptionsUrl && <track kind="captions" src={heroCaptionsUrl} srcLang="en" label="English" />}
               Your browser does not support the video tag.
             </video>
           )}

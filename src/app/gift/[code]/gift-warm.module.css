@@ -153,9 +153,13 @@
 }
 .heroVideo {
   margin-top: 26px;
-  width: 100%;
-  max-width: 560px;
+  /* The invite films are 9:16 portrait (Sitdown presentation). */
+  width: min(320px, 100%);
+  aspect-ratio: 9 / 16;
+  max-height: 68vh;
   border-radius: 10px;
+  background: oklch(16% 0.02 155);
+  object-fit: contain;
 }
 
 /* ── Benefits strip (trifecta .benefits pattern = the cost facts) ── */
