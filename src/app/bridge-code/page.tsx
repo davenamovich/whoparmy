@@ -184,7 +184,7 @@ export default function BridgeCodePage() {
                 playsInline
                 preload="metadata"
                 className="mt-3 w-full rounded-2xl border border-[#d2d2d7] bg-black"
-                src="https://alpine-maple-3ska.here.now/what-happens-next.mp4"
+                src="/video/what-happens-next.mp4"
               >
                 Your browser cannot play this video.
               </video>
