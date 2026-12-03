@@ -1,8 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { RefStash } from "@/components/ref-stash";
 import { Button } from "@/components/ui/button";
 import { CtaTracker } from "@/components/analytics/cta-tracker";
 import { AdminNavLink, LoginNavLink } from "@/components/shell/member-chrome";
+
+export const metadata: Metadata = {
+  title: "Plunder & Riffle — get your agent",
+  description:
+    "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Plunder & Riffle — get your agent",
+    description:
+      "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",
+    url: "/",
+    type: "website",
+  },
+};
 
 // Simplified homepage (Dave, 2026-12-02): one door, one ask, minimal reading.
 // Everything a returning member needs (connect / bridge) stays reachable as

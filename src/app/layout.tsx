@@ -60,6 +60,54 @@ export const metadata: Metadata = {
   icons: {
     icon: "/logo.svg",
   },
+  // Schema/SEO pass (2026-12-03): metadataBase makes every page's
+  // relative canonical/OG URL resolve against the canonical www host,
+  // and the OG/Twitter defaults give pages that set no social metadata
+  // of their own a valid card. Pages set their own canonical via
+  // alternates.canonical.
+  metadataBase: new URL("https://www.plunderandriffle.com"),
+  openGraph: {
+    siteName: "Plunder & Riffle",
+    type: "website",
+    title: "Plunder & Riffle — get your agent",
+    description:
+      "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: "Plunder & Riffle — get your agent",
+    description:
+      "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",
+  },
+};
+
+// Sitewide structured data (2026-12-03): the Organization and WebSite
+// entities every page's own schema (BlogPosting, FAQPage,
+// BreadcrumbList) references by @id. Facts only — founder, the Whop
+// front door, the agent surfaces. No ratings, no review counts:
+// none exist.
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.plunderandriffle.com/#organization",
+      name: "Plunder & Riffle",
+      url: "https://www.plunderandriffle.com/",
+      logo: "https://www.plunderandriffle.com/logo.svg",
+      description:
+        "Plunder & Riffle is the engine behind Muse: a link registry, tools and Spaces a member's own AI agent operates, and a credits system. Whop is the front door; Muse is the workhouse that runs on the engine.",
+      founder: { "@type": "Person", name: "Dave Namovich" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.plunderandriffle.com/#website",
+      name: "Plunder & Riffle",
+      url: "https://www.plunderandriffle.com/",
+      publisher: { "@id": "https://www.plunderandriffle.com/#organization" },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -109,6 +157,12 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} ${inter.variable} ${plexMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
+          {pathname !== "/gate" && (
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
+            />
+          )}
           <PageViewBeacon />
           <PostHogProvider />
           {children}

@@ -59,8 +59,12 @@
  *  house (or the referring member's) affiliate link, resolved by the bot
  *  API exactly as on the source site. Gating them would break every
  *  shared campaign link.
+ *  /blog + /for-agents (2026-12-03) are the same public class —
+ *  explainers and the agent reference, written to be read by owners,
+ *  search crawlers, and AI answer bots; they render no member data.
+ *  Gating them would defeat their purpose entirely.
  */
-export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars", "/gift", "/kits", "/agent37", "/amelia", "/bankr", "/fishaudio", "/freebuff", "/polyshares", "/railway", "/salarium", "/dhmedia", "/uploadpost", "/tinyfish", "/amazon", "/memeazon", "/whop-start", "/offer"] as const;
+export const GATE_EXEMPT_PATHS = ["/gate", "/connect", "/bridge", "/agents", "/agent", "/apps", "/webinar", "/webinars", "/gift", "/kits", "/blog", "/for-agents", "/agent37", "/amelia", "/bankr", "/fishaudio", "/freebuff", "/polyshares", "/railway", "/salarium", "/dhmedia", "/uploadpost", "/tinyfish", "/amazon", "/memeazon", "/whop-start", "/offer"] as const;
 
 /** Pages a sign-in may return to (a subset of the exempt ones, plus
  *  home). /build (Whop Army 2.0, Slice 4) is a member page, not a
