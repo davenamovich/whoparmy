@@ -6,8 +6,10 @@ import {
   resolveGiftSpace,
 } from "@/lib/gift-invite-core";
 import { getOwnMuseInviteCode } from "@/lib/bridge";
+import { buildConnectPrompt } from "@/lib/connect-prompt";
 import { AcceptButton } from "./accept-button";
 import { CopyCodeChip } from "./copy-code";
+import { CopyPromptBlock } from "./copy-prompt";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +37,9 @@ export const dynamic = "force-dynamic";
  * building. Creating an invite only populates this template's slots:
  *   (a) INVITER — the inviter's own Muse code (Step 2 chip);
  *   (b) THE BUTTON — the single call-to-action (Step 3's accept
- *       button: the get-Muse/connect step; accepting carries the
- *       gift code into /build → /bridge-code with the inviter's code
- *       redeemed in Step 2);
+ *       button, which sends the guest TO MUSE — Dave, 2026-12-03
+ *       00:51 ET — with the canonical doing prompt copyable on this
+ *       page itself, gift + inviter slots populated);
  *   (c) THE SELECTED SPACE — the invite's spaceSlug, resolved through
  *       resolveGiftSpace to the catalog's name + pitch + the outcome
  *       map (never free-typed copy stored on the invite);
@@ -89,6 +91,16 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
     ? await db.user.findUnique({ where: { id: invite.createdById }, select: { name: true, whopUsername: true } }).catch(() => null)
     : null;
   const inviterName = inviter?.whopUsername ?? inviter?.name ?? null;
+  // THE DOING PROMPT for this guest (Dave, 2026-12-03): the canonical
+  // builder, with this invite's slots — gift code, the inviter's Muse
+  // code, the selected Space as the first win, and the destination as
+  // the post-connect landing. One paste into their new Muse runs it.
+  const doingPrompt = buildConnectPrompt({
+    giftCode: invite.code,
+    museCode: inviterCode.code,
+    spaceName,
+    destinationPath: invite.destinationPath,
+  });
   const expiryLine = invite.expiresAt
     ? `This invite page expires ${invite.expiresAt.toLocaleString("en-US", { dateStyle: "full", timeStyle: "short", timeZone: "America/New_York" })} ET — 24 hours after it was created.`
     : null;
@@ -191,11 +203,17 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
         )}
         {invite.destinationPath && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            This invite points to a specific page: after you accept, you&apos;ll head to{" "}
-            <span className="font-mono">{invite.destinationPath}</span> — your Muse connection comes first, the
-            page is where you land.
+            This invite points to a specific page: <span className="font-mono">{invite.destinationPath}</span> —
+            your Muse takes you there once you&apos;re connected; it&apos;s in the prompt below.
           </p>
         )}
+        <p className="mt-4 text-sm leading-relaxed">
+          Copy this prompt first — then the button below opens Muse, and you paste it there. Your Muse
+          connects, checks the connection live, and onboards you from it.
+        </p>
+        <div className="mt-3">
+          <CopyPromptBlock prompt={doingPrompt} />
+        </div>
         <div className="mt-4">
           <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
         </div>

@@ -271,14 +271,11 @@ describe("planGiftInviteAccept", () => {
 });
 
 describe("giftAcceptRedirect", () => {
-  it("sends the recipient to their Muse via /build — never the web quiz (Dave, 2026-12-02 15:56 ET)", () => {
+  it("sends the recipient TO MUSE — the Muse door, never a web flow (Dave, 2026-12-03 00:51 ET)", () => {
     const target = giftAcceptRedirect("gift_abc123");
-    assert.equal(target, "/build?gift=gift_abc123");
+    assert.equal(target, "https://muse.ai");
     assert.ok(!target.includes("build-quiz"), "gift lane never routes into the web quiz");
-  });
-
-  it("encodes the code", () => {
-    assert.equal(giftAcceptRedirect("a b/c"), "/build?gift=a%20b%2Fc");
+    assert.ok(!target.includes("/build"), "accept no longer lands on a web onboarding page");
   });
 });
 
@@ -477,10 +474,10 @@ describe("destination — any P&R page (Dave, 2026-12-03 00:35)", () => {
   it("the post-accept redirect uses the destination when present, gift code riding along — and re-validates it", () => {
     assert.equal(giftAcceptRedirect("gift_abc123", "/kits"), "/kits?gift=gift_abc123");
     assert.equal(giftAcceptRedirect("gift_abc123", "/build?x=1"), "/build?x=1&gift=gift_abc123");
-    assert.equal(giftAcceptRedirect("gift_abc123", null), "/build?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", null), "https://muse.ai");
     // A tampered row can never become an open redirect.
-    assert.equal(giftAcceptRedirect("gift_abc123", "https://evil.com/"), "/build?gift=gift_abc123");
-    assert.equal(giftAcceptRedirect("gift_abc123", "//evil.com"), "/build?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", "https://evil.com/"), "https://muse.ai");
+    assert.equal(giftAcceptRedirect("gift_abc123", "//evil.com"), "https://muse.ai");
   });
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { buildConnectPrompt } from "@/lib/connect-prompt";
 
 /**
  * /bridge-code — ONE connection, one thing to copy.
@@ -25,7 +26,13 @@ type Token = {
   scope: string;
 };
 
-const ENDPOINT = "https://www.plunderandriffle.com/api/bridge/mcp";
+/**
+ * Explainer video slot (Dave, 2026-12-03): the "what happens next"
+ * video is produced in a parallel lane and wired in purely by URL —
+ * set NEXT_PUBLIC_ONBOARDING_VIDEO_URL and the player appears; unset,
+ * no player and no placeholder renders.
+ */
+const ONBOARDING_VIDEO_URL = process.env.NEXT_PUBLIC_ONBOARDING_VIDEO_URL;
 
 function scopeLabel(scope: string): string {
   if (scope === "clips") return "Content factory";
@@ -131,9 +138,11 @@ export default function BridgeCodePage() {
     }
   }, []);
 
-  const message = token
-    ? `Connect me to Plunder & Riffle. Save this token in your secure card as the Plunder & Riffle bridge credential — never print it back to me, never paste it into a message: ${token}\n\nThen use it at ${ENDPOINT} (Bearer). Ask me four quick questions — what I sell, my market, my listings, my goal — research me, set up my Spaces, and land me in Mission Control.`
-    : "";
+  // THE DOING PROMPT (Dave, 2026-12-03): one canonical builder
+  // (lib/connect-prompt) — connect via secure entry, verify against
+  // live tools, then follow the pinned onboarding kit on GitHub. The
+  // old hand-written message named no how-to and is gone.
+  const message = token ? buildConnectPrompt({ token }) : "";
 
   return (
     <main className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f]">
@@ -235,11 +244,33 @@ export default function BridgeCodePage() {
               </div>
             ) : null}
 
-            <ul className="mt-8 space-y-2 text-[14px] text-[#6e6e73]">
-              <li>Your Muse asks four questions — what you sell, your market, your listings, your goal.</li>
-              <li>It researches you from public sources.</li>
-              <li>It sets up your Spaces and lands you in Mission Control.</li>
-            </ul>
+            {ONBOARDING_VIDEO_URL ? (
+              <div className="mt-8">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                  Watch: what happens next
+                </p>
+                <video
+                  className="mt-3 w-full rounded-2xl border border-[#d2d2d7] bg-black"
+                  src={ONBOARDING_VIDEO_URL}
+                  controls
+                  playsInline
+                  preload="metadata"
+                />
+              </div>
+            ) : null}
+
+            <div className="mt-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                What happens next
+              </p>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-[14px] leading-relaxed text-[#6e6e73]">
+                <li>Paste the message above into your Muse.</li>
+                <li>Your Muse connects to Plunder &amp; Riffle and verifies the connection live — it shows you what answered.</li>
+                <li>It asks four quick questions — what you sell, your market, your listings, your goal.</li>
+                <li>It researches your business and runs your first win in Thank You Engine.</li>
+                <li>You land in Mission Control — from there, your Muse runs everything with you.</li>
+              </ol>
+            </div>
             <p className="mt-8 text-[13px] text-[#6e6e73]">The page&rsquo;s job ends here.</p>
           </>
         )}

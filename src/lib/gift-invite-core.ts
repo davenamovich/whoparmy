@@ -532,22 +532,27 @@ export type GiftAcceptPlan =
   | { ok: true; nextStatus: GiftInviteStatus | null; stampAcceptedAt: boolean }
   | { ok: false; error: string };
 
+/** The Muse door — where an accepted gift guest is sent (Dave,
+ *  2026-12-03 00:51 ET: Mission Control invites send users TO MUSE). */
+export const MUSE_DOOR_URL = "https://muse.ai";
+
 /**
- * Where an accepted recipient goes next (Dave, 2026-12-02 15:56 ET):
- * /build — the connect door. /build forwards its full query string to
- * /bridge-code (pairing code + paste-into-Muse message), and the gift
- * code rides along so the recipient's Muse carries the gift into
- * onboarding. Recipients are NEVER sent into the /build-quiz web flow:
- * the quiz belongs in the member's own Muse, which asks the questions
- * in chat and runs the research through its MCP tools.
+ * Where an accepted recipient goes next (Dave, 2026-12-03 00:51 ET):
+ * TO MUSE — the accept action opens the Muse door, because the
+ * guest's next step happens in their own Muse with the doing prompt
+ * the gift page itself hands them (lib/connect-prompt). The web
+ * onboarding/quiz flow is never the accept target (Dave, 2026-12-02
+ * 15:56 ET: the quiz belongs in the member's own Muse).
+ *
+ * Destination call (stated in the build report): when the inviter
+ * explicitly set a destinationPath, that page remains the post-accept
+ * landing (it is the inviter's chosen door, and the doing prompt the
+ * guest pastes into Muse carries the destination as their
+ * post-connect landing). With no destination, the Muse door wins.
+ * An invalid stored destination can never become an open redirect —
+ * it falls back to the Muse door.
  */
 export function giftAcceptRedirect(code: string, destinationPath?: string | null): string {
-  // Destination (Dave, 2026-12-03 00:35): when the invite points to a
-  // specific P&R page, the post-accept redirect goes there instead of
-  // the default /build door — the gift code still rides along as a
-  // query param so attribution/onboarding can pick it up. The stored
-  // value was validated site-relative at creation; re-validate here
-  // so a hand-edited row can never turn this into an open redirect.
   if (destinationPath) {
     const checked = validateDestinationPath(destinationPath);
     if (checked.ok && checked.value) {
@@ -555,7 +560,7 @@ export function giftAcceptRedirect(code: string, destinationPath?: string | null
       return `${checked.value}${sep}gift=${encodeURIComponent(code)}`;
     }
   }
-  return `/build?gift=${encodeURIComponent(code)}`;
+  return MUSE_DOOR_URL;
 }
 
 export function planGiftInviteAccept(
