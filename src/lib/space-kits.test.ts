@@ -18,12 +18,12 @@ describe("SPACE_KITS — only verified kit gits are offered", () => {
       "964b41f3a35fd511964751de94656fe6a9b15588",
     );
   });
-  it("thank-you-engine is pinned to its verified v1.0.0 HEAD", () => {
-    // Verified live 2026-12-03 (kit run S2/S5: public repo, MANIFEST
+  it("thank-you-engine is pinned to its verified v1.0.1 HEAD", () => {
+    // Verified live 2026-12-03 (kit v1.0.1 run: public repo, MANIFEST
     // re-verified 17/17 anonymously at this pin).
     assert.equal(
       SPACE_KITS["thank-you-engine"].commit,
-      "a9bc898fff258f4c7512257e10f8e751fb47b4f7",
+      "5922751e6ef4e4fdcc56afb54839a80a7b33b306",
     );
     assert.equal(SPACE_KITS["thank-you-engine"].repo, "plunderandriffle/thank-you-engine-kit");
   });

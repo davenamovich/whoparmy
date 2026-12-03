@@ -11,8 +11,10 @@
  *   below). Catalog record: kit-gate SPACE_CATALOG
  *   "mission-control-2" / "Mission Control 2".
  * - thank-you-engine → plunderandriffle/thank-you-engine-kit
- *   (PUBLIC, v1.0.0, MANIFEST.json re-verified 17/17 anonymously at
- *   the pinned commit below; kit run report GIT-KIT-RUN-2026-12-03).
+ *   (PUBLIC, v1.0.1, MANIFEST.json re-verified 17/17 anonymously at
+ *   the pinned commit below; kit run report KIT-V101-RUN-2026-12-03;
+ *   v1.0.0 @ a9bc898 wired 2026-12-03, pin bumped to v1.0.1 the
+ *   same day).
  *   Catalog record: "thank-you-engine" / "Thank You Engine" —
  *   one-liner "Send thank-yous to your own customers — Muse does
  *   all the work". Depth scoped, bridge-lite (Dave, 2026-12-03
@@ -57,7 +59,7 @@ export const SPACE_KITS: Record<string, SpaceKit> = {
     "thank-you-engine",
     "Thank You Engine",
     "plunderandriffle/thank-you-engine-kit",
-    "a9bc898fff258f4c7512257e10f8e751fb47b4f7",
+    "5922751e6ef4e4fdcc56afb54839a80a7b33b306",
   ),
 };
 
