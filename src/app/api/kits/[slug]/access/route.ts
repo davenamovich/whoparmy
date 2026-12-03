@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
-import { KIT_PRODUCTS, bundleCreditsForPrice } from "@/lib/kit-gate";
-import { resolveKitAccessForUser } from "@/lib/kit-gate-server";
+import { KIT_PRODUCTS, SPACE_CATALOG, bundleCreditsForPrice } from "@/lib/kit-gate";
+import { resolveFindLeadsAccessForUser, resolveKitAccessForUser } from "@/lib/kit-gate-server";
 
 export const runtime = "nodejs";
 
@@ -21,6 +21,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     priceUsd: product.priceUsd,
     bundleCredits: bundleCreditsForPrice(product.priceUsd),
     checkoutUrl: product.checkoutUrl,
+    requiresKey: SPACE_CATALOG[slug]?.requiresKey ?? false,
   };
 
   let user;
@@ -34,5 +35,21 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
   }
 
   const resolved = await resolveKitAccessForUser(user, slug);
+
+  // Key-required Spaces (Find Leads) also report the dual-gate breakdown —
+  // the exact read the Thank You Engine Space checks before opening Grow:
+  // unlock is "open" only with the purchase AND a P&R bridge record.
+  if (SPACE_CATALOG[slug]?.requiresKey) {
+    const dual = await resolveFindLeadsAccessForUser(user);
+    return NextResponse.json({
+      state: resolved?.state ?? "purchase",
+      ...facts,
+      requiresKey: true,
+      unlock: dual.state,
+      hasPlan: dual.hasPlan,
+      hasBridgeRecord: dual.hasBridgeRecord,
+    });
+  }
+
   return NextResponse.json({ state: resolved?.state ?? "purchase", ...facts });
 }

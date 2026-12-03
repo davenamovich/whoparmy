@@ -4,7 +4,7 @@ import { isGateExempt, safeReturnPath } from "./gate-paths.ts";
 
 describe("isGateExempt", () => {
   it("keeps the hand-off pages open", () => {
-    for (const p of ["/gate", "/connect", "/connect/ABCD-1234", "/bridge", "/agents", "/agent/btc-barry", "/apps", "/apps/roofing-lead-finder", "/webinar", "/webinars"]) {
+    for (const p of ["/gate", "/connect", "/connect/ABCD-1234", "/bridge", "/agents", "/agent/btc-barry", "/apps", "/apps/roofing-lead-finder", "/webinar", "/webinars", "/kits", "/kits/super-muse-studios"]) {
       assert.equal(isGateExempt(p), true, p);
     }
   });

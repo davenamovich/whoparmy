@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  KIT_PRODUCTS, SPACE_BUNDLE_PLANS, SPACE_CATALOG, bundleCreditsForPrice,
-  giftInviteGrantsKit, membershipGrantsKit, resolveKitAccess,
+  KIT_PRODUCTS, SPACE_BUNDLE_PLANS, SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice,
+  giftInviteGrantsKit, membershipGrantsKit, resolveFindLeadsAccess, resolveKitAccess,
 } from "./kit-gate.ts";
 
 test("space catalog: uniform $19 paid, named free shelf, find-leads key-required", () => {
@@ -10,14 +10,47 @@ test("space catalog: uniform $19 paid, named free shelf, find-leads key-required
     if (entry.paid) assert.equal(entry.priceUsd, 19, `${entry.slug} must be $19`);
     else assert.equal(entry.priceUsd, 0, `${entry.slug} must be free`);
   }
-  assert.equal(SPACE_CATALOG["super-muse"].paid, false);
-  assert.equal(SPACE_CATALOG["mission-control-2"].paid, false);
-  assert.equal(SPACE_CATALOG["thank-you-engine"].paid, false);
+  // Free shelf at launch is exactly these three (Dave, 2026-12-02).
+  assert.deepEqual(
+    Object.values(SPACE_CATALOG).filter((e) => !e.paid).map((e) => e.slug).sort(),
+    ["mission-control-2", "super-muse", "thank-you-engine"],
+  );
   assert.equal(SPACE_CATALOG["find-leads"].paid, true);
   assert.equal(SPACE_CATALOG["find-leads"].requiresKey, true);
-  // No invented checkout links: only Studios has a verified Whop product.
-  assert.equal(SPACE_CATALOG["find-leads"].checkoutUrl, null);
-  assert.deepEqual(Object.keys(KIT_PRODUCTS), ["super-muse-studios"]);
+});
+
+test("catalog completeness: every paid Space carries its verified Whop plan + checkout", () => {
+  // Plan ids + checkout URLs were read back from the Whop production API
+  // on 2026-12-02 (products' default plans; Find Leads created that day).
+  const expected: Record<string, string> = {
+    "super-muse-studios": "plan_NZNN9RLN19puf",
+    "seo-audit-stage": "plan_amsnK1bWhl2He",
+    "google-review-engine": "plan_ZwRp4NZOe2j6n",
+    "live-chat-pack": "plan_7g59u606fcJQZ",
+    "find-leads": "plan_d3hZGpI3ypT1I",
+  };
+  assert.deepEqual(
+    Object.fromEntries(Object.values(SPACE_CATALOG).filter((e) => e.paid).map((e) => [e.slug, e.whopPlanId])),
+    expected,
+  );
+  for (const entry of Object.values(SPACE_CATALOG)) {
+    if (!entry.paid) continue;
+    assert.ok(entry.whopPlanId, `${entry.slug} must name its plan`);
+    // The checkout URL is the plan's own Whop checkout — never invented.
+    assert.equal(entry.checkoutUrl, `https://whop.com/checkout/${entry.whopPlanId}`, entry.slug);
+  }
+  assert.deepEqual(
+    Object.keys(KIT_PRODUCTS).sort(),
+    ["find-leads", "google-review-engine", "live-chat-pack", "seo-audit-stage", "super-muse-studios"],
+  );
+  // The storefront renders exactly the catalog, in order.
+  assert.deepEqual([...STOREFRONT_ORDER].sort(), Object.keys(SPACE_CATALOG).sort());
+  for (const entry of Object.values(SPACE_CATALOG)) {
+    assert.ok(entry.pitch.length > 0, `${entry.slug} needs a storefront pitch`);
+    if (!entry.paid && entry.slug !== "thank-you-engine") {
+      assert.ok(entry.getHref, `${entry.slug} free card needs a Get route`);
+    }
+  }
 });
 
 test("bundle credit math: 50% equivalent at $0.01 per credit", () => {
@@ -26,9 +59,24 @@ test("bundle credit math: 50% equivalent at $0.01 per credit", () => {
   assert.equal(bundleCreditsForPrice(0), 0);
 });
 
-test("studios bundle plan is pinned at 950 credits", () => {
-  assert.equal(SPACE_BUNDLE_PLANS["plan_NZNN9RLN19puf"], 950);
+test("bundle generalizes: every $19 Space plan grants 950, idempotent rails unchanged", () => {
+  // SPACE_BUNDLE_PLANS is what the Whop webhook reads — every catalog
+  // product's plan must be there at price × 50, and nothing else.
+  assert.deepEqual(SPACE_BUNDLE_PLANS, {
+    plan_NZNN9RLN19puf: 950,
+    plan_amsnK1bWhl2He: 950,
+    plan_ZwRp4NZOe2j6n: 950,
+    plan_7g59u606fcJQZ: 950,
+    plan_d3hZGpI3ypT1I: 950,
+  });
   assert.equal(KIT_PRODUCTS["super-muse-studios"].priceUsd, 19);
+});
+
+test("find leads dual gate: purchase AND key — either alone stays locked", () => {
+  assert.equal(resolveFindLeadsAccess({ hasPlan: true, hasBridgeRecord: true }), "open");
+  assert.equal(resolveFindLeadsAccess({ hasPlan: true, hasBridgeRecord: false }), "needs-key");
+  assert.equal(resolveFindLeadsAccess({ hasPlan: false, hasBridgeRecord: true }), "needs-purchase");
+  assert.equal(resolveFindLeadsAccess({ hasPlan: false, hasBridgeRecord: false }), "needs-both");
 });
 
 test("gate states: signed-out, purchase, purchased, invited", () => {

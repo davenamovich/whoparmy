@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
       { source: "/play", destination: "/play/index.html" },
       { source: "/thanks-quiz", destination: "/thanks-quiz/index.html" },
       { source: "/super-muse-studios", destination: "/super-muse-studios/index.html" },
-      { source: "/kits", destination: "/kits/index.html" },
       { source: "/kits/mission-control-2", destination: "/kits/mission-control-2/index.html" },
     ];
   },
