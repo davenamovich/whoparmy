@@ -513,3 +513,31 @@ CREATE INDEX "ClosingGiftOrder_status_idx" ON "ClosingGiftOrder"("status");
 
 -- CreateIndex
 CREATE INDEX "ClosingGiftOrder_userId_idx" ON "ClosingGiftOrder"("userId");
+
+
+-- CreateTable
+CREATE TABLE "VendorQuoteRequest" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "homeownerName" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "phone" TEXT,
+    "address" TEXT,
+    "city" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "giftRef" TEXT,
+    "refCode" TEXT,
+    "source" TEXT NOT NULL DEFAULT 'retail-page',
+    "userId" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'received'
+);
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_createdAt_idx" ON "VendorQuoteRequest"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_status_idx" ON "VendorQuoteRequest"("status");
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_userId_idx" ON "VendorQuoteRequest"("userId");

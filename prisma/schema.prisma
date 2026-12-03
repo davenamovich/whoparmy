@@ -545,3 +545,24 @@ model ClosingGiftOrder {
   @@index([status])
   @@index([userId])
 }
+
+model VendorQuoteRequest {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  homeownerName String
+  email         String
+  phone         String?
+  address       String?
+  city          String
+  category      String // Roofing | HVAC | Plumbing | Electrical | Painting | Remodeling | Landscaping | House cleaning | Handyman | Other
+  description   String
+  giftRef       String?
+  refCode       String?
+  source        String   @default("retail-page")
+  userId        String?
+  status        String   @default("received") // received | ...
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
