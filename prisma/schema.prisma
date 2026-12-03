@@ -515,3 +515,33 @@ model GiftInvite {
   @@index([status])
   @@index([createdAt])
 }
+
+// ─── Closing Gift orders (/closinggift retail page) ─────────────────
+// One row per order submitted on the public /closinggift page before
+// the buyer is sent to Whop checkout. The listing is identified by
+// listingUrl OR address (at least one is required — validation-level,
+// see lib/closing-gift.ts); the Closing Frame paint chain only needs
+// the hero photo + address. planId is validated against the style
+// tier server-side, never trusted from the client. Plain id columns,
+// no relations — like Intake, this is an order record, not a member
+// record; userId is stamped only when a Whop session exists.
+model ClosingGiftOrder {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  listingUrl String?
+  address    String?
+  style      String // loose | ink | fine | oil
+  planId     String
+  familyName String
+  agentName  String
+  brokerage  String
+  email      String
+  note       String?
+  refCode    String?
+  userId     String?
+  status     String   @default("received") // received | ...
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
