@@ -27,6 +27,19 @@ export const dynamic = "force-dynamic";
  *
  * Signed out: a single sign-in card — no tile, no number, nothing
  * member-shaped leaks.
+ *
+ * Opus review pass (2026-12-03, claude-opus-5-5): applied — H1 no
+ * longer repeats the header's Welcome name; Credits sub-lines cut to
+ * the factual variants ("credits from your last grant" / "On your own
+ * key" / the connect prompt); Memories sub-line cut to "In your
+ * private memory graph"; agent names truncate instead of wrapping;
+ * "Not saved yet" carries the amber accent (the one key action).
+ * Left as Dave's calls, NOT applied: removing the referral link from
+ * its tile (his spec names code + link + count), reordering the
+ * tiles (Bridge Code first), the Stats tile's shape, tile radius
+ * (24px homepage language vs the contract's 10px), and the mono
+ * all-caps tile labels (the kit's stat-tile pattern vs the contract's
+ * eyebrow never-do).
  */
 
 const TILE_CLASS =
@@ -59,21 +72,21 @@ function DashboardTiles({ dash }: { dash: MemberDashboard }) {
             : !credits.connected
               ? "Connect Muse to spend them"
               : credits.granted > 0
-                ? `${credits.granted.toLocaleString("en-US")} granted this cycle`
-                : "Your live engine balance"}
+                ? `${credits.granted.toLocaleString("en-US")} credits from your last grant`
+                : "On your own key"}
         </p>
       </Tile>
 
       <Tile href="/memory-graph" label="Memories">
         <p className={VALUE_CLASS}>{dash.memories ? dash.memories.total.toLocaleString("en-US") : "—"}</p>
         <p className={SUB_CLASS}>
-          {dash.memories ? "What your Muse remembers — see the graph" : "Couldn't load just now"}
+          {dash.memories ? "In your private memory graph" : "Couldn't load just now"}
         </p>
       </Tile>
 
       <Tile href="/build" label="Agents">
         <p className={VALUE_CLASS}>{agents ? agents.active.toLocaleString("en-US") : "—"}</p>
-        <p className={SUB_CLASS}>
+        <p className={`${SUB_CLASS} truncate`}>
           {!agents
             ? "Couldn't load just now"
             : agents.names.length > 0
@@ -99,7 +112,11 @@ function DashboardTiles({ dash }: { dash: MemberDashboard }) {
 
       <Tile href="/bridge-code" label="Bridge code">
         <p className="mt-3 font-mono text-[24px] leading-none font-medium tracking-wide">
-          {dash.inviteCode ? (dash.inviteCode.code ?? "Not saved yet") : "—"}
+          {dash.inviteCode ? (
+            dash.inviteCode.code ?? <span className="text-[var(--de-amber)]">Not saved yet</span>
+          ) : (
+            "—"
+          )}
         </p>
         <p className={SUB_CLASS}>
           {dash.inviteCode?.code ? "Your Muse invite code — connect or manage it" : "Connect Muse and manage your codes"}
@@ -135,10 +152,8 @@ function DashboardTiles({ dash }: { dash: MemberDashboard }) {
 
 export default async function MemberHomePage() {
   let dash: MemberDashboard | null = null;
-  let firstName: string | null = null;
   try {
     const user = await getWhopUser();
-    firstName = (user.name?.trim().split(/\s+/)[0] || user.whopUsername?.trim()) ?? null;
     dash = await loadMemberDashboard(user);
   } catch (err) {
     if (!(err instanceof UnauthorizedError)) throw err;
@@ -154,7 +169,7 @@ export default async function MemberHomePage() {
           {dash ? (
             <>
               <h1 className="pt-6 font-display text-[32px] leading-tight font-extrabold tracking-tight">
-                {firstName ? `Welcome back, ${firstName}` : "Your home"}
+                Your home
               </h1>
               <DashboardTiles dash={dash} />
             </>
