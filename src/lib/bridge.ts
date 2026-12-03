@@ -172,6 +172,31 @@ export async function getMuseInviteForRef(
   return resolveMuseInviteCode(muse?.example ?? "", referrerValue);
 }
 
+/**
+ * The member's OWN Muse invite code (Dave, 2026-12-03): the gift
+ * temp page carries the INVITER's own code — the value on their OWN
+ * engineLink muse row, normalized to a bare code — with the house
+ * catalog example as fallback. This is deliberately NOT
+ * getBridgeState's partners[].inviteCode (that is the REFERRER's code
+ * for a signed-in member) and NOT getMuseInviteForRef (referrer by
+ * refCode). Source "own" means the inviter's own saved value resolved.
+ */
+export async function getOwnMuseInviteCode(
+  userId: string,
+): Promise<{ code: string | null; source: "own" | "house" | null }> {
+  const [catalog, link] = await Promise.all([
+    getOfferCatalog(),
+    db.engineLink.findUnique({
+      where: { userId_partner: { userId, partner: "muse" } },
+      select: { url: true },
+    }),
+  ]);
+  const muse = catalog.find((p) => p.key === "muse");
+  const resolved = resolveMuseInviteCode(muse?.example ?? "", link?.url ?? null);
+  if (!resolved.code) return { code: null, source: null };
+  return { code: resolved.code, source: resolved.source === "referrer" ? "own" : "house" };
+}
+
 export async function getSavedOfferLinks(userId: string): Promise<{ name: string; url: string }[]> {
   const [links, catalog] = await Promise.all([
     db.engineLink.findMany({ where: { userId }, select: { partner: true, url: true } }),

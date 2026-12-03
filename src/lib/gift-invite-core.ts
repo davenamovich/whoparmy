@@ -14,6 +14,8 @@
  * Nothing here sends, emails, or grants anything.
  */
 
+import { SPACE_CATALOG } from "./kit-gate.ts";
+
 export const GIFT_TIERS = {
   "1m": 1_000_000,
   "10m": 10_000_000,
@@ -22,6 +24,59 @@ export type GiftTier = keyof typeof GIFT_TIERS;
 
 export const GIFT_INVITE_STATUSES = ["draft", "ready", "accepted", "handed_over", "exhausted", "revoked"] as const;
 export type GiftInviteStatus = (typeof GIFT_INVITE_STATUSES)[number];
+
+/** Temp-page lifetime (Dave, 2026-12-03): every invite's public
+ *  /gift/<code> page expires 24 hours after the invite is created.
+ *  Expired, revoked, exhausted, and unknown codes all get the same
+ *  honest dead-end, and accept refuses expired invites. */
+export const TEMP_PAGE_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** The expiry instant for an invite created at `createdAt`. */
+export function inviteExpiresAt(createdAt: Date): Date {
+  return new Date(createdAt.getTime() + TEMP_PAGE_TTL_MS);
+}
+
+/** True when an invite with this expiresAt is past its temp-page life
+ *  at `now`. A null/undefined expiresAt is a LEGACY row (created before
+ *  the 24h rule shipped, 2026-12-03) and is treated as non-expiring —
+ *  those invites were handed out without an expiry promise. */
+export function isGiftInviteExpired(
+  expiresAt: Date | string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (!expiresAt) return false;
+  const t = expiresAt instanceof Date ? expiresAt.getTime() : new Date(expiresAt).getTime();
+  if (!Number.isFinite(t)) return false;
+  return now.getTime() >= t;
+}
+
+/** Member-invite quota (Dave, 2026-12-03): each purchase gets 10
+ *  invites. The quota is for INVITES, never for credits — member
+ *  invites carry no tokens (Dave's 2026-12-03 00:06 ET correction). */
+export const INVITES_PER_PURCHASE = 10;
+
+export function inviteQuota(purchases: number): number {
+  const p = Number.isFinite(purchases) ? Math.max(0, Math.trunc(purchases)) : 0;
+  return p * INVITES_PER_PURCHASE;
+}
+
+/** Slots left: quota minus invites already used. Revoked invites are
+ *  excluded from `usedCount` by the caller (revoking frees a slot,
+ *  mirroring a Starimg sub-key revocation freeing its slot). */
+export function quotaRemaining(purchases: number, usedCount: number): number {
+  const used = Number.isFinite(usedCount) ? Math.max(0, Math.trunc(usedCount)) : 0;
+  return Math.max(0, inviteQuota(purchases) - used);
+}
+
+/** Member-created invites (Dave, 2026-12-03 00:06 ET correction):
+ *  members can invite, they cannot give out API credits. A member
+ *  invite carries NO tokens and NO Starimg key assignment — these
+ *  markers make that unmistakable on the record. Token-tier gifts
+ *  (1M/10M, reference-only key name + account label) remain an
+ *  OPERATOR-only capability via the admin lane. */
+export const MEMBER_INVITE_TIER = "member";
+export const MEMBER_INVITE_KEY_NAME = "";
+export const MEMBER_INVITE_ACCOUNT_LABEL = "member-invite";
 
 /** Fields that must never appear in a create/update payload — raw secrets
  *  are never stored on an invite record, by design. */
@@ -118,6 +173,69 @@ export function validateGiftInviteInput(body: unknown): ValidationResult {
   };
 }
 
+/** Fields a MEMBER create payload must never carry (Dave, 2026-12-03
+ *  00:06 ET): members cannot set a tier, a token cap, or any key
+ *  assignment — member invites carry no credits at all. */
+const MEMBER_FORBIDDEN_FIELDS = ["tier", "tokenCap", "token_cap", "keyName", "key_name", "accountLabel", "account_label", ...FORBIDDEN_KEY_FIELDS];
+
+export interface MemberGiftInviteInput {
+  recipientName: string;
+  recipientEmail: string | null;
+  notes: string | null;
+  spaceSlug: string | null;
+}
+
+export type MemberValidationResult = { ok: true; value: MemberGiftInviteInput } | { ok: false; error: string };
+
+/** Validation for the MEMBER create path — deliberately separate from
+ *  validateGiftInviteInput (the admin/operator path, unchanged): no
+ *  tier choice, no token cap, no key reference of any kind. */
+export function validateMemberGiftInviteInput(body: unknown): MemberValidationResult {
+  if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object." };
+  const b = body as Record<string, unknown>;
+  for (const f of MEMBER_FORBIDDEN_FIELDS) {
+    if (f in b) {
+      return {
+        ok: false,
+        error: `Field "${f}" is not accepted on member invites — members can invite, but member invites carry no API credits, tokens, or key assignment. Token gifts are operator-only.`,
+      };
+    }
+  }
+  const recipientName = str(b.recipientName);
+  if (!recipientName) return { ok: false, error: "Recipient name is required." };
+  if (recipientName.length > 80) return { ok: false, error: "Recipient name is too long (max 80)." };
+  let recipientEmail: string | null = null;
+  const emailRaw = str(b.recipientEmail);
+  if (emailRaw) {
+    if (emailRaw.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+      return { ok: false, error: "Recipient email looks invalid." };
+    }
+    recipientEmail = emailRaw.toLowerCase();
+  }
+  const notes = str(b.notes);
+  if (notes.length > 500) return { ok: false, error: "Notes are too long (max 500)." };
+  // The included free Space defaults to Super Muse Studios (Dave,
+  // 2026-12-02), still changeable per invite; blank clears it.
+  // MEMBER path only (Dave, 2026-12-03 00:23 ET): the selected Space
+  // must be a REAL, offerable Space from the kit catalog — a
+  // well-formed but unknown slug is rejected, never stored. The
+  // admin/operator validator above keeps its flexibility.
+  let spaceSlug: string | null = "super-muse-studios";
+  if ("spaceSlug" in b) {
+    const spaceRaw = str(b.spaceSlug);
+    if (!spaceRaw) {
+      spaceSlug = null;
+    } else if (spaceRaw.length > 60 || !SPACE_SLUG_RE.test(spaceRaw)) {
+      return { ok: false, error: "Space slug must be lowercase letters, numbers, and hyphens (max 60)." };
+    } else if (!isOfferableSpaceSlug(spaceRaw)) {
+      return { ok: false, error: `"${spaceRaw}" is not a Space you can invite someone to — pick one of the real Spaces in the catalog.` };
+    } else {
+      spaceSlug = spaceRaw;
+    }
+  }
+  return { ok: true, value: { recipientName, recipientEmail, notes: notes || null, spaceSlug } };
+}
+
 export function validateGiftInviteStatus(body: unknown): { ok: true; status: GiftInviteStatus } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "Body must be an object." };
   const status = str((body as Record<string, unknown>).status) as GiftInviteStatus;
@@ -144,6 +262,10 @@ export interface GiftInviteRow {
   /** When the recipient accepted via the public /gift/<code> page.
    *  Optional on the row shape for the same reason as spaceSlug. */
   acceptedAt?: Date | null;
+  /** Temp-page expiry (Dave, 2026-12-03): createdAt + 24h. Optional on
+   *  the row shape for the same reason as spaceSlug; null = legacy row
+   *  created before the rule, treated as non-expiring. */
+  expiresAt?: Date | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -168,10 +290,54 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     notes: row.notes,
     spaceSlug: row.spaceSlug ?? null,
     acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
+    expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** The default Space an invite selects when none is picked (Dave,
+ *  2026-12-02, reaffirmed in the 2026-12-03 template requirement). */
+export const DEFAULT_GIFT_SPACE_SLUG = "super-muse-studios";
+
+/** A slug is offerable when it is a real Space in the kit catalog
+ *  (src/lib/kit-gate.ts SPACE_CATALOG — the paid kit Spaces plus the
+ *  free shelf). Member invites may only select offerable Spaces
+ *  (Dave, 2026-12-03 00:23 ET); the admin path keeps its flexibility. */
+export function isOfferableSpaceSlug(slug: string): boolean {
+  return Object.hasOwn(SPACE_CATALOG, slug);
+}
+
+export interface GiftSpaceView {
+  slug: string;
+  /** Display name from the real catalog (spaceDisplayName fallback
+   *  for a non-catalog slug the admin path recorded). */
+  name: string;
+  /** One-line outcome from the spaceOutcome map, when one exists. */
+  outcome: string | null;
+  /** One-line what-it-is from the catalog pitch, when catalogued. */
+  pitch: string | null;
+  /** True when the slug came from the catalog. */
+  catalogued: boolean;
+}
+
+/**
+ * THE TEMPLATE's Space slot (Dave, 2026-12-03 00:23 ET): the /gift
+ * page is ONE canonical template populated with the invite's data
+ * only — the selected Space's name + what-it-is always resolve from
+ * real catalog data here, never from free-typed copy stored on the
+ * invite. A null slug resolves to the default Space; an uncatalogued
+ * slug (admin path only) falls back to the title-cased slug with no
+ * outcome/pitch, so existing invites never break.
+ */
+export function resolveGiftSpace(slug: string | null | undefined): GiftSpaceView {
+  const effective = slug?.trim() ? slug.trim() : DEFAULT_GIFT_SPACE_SLUG;
+  const entry = SPACE_CATALOG[effective];
+  if (entry) {
+    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true };
+  }
+  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false };
 }
 
 /** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */
@@ -218,22 +384,36 @@ export function spaceOutcome(slug: string): string | null {
  *  code is the operator's own referral code from their engine record,
  *  resolved by the caller, never hardcoded here. */
 export function giftInviteNote(
-  invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null },
+  invite: { code: string; tier: string; tokenCap: number; spaceSlug?: string | null; expiresAt?: Date | string | null },
   museCode?: string | null,
 ): string {
   const tokens = invite.tokenCap.toLocaleString("en-US");
+  // Member invites carry NO tokens (Dave, 2026-12-03 00:06 ET): every
+  // token sentence below is gated on a positive cap, so a 0-cap invite
+  // never claims any Starimg tokens are included.
+  const hasTokens = invite.tokenCap > 0;
   let line1: string;
   if (invite.spaceSlug) {
     const name = spaceDisplayName(invite.spaceSlug);
     const outcome = spaceOutcome(invite.spaceSlug);
-    const tokenSentence = `${tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.`;
+    const tokenSentence = hasTokens
+      ? ` ${tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space, sparingly, so they go a long way.`
+      : "";
     line1 = outcome
-      ? `Your free ${name} invite — get ${outcome}, with your own Muse. Your Muse will confirm your access when you connect. ${tokenSentence}`
-      : `Your free ${name} invite — your Muse will confirm your access when you connect. ${tokenSentence}`;
-  } else {
+      ? `Your free ${name} invite — get ${outcome}, with your own Muse. Your Muse will confirm your access when you connect.${tokenSentence}`
+      : `Your free ${name} invite — your Muse will confirm your access when you connect.${tokenSentence}`;
+  } else if (hasTokens) {
     line1 = `Plunder & Riffle gift invite — ${tokens} Starimg tokens for builds in your Muse — your Muse uses them sparingly.`;
+  } else {
+    line1 = `Plunder & Riffle gift invite — a free invite with your own Muse. Your Muse will confirm your access when you connect.`;
   }
   const lines = [line1, `Start here: ${giftInviteUrl(invite.code)}`];
+  if (invite.expiresAt) {
+    const when = invite.expiresAt instanceof Date ? invite.expiresAt : new Date(invite.expiresAt);
+    if (Number.isFinite(when.getTime())) {
+      lines.push(`This invite page expires ${when.toUTCString()} — 24 hours after it was created, so start soon.`);
+    }
+  }
   if (museCode) {
     lines.push(
       `My Muse code — enter it in the Muse app → Settings → Redeem token the same day you sign up; the window is only 48 hours:`,
@@ -273,7 +453,17 @@ export function giftAcceptRedirect(code: string): string {
   return `/build?gift=${encodeURIComponent(code)}`;
 }
 
-export function planGiftInviteAccept(status: string, acceptedAt: Date | null | undefined): GiftAcceptPlan {
+export function planGiftInviteAccept(
+  status: string,
+  acceptedAt: Date | null | undefined,
+  expiresAt?: Date | string | null,
+  now: Date = new Date(),
+): GiftAcceptPlan {
+  // Expired temp page (Dave, 2026-12-03): accept refuses with the same
+  // honest dead-end as a revoked invite. Legacy null expiresAt never expires.
+  if (isGiftInviteExpired(expiresAt, now)) {
+    return { ok: false, error: "This invite isn't active — ask the person who sent it for a fresh one." };
+  }
   switch (status) {
     case "draft":
     case "ready":
@@ -288,7 +478,15 @@ export function planGiftInviteAccept(status: string, acceptedAt: Date | null | u
 }
 
 /** Statuses whose invite may be shown on the public gift page. Anything
- *  else (revoked, exhausted, unknown) gets the honest dead-end. */
-export function isGiftInviteShowable(status: string): boolean {
+ *  else (revoked, exhausted, unknown) gets the honest dead-end — and so
+ *  does an EXPIRED invite (Dave, 2026-12-03: the temp page lives 24h).
+ *  The expiresAt/now parameters are optional so legacy callers keep
+ *  working; a null expiresAt is a legacy row and never expires. */
+export function isGiftInviteShowable(
+  status: string,
+  expiresAt?: Date | string | null,
+  now: Date = new Date(),
+): boolean {
+  if (isGiftInviteExpired(expiresAt, now)) return false;
   return status === "draft" || status === "ready" || status === "accepted" || status === "handed_over";
 }

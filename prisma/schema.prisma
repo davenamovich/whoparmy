@@ -506,6 +506,7 @@ model GiftInvite {
   notes          String?
   spaceSlug      String? // Space this invite includes free access to (records intent only; granted at handover via grant_space_access)
   acceptedAt     DateTime? // When the recipient accepted via the public /gift/<code> page (first accept only)
+  expiresAt      DateTime? // Temp-page expiry (Dave, 2026-12-03): createdAt + 24h; null = legacy row, non-expiring
   createdById    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

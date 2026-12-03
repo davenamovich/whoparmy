@@ -5,13 +5,22 @@ import {
   giftAcceptRedirect,
   giftInviteNote,
   giftInviteUrl,
+  inviteExpiresAt,
+  inviteQuota,
+  isGiftInviteExpired,
+  isOfferableSpaceSlug,
+  resolveGiftSpace,
   isGiftInviteShowable,
+  MEMBER_INVITE_ACCOUNT_LABEL,
   planGiftInviteAccept,
+  quotaRemaining,
   serializeGiftInvite,
   spaceDisplayName,
   spaceOutcome,
+  TEMP_PAGE_TTL_MS,
   validateGiftInviteInput,
   validateGiftInviteStatus,
+  validateMemberGiftInviteInput,
   type GiftInviteRow,
 } from "./gift-invite-core.ts";
 
@@ -274,5 +283,152 @@ describe("isGiftInviteShowable", () => {
   it("shows live invites and dead-ends the rest", () => {
     for (const s of ["draft", "ready", "accepted", "handed_over"]) assert.equal(isGiftInviteShowable(s), true, s);
     for (const s of ["revoked", "exhausted", "bogus"]) assert.equal(isGiftInviteShowable(s), false, s);
+  });
+});
+
+describe("temp-page expiry (Dave, 2026-12-03)", () => {
+  const created = new Date("2026-12-03T05:00:00Z");
+  const expires = inviteExpiresAt(created);
+
+  it("expires exactly 24h after creation", () => {
+    assert.equal(TEMP_PAGE_TTL_MS, 24 * 60 * 60 * 1000);
+    assert.equal(expires.getTime() - created.getTime(), TEMP_PAGE_TTL_MS);
+  });
+
+  it("is showable before expiry and dead-ended at/after it", () => {
+    const before = new Date(expires.getTime() - 1);
+    assert.equal(isGiftInviteExpired(expires, before), false);
+    assert.equal(isGiftInviteShowable("ready", expires, before), true);
+    assert.equal(isGiftInviteExpired(expires, expires), true);
+    assert.equal(isGiftInviteShowable("ready", expires, expires), false);
+    assert.equal(isGiftInviteShowable("accepted", expires, new Date(expires.getTime() + 1000)), false);
+  });
+
+  it("treats a legacy null expiresAt as non-expiring", () => {
+    const farFuture = new Date("2030-01-01T00:00:00Z");
+    assert.equal(isGiftInviteExpired(null, farFuture), false);
+    assert.equal(isGiftInviteExpired(undefined, farFuture), false);
+    assert.equal(isGiftInviteShowable("ready", null, farFuture), true);
+  });
+
+  it("refuses accept for an expired invite with the honest dead-end", () => {
+    const plan = planGiftInviteAccept("ready", null, expires, new Date(expires.getTime() + 1));
+    assert.equal(plan.ok, false);
+    if (!plan.ok) assert.match(plan.error, /isn't active/);
+    const okPlan = planGiftInviteAccept("ready", null, expires, new Date(expires.getTime() - 1));
+    assert.equal(okPlan.ok, true);
+    const legacy = planGiftInviteAccept("ready", null, null, new Date("2030-01-01T00:00:00Z"));
+    assert.equal(legacy.ok, true);
+  });
+
+  it("serializes expiresAt as an ISO string (null for legacy rows)", () => {
+    assert.equal(serializeGiftInvite(row).expiresAt, null);
+    assert.equal(serializeGiftInvite({ ...row, expiresAt: expires }).expiresAt, expires.toISOString());
+  });
+
+  it("adds an expiry line to the note when the invite carries one", () => {
+    const note = giftInviteNote({ ...row, expiresAt: expires });
+    assert.match(note, /This invite page expires/);
+    assert.match(note, /24 hours after it was created/);
+    // Without an expiry (legacy), the note is unchanged.
+    assert.doesNotMatch(giftInviteNote(row), /This invite page expires/);
+  });
+});
+
+describe("member invites — no credits, no keys (Dave, 2026-12-03 00:06 ET correction)", () => {
+  it("validateMemberGiftInviteInput accepts a plain invite and defaults the Space", () => {
+    const r = validateMemberGiftInviteInput({ recipientName: "Sam Rivera" });
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.value.spaceSlug, "super-muse-studios");
+    assert.equal(r.value.recipientEmail, null);
+  });
+
+  it("validateMemberGiftInviteInput REJECTS any tier / cap / key assignment attempt", () => {
+    for (const field of ["tier", "tokenCap", "keyName", "accountLabel", "apiKey", "secret"]) {
+      const r = validateMemberGiftInviteInput({ recipientName: "Sam", [field]: "x" });
+      assert.equal(r.ok, false, field);
+      if (!r.ok) assert.match(r.error, /no API credits/);
+    }
+  });
+
+  it("a 0-cap member invite note claims NO Starimg tokens anywhere", () => {
+    const member = { ...row, tier: "member", tokenCap: 0, keyName: "", accountLabel: MEMBER_INVITE_ACCOUNT_LABEL, spaceSlug: "super-muse-studios" };
+    const note = giftInviteNote(member, "TESTCODE1");
+    assert.doesNotMatch(note, /Starimg tokens are included/);
+    assert.doesNotMatch(note, /Starimg tokens for builds/);
+    assert.doesNotMatch(note, /0 Starimg tokens/);
+    assert.match(note, /Your free Super Muse Studios invite/);
+    // The operator path still claims its tokens — unchanged.
+    assert.match(giftInviteNote(row), /Starimg tokens/);
+  });
+
+  it("a 0-cap invite with no Space also claims no tokens", () => {
+    const note = giftInviteNote({ ...row, tokenCap: 0, spaceSlug: null });
+    assert.doesNotMatch(note, /Starimg tokens/);
+  });
+});
+
+describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)", () => {
+  it("resolves the selected Space's name + pitch from the real catalog, never stored copy", () => {
+    const v = resolveGiftSpace("seo-audit-stage");
+    assert.equal(v.slug, "seo-audit-stage");
+    assert.equal(v.name, "SEO Audit Stage"); // catalog casing, not title-case "Seo Audit Stage"
+    assert.match(v.pitch ?? "", /SEO audit/);
+    assert.equal(v.catalogued, true);
+    const studios = resolveGiftSpace("super-muse-studios");
+    assert.equal(studios.name, "Super Muse Studios");
+    assert.equal(studios.outcome, "your first personalized commercial, made for your business");
+  });
+
+  it("defaults an unpicked Space to Super Muse Studios", () => {
+    for (const empty of [null, undefined, "", "  "]) {
+      const v = resolveGiftSpace(empty);
+      assert.equal(v.slug, "super-muse-studios");
+      assert.equal(v.name, "Super Muse Studios");
+      assert.equal(v.catalogued, true);
+    }
+  });
+
+  it("falls back gracefully for an uncatalogued slug (admin-recorded invites never break)", () => {
+    const v = resolveGiftSpace("some-custom-space");
+    assert.equal(v.catalogued, false);
+    assert.equal(v.name, "Some Custom Space");
+    assert.equal(v.pitch, null);
+  });
+
+  it("offerable = the kit catalog slugs (paid Spaces + free shelf)", () => {
+    for (const s of ["super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "find-leads", "super-muse", "mission-control-2", "thank-you-engine"]) {
+      assert.equal(isOfferableSpaceSlug(s), true, s);
+    }
+    for (const s of ["not-a-space", "super-muse-studios-2", ""]) assert.equal(isOfferableSpaceSlug(s), false, s);
+  });
+
+  it("the MEMBER path rejects a well-formed but non-offerable slug; the ADMIN path still accepts it", () => {
+    const member = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "not-a-space" });
+    assert.equal(member.ok, false);
+    if (!member.ok) assert.match(member.error, /not a Space you can invite/);
+    const admin = validateGiftInviteInput({ ...base, spaceSlug: "not-a-space" });
+    assert.equal(admin.ok, true);
+  });
+
+  it("the MEMBER path accepts a paid Space selection (access is recorded, no purchase claimed)", () => {
+    const r = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "seo-audit-stage" });
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.value.spaceSlug, "seo-audit-stage");
+  });
+});
+
+describe("invite quota math (10 per purchase)", () => {
+  it("computes quota and remaining, clamped at zero", () => {
+    assert.equal(inviteQuota(0), 0);
+    assert.equal(inviteQuota(1), 10);
+    assert.equal(inviteQuota(3), 30);
+    assert.equal(inviteQuota(-2), 0);
+    assert.equal(quotaRemaining(1, 0), 10);
+    assert.equal(quotaRemaining(1, 10), 0);
+    assert.equal(quotaRemaining(1, 25), 0);
+    assert.equal(quotaRemaining(2, 7), 13);
+    assert.equal(quotaRemaining(0, 0), 0);
   });
 });

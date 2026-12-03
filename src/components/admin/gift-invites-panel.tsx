@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { giftInviteNote, MUSE_APP_STORE_URL, MUSE_GOOGLE_PLAY_URL } from "@/lib/gift-invite-core";
+import { giftInviteNote, giftInviteUrl, MUSE_APP_STORE_URL, MUSE_GOOGLE_PLAY_URL } from "@/lib/gift-invite-core";
 
 interface GiftInvite {
   id: string;
@@ -18,6 +18,7 @@ interface GiftInvite {
   notes: string | null;
   spaceSlug: string | null;
   acceptedAt: string | null;
+  expiresAt: string | null;
   createdAt: string;
 }
 
@@ -117,6 +118,16 @@ export function GiftInvitesPanel() {
     }
   }
 
+  async function copyLink(invite: GiftInvite) {
+    try {
+      await navigator.clipboard.writeText(giftInviteUrl(invite.code));
+      setCopied(`link-${invite.id}`);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      setError("Copy failed — select the link manually.");
+    }
+  }
+
   async function copyNote(invite: GiftInvite) {
     try {
       await navigator.clipboard.writeText(giftInviteNote(invite, museCode?.code));
@@ -130,12 +141,15 @@ export function GiftInvitesPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Gift invites — Starimg token lane (not launched)</CardTitle>
+        <CardTitle>Gift invites — Starimg token lane</CardTitle>
         <p className="text-sm text-muted-foreground">
-          Draft invites for named recipients: 1M or 10M Starimg tokens for builds in their Muse. The serving
+          Draft invites for named recipients: 1M or 10M Starimg tokens for builds in their Muse. Creating an
+          invite creates its temp page — the public /gift/&lt;code&gt; page carrying the inviter&apos;s own Muse
+          code, <strong>expiring 24 hours after creation</strong>. The serving
           sub-key is recorded by <strong>name + account only</strong> — a raw key value is never entered or stored
           here; it lives in the Starimg cabinet and is saved by the recipient&apos;s own Muse at handover. Nothing
-          on this panel sends or grants anything.
+          on this panel sends or grants anything. (Members can also create their own invites — theirs carry no
+          tokens or key assignment; token gifts stay operator-only here.)
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -216,7 +230,20 @@ export function GiftInvitesPanel() {
                   {inv.acceptedAt ? ` · Accepted ${new Date(inv.acceptedAt).toLocaleString("en-US")}` : ""}
                   {inv.notes ? ` · ${inv.notes}` : ""}
                 </p>
+                <p className="mt-1 text-muted-foreground">
+                  Temp page:{" "}
+                  <a className="underline" href={giftInviteUrl(inv.code)} target="_blank" rel="noreferrer">
+                    {giftInviteUrl(inv.code)}
+                  </a>{" "}
+                  ·{" "}
+                  {inv.expiresAt
+                    ? `expires in 24h — ${new Date(inv.expiresAt).toLocaleString("en-US")}`
+                    : "legacy invite — no expiry"}
+                </p>
                 <div className="mt-2 flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => copyLink(inv)}>
+                    {copied === `link-${inv.id}` ? "Copied" : "Copy temp-page link"}
+                  </Button>
                   <Button size="sm" variant="outline" onClick={() => copyNote(inv)}>
                     {copied === inv.id ? "Copied" : "Copy invite note"}
                   </Button>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSessionOperator } from "@/lib/site-gate";
-import { serializeGiftInvite, validateGiftInviteInput } from "@/lib/gift-invite-core";
+import { inviteExpiresAt, serializeGiftInvite, validateGiftInviteInput } from "@/lib/gift-invite-core";
 
 export const runtime = "nodejs";
 
@@ -36,11 +36,15 @@ export async function POST(req: NextRequest) {
   const validated = validateGiftInviteInput(body);
   if (!validated.ok) return NextResponse.json({ error: validated.error }, { status: 400 });
 
+  const now = new Date();
   const invite = await db.giftInvite.create({
     data: {
       code: `gift_${randomBytes(9).toString("hex")}`,
       ...validated.value,
       status: "draft",
+      // Temp page (Dave, 2026-12-03): the public /gift/<code> page
+      // expires 24 hours after creation.
+      expiresAt: inviteExpiresAt(now),
       createdById: operator.id,
     },
   });

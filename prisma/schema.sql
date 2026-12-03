@@ -339,6 +339,7 @@ CREATE TABLE "GiftInvite" (
     "notes" TEXT,
     "spaceSlug" TEXT,
     "acceptedAt" DATETIME,
+    "expiresAt" DATETIME,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL

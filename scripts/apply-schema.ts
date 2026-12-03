@@ -32,6 +32,8 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "GiftInvite", column: "spaceSlug", ddl: '"spaceSlug" TEXT' },
   // Gift invites record when the recipient accepted on /gift/<code> (Dave, 2026-12-02).
   { table: "GiftInvite", column: "acceptedAt", ddl: '"acceptedAt" DATETIME' },
+  // Gift invites carry a temp-page expiry, createdAt + 24h (Dave, 2026-12-03).
+  { table: "GiftInvite", column: "expiresAt", ddl: '"expiresAt" DATETIME' },
 ];
 
 const db = new Database(path, { create: true });

@@ -28,7 +28,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ code: 
     );
   }
 
-  const plan = planGiftInviteAccept(invite.status, invite.acceptedAt);
+  const plan = planGiftInviteAccept(invite.status, invite.acceptedAt, invite.expiresAt);
   if (!plan.ok) {
     return NextResponse.json({ error: plan.error }, { status: 409 });
   }
