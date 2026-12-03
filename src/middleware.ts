@@ -88,6 +88,12 @@ const PUBLIC_API_PREFIXES = [
   // to its Whop plan server-side), serves no member data (no GET), and
   // only stamps userId when a session happens to exist.
   "/api/closing-gift/intake",
+  // Vendor Quote Saver shop (2026-12-03): POST /api/vendor-quote/intake
+  // is the logged-out retail quote-request intake — anonymous by design,
+  // same class as /api/closing-gift/intake. The handler validates every
+  // field itself, serves no member data (no GET), and only stamps
+  // userId when a session happens to exist.
+  "/api/vendor-quote/intake",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
