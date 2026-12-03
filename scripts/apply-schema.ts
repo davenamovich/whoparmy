@@ -46,6 +46,16 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "VendorQuoteRequest", column: "handoffStatus", ddl: '"handoffStatus" TEXT' },
   { table: "VendorQuoteRequest", column: "handoffError", ddl: '"handoffError" TEXT' },
   { table: "VendorQuoteRequest", column: "handoffAttempts", ddl: '"handoffAttempts" INTEGER DEFAULT 0' },
+  // Closing Frame render delivery email (Dave, 2026-12-03): when a
+  // creation with an email reaches done, the render drain emails the
+  // painting to the visitor via Muse Mail — exactly once, ever.
+  // renderEmailedAt is the one-way marker; the claim lease keeps two
+  // drain runs from sending at once, and a claim that never completes
+  // reads as outcome-unknown (read the mail back, never re-send blind).
+  { table: "ClosingFrameCreation", column: "renderEmailedAt", ddl: '"renderEmailedAt" DATETIME' },
+  { table: "ClosingFrameCreation", column: "renderEmailError", ddl: '"renderEmailError" TEXT' },
+  { table: "ClosingFrameCreation", column: "renderEmailAttempts", ddl: '"renderEmailAttempts" INTEGER DEFAULT 0' },
+  { table: "ClosingFrameCreation", column: "renderEmailClaimedAt", ddl: '"renderEmailClaimedAt" DATETIME' },
 ];
 
 const db = new Database(path, { create: true });

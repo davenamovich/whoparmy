@@ -5,6 +5,11 @@ import {
   publicCreationView,
   sniffImageMime,
   SPACE_STYLE_BY_SITE_STYLE,
+  emailDeliveryClaimable,
+  emailSendOutcomeUnknown,
+  creationDownloadUrl,
+  EMAIL_CLAIM_LEASE_MS,
+  MAX_EMAIL_ATTEMPTS,
 } from "./closing-frame-creation.ts";
 
 const zillow = "https://www.zillow.com/homedetails/876-Old-Course-Ln-Cincinnati-OH-45245/71405530_zpid/";
@@ -92,6 +97,82 @@ describe("publicCreationView", () => {
     assert.equal(publicCreationView({ ...row, status: "exhausted", error: "blocked" }).stage, "failed");
     assert.equal("email" in done, false);
     assert.equal("accessToken" in done, false);
+  });
+});
+
+describe("emailDeliveryClaimable", () => {
+  const now = new Date("2026-12-03T18:00:00Z");
+  const done = {
+    status: "done",
+    email: "visitor@example.com",
+    renderEmailedAt: null,
+    renderEmailClaimedAt: null,
+    renderEmailAttempts: 0,
+  };
+
+  it("claims a done row with an email that was never emailed", () => {
+    assert.equal(emailDeliveryClaimable(done, now), true);
+  });
+
+  it("never claims a row without an email — nothing is attempted for it", () => {
+    assert.equal(emailDeliveryClaimable({ ...done, email: null }, now), false);
+  });
+
+  it("never claims a row that is not done, and never re-claims an emailed row", () => {
+    assert.equal(emailDeliveryClaimable({ ...done, status: "claimed" }, now), false);
+    assert.equal(emailDeliveryClaimable({ ...done, status: "received" }, now), false);
+    assert.equal(
+      emailDeliveryClaimable({ ...done, renderEmailedAt: new Date("2026-12-03T17:30:00Z") }, now),
+      false,
+    );
+  });
+
+  it("respects the live claim lease and the attempt cap", () => {
+    const justClaimed = new Date(now.getTime() - 60_000);
+    assert.equal(emailDeliveryClaimable({ ...done, renderEmailClaimedAt: justClaimed }, now), false);
+    const leaseExpired = new Date(now.getTime() - EMAIL_CLAIM_LEASE_MS - 1);
+    assert.equal(emailDeliveryClaimable({ ...done, renderEmailClaimedAt: leaseExpired }, now), true);
+    assert.equal(
+      emailDeliveryClaimable({ ...done, renderEmailAttempts: MAX_EMAIL_ATTEMPTS }, now),
+      false,
+    );
+  });
+});
+
+describe("emailSendOutcomeUnknown", () => {
+  const now = new Date("2026-12-03T18:00:00Z");
+  const done = {
+    status: "done",
+    email: "visitor@example.com",
+    renderEmailedAt: null,
+    renderEmailClaimedAt: null,
+    renderEmailAttempts: 0,
+  };
+
+  it("is false for a never-claimed row and for a row whose last attempt errored clean", () => {
+    assert.equal(emailSendOutcomeUnknown(done, now), false);
+    // An error completion clears the claim stamp, so attempts > 0
+    // with no stamp is a known failure — safe to send fresh.
+    assert.equal(emailSendOutcomeUnknown({ ...done, renderEmailAttempts: 2 }, now), false);
+  });
+
+  it("is true when an earlier claim's lease expired with no completion", () => {
+    const stale = new Date(now.getTime() - EMAIL_CLAIM_LEASE_MS - 1);
+    assert.equal(emailSendOutcomeUnknown({ ...done, renderEmailClaimedAt: stale }, now), true);
+  });
+
+  it("is false while the earlier claim's lease is still live (not claimable at all)", () => {
+    const live = new Date(now.getTime() - 60_000);
+    assert.equal(emailSendOutcomeUnknown({ ...done, renderEmailClaimedAt: live }, now), false);
+  });
+});
+
+describe("creationDownloadUrl", () => {
+  it("builds the token-gated download link the delivery email carries", () => {
+    assert.equal(
+      creationDownloadUrl("cmx123", "tok456"),
+      "https://www.plunderandriffle.com/api/closing-frame/creations/cmx123/download?token=tok456",
+    );
   });
 });
 

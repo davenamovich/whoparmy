@@ -620,6 +620,14 @@ model ClosingFrameCreation {
   error           String?
   attempts        Int       @default(0) // failure completions only; stage claims don't count
   claimedAt       DateTime? // drain lease stamp
+  // Delivery email (Dave, 2026-12-03): a done creation WITH an email
+  // gets its painting emailed once via Muse Mail. renderEmailedAt is
+  // the one-way marker — set exactly once, ever. The rest is the
+  // drain's claim lease + failure bookkeeping for that send.
+  renderEmailedAt      DateTime?
+  renderEmailError     String?
+  renderEmailAttempts  Int       @default(0)
+  renderEmailClaimedAt DateTime?
 
   @@index([createdAt])
   @@index([status])

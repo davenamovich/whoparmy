@@ -3,8 +3,11 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import {
   CLAIM_LEASE_MS,
+  EMAIL_CLAIM_LEASE_MS,
   MAX_CREATION_ATTEMPTS,
+  MAX_EMAIL_ATTEMPTS,
   MAX_PAINTING_BYTES,
+  creationDownloadUrl,
   sniffImageMime,
   type NormalizedRenderInput,
 } from "@/lib/closing-frame-creation";
@@ -256,4 +259,139 @@ export async function completeCreation(
     },
   });
   return { ok: true, alreadyDone: false, status };
+}
+
+/**
+ * ─── DELIVERY EMAIL — the painting goes to the visitor ───────────
+ *
+ * Dave, 2026-12-03: a visitor who submits an email with their
+ * render gets the finished painting emailed to them when it's
+ * done (Muse Mail sends it; the send itself lives on the Muse
+ * side, in the drain — this half is only the bookkeeping that
+ * makes it send-once, ever):
+ *
+ *   claimNextEmailDelivery() — atomically leases the oldest done
+ *     row that carries an email and has never been emailed. The
+ *     lease (renderEmailClaimedAt) keeps two drain runs from
+ *     sending at once. A row whose earlier lease expired without a
+ *     completion comes back with outcomeUnknown: true — the send
+ *     may already have happened, so the drain must read the mail
+ *     back and complete from what it finds, never re-send blind.
+ *     An optional rowId targets one specific row (operator use:
+ *     proofs and retries of a known creation).
+ *
+ *   completeEmailDelivery(rowId, { sent }) — sets renderEmailedAt,
+ *     the one-way marker. Guarded so the marker can only ever be
+ *     set once; completing an already-emailed row returns it as
+ *     alreadyEmailed and changes nothing.
+ *
+ *   completeEmailDelivery(rowId, { error, final? }) — the send
+ *     failed: the marker stays unset, the reason is recorded, the
+ *     lease clears, and the attempt counts toward the cap — the
+ *     drain retries on a later run. final: true (an operator's
+ *     deliberate no-send, e.g. a pre-feature TEST row) counts the
+ *     row straight to the cap so it is never claimed again, with
+ *     the reason on the row saying exactly why.
+ *
+ * Rows without an email are never eligible — nothing is attempted
+ * for them, ever. The waitlist is not a recipient source: only the
+ * email saved on the creation itself is ever used.
+ */
+
+export interface ClaimedEmailDelivery {
+  rowId: string;
+  email: string;
+  address: string | null;
+  style: string;
+  downloadUrl: string;
+  paintingSize: number | null;
+  outcomeUnknown: boolean;
+}
+
+export async function claimNextEmailDelivery(targetRowId?: string): Promise<ClaimedEmailDelivery | null> {
+  const leaseCutoff = new Date(Date.now() - EMAIL_CLAIM_LEASE_MS);
+  for (let scan = 0; scan < 5; scan++) {
+    const candidate = await db.closingFrameCreation.findFirst({
+      where: {
+        status: "done",
+        email: { not: null },
+        renderEmailedAt: null,
+        renderEmailAttempts: { lt: MAX_EMAIL_ATTEMPTS },
+        OR: [{ renderEmailClaimedAt: null }, { renderEmailClaimedAt: { lt: leaseCutoff } }],
+        ...(targetRowId ? { id: targetRowId } : {}),
+      },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true, email: true, address: true, style: true,
+        accessToken: true, paintingSize: true, renderEmailClaimedAt: true,
+      },
+    });
+    if (!candidate) return null;
+
+    // Atomic flip on the exact claim state read — only the caller
+    // that still sees it owns the send lease.
+    const flipped = await db.closingFrameCreation.updateMany({
+      where: {
+        id: candidate.id,
+        renderEmailedAt: null,
+        renderEmailClaimedAt: candidate.renderEmailClaimedAt,
+      },
+      data: { renderEmailClaimedAt: new Date() },
+    });
+    if (flipped.count !== 1) continue; // raced — rescan
+
+    return {
+      rowId: candidate.id,
+      email: candidate.email as string,
+      address: candidate.address,
+      style: candidate.style,
+      downloadUrl: creationDownloadUrl(candidate.id, candidate.accessToken),
+      paintingSize: candidate.paintingSize,
+      outcomeUnknown: candidate.renderEmailClaimedAt != null,
+    };
+  }
+  return null;
+}
+
+export type CompleteEmailOutcome =
+  | { kind: "sent" }
+  | { kind: "error"; error: string; final?: boolean };
+
+export type CompleteEmailResult =
+  | { ok: true; alreadyEmailed: boolean; emailed: boolean }
+  | { ok: false; reason: "not_found" };
+
+export async function completeEmailDelivery(
+  rowId: string,
+  outcome: CompleteEmailOutcome,
+): Promise<CompleteEmailResult> {
+  const row = await db.closingFrameCreation.findUnique({
+    where: { id: rowId },
+    select: { id: true, renderEmailedAt: true, renderEmailAttempts: true },
+  });
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.renderEmailedAt) {
+    // The marker is one-way: an emailed creation never changes.
+    return { ok: true, alreadyEmailed: true, emailed: true };
+  }
+
+  if (outcome.kind === "sent") {
+    const updated = await db.closingFrameCreation.updateMany({
+      where: { id: rowId, renderEmailedAt: null },
+      data: { renderEmailedAt: new Date(), renderEmailClaimedAt: null, renderEmailError: null },
+    });
+    if (updated.count !== 1) return { ok: true, alreadyEmailed: true, emailed: true };
+    return { ok: true, alreadyEmailed: false, emailed: true };
+  }
+
+  const attempts = outcome.final ? MAX_EMAIL_ATTEMPTS : row.renderEmailAttempts + 1;
+  await db.closingFrameCreation.update({
+    where: { id: rowId },
+    data: {
+      renderEmailAttempts: attempts,
+      renderEmailError: outcome.error.slice(0, 1000),
+      renderEmailClaimedAt: null,
+    },
+  });
+  return { ok: true, alreadyEmailed: false, emailed: false };
 }
