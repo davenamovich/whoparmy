@@ -11,10 +11,21 @@ body{padding-bottom:84px}
   <a href="/api/auth/whop?next=/bridge-code">Start free with Whop &rarr;</a>
 </div>
 <script>(function(){try{
-  var q=location.search||"";
-  if(!q) return;
-  var as=document.querySelectorAll('a[href="/closinggift"],a[href^="/closinggift#"],a[href="/bridge-code"],a[href^="/api/auth/whop"]');
-  for(var i=0;i<as.length;i++){var el=as[i],h=el.getAttribute("href");
-    if(h.indexOf("?")===-1){el.setAttribute("href",h+q);} }
+  // The nav is hydrated by the app after this file loads, so rewriting hrefs here
+  // gets overwritten. Intercept the click instead — that survives hydration.
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a"):null; if(!a) return;
+    var href=a.getAttribute("href")||"";
+    var base=null;
+    if(href==="#gift"||href.indexOf("#gift")===0) base="/closinggift";        // frame orders are closed → waitlist
+    else if(href.indexOf("/closinggift")===0) base=href;
+    else if(href==="/bridge-code"||href.indexOf("/api/auth/whop")===0) base=href;
+    if(!base) return;
+    var q=location.search||"";
+    if(!q) return;
+    if(base.indexOf("?")!==-1) return;
+    e.preventDefault();
+    location.href=base+q;
+  },true);
 }catch(e){}})();</script>
 </body></html>
