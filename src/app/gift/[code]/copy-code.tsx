@@ -23,7 +23,6 @@ export function CopyCodeChip({ code }: { code: string }) {
     <button
       type="button"
       onClick={copy}
-      aria-label="Copy the Muse invite code"
       className="rounded-md border border-input bg-background px-4 py-3 font-mono text-2xl font-bold tracking-widest hover:bg-muted"
     >
       {code} · <span className="font-sans text-sm font-semibold">{copied ? "Copied" : "Click to copy"}</span>

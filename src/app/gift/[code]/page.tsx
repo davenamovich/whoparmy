@@ -204,7 +204,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
       {/* ── HERO ─────────────────────────────────────────── */}
-      <section aria-label="Your invite" className="rounded-[10px] bg-[#101418] p-6 text-[#F6F7F9] sm:p-8">
+      <section aria-label="Your invite" className="rounded-[10px] border border-[#262D33] bg-[#101418] p-6 text-[#F6F7F9] sm:p-8">
         {inviterName && <p className="text-sm text-[#A7B0B8]">Invited by {inviterName}</p>}
         <p className="mt-2">
           <span className="inline-block rounded-full bg-[#E8A33D] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#101418]">
@@ -246,9 +246,9 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
           <h2 className="font-display text-xl font-bold tracking-tight">What you get</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {tiles.map((t) => (
-              <div key={t.title} className="rounded-[10px] border bg-white p-4">
+              <div key={t.title} className="rounded-[10px] border border-[#262D33] bg-[#171D23] p-4">
                 <p className="font-display text-base font-bold leading-snug">{t.title}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#A7B0B8]">{t.body}</p>
               </div>
             ))}
           </div>
@@ -274,7 +274,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
         <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
           {costItems.map((item) => (
             <li key={item} className="flex items-start gap-2 text-sm font-medium">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#147D7A]" aria-hidden="true" />
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4FBFB8]" aria-hidden="true" />
               <span>{item}</span>
             </li>
           ))}
@@ -298,13 +298,13 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
                 Download the app (publisher: Meta Platforms, Inc.) or open it on a computer, and create your account.
               </p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-                <a className="text-[#147D7A] underline-offset-2 hover:underline" href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
+                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
                   App Store
                 </a>
-                <a className="text-[#147D7A] underline-offset-2 hover:underline" href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
+                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
                   Google Play
                 </a>
-                <a className="text-[#147D7A] underline-offset-2 hover:underline" href="https://muse.ai" target="_blank" rel="noreferrer">
+                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href="https://muse.ai" target="_blank" rel="noreferrer">
                   muse.ai
                 </a>
               </p>
