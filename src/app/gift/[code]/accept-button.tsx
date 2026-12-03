@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import styles from "./gift-warm.module.css";
 
 /**
  * The ONE primary action on the gift page: POST the accept (which
@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
  * own Muse. An already-accepted invite shows the same Muse door
  * (the accept POST is idempotent, so re-clicking never harms the
  * record).
+ *
+ * Re-skinned 2026-12-03 (15:22 ET) as the app-store row button in the
+ * trifecta warm design. Behaviour unchanged.
  */
 export function AcceptButton({ code, alreadyAccepted }: { code: string; alreadyAccepted: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -37,13 +40,13 @@ export function AcceptButton({ code, alreadyAccepted }: { code: string; alreadyA
   }
 
   return (
-    <div className="space-y-2">
-      <Button size="lg" onClick={accept} disabled={busy} className="w-full sm:w-auto">
-        {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : null}
+    <>
+      <button type="button" onClick={accept} disabled={busy} className={styles.btnPrimary}>
+        {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : null}
         {alreadyAccepted ? "Open Muse & continue" : "Accept & open Muse"}
-        <ArrowRight className="h-4 w-4 ml-1.5" />
-      </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-    </div>
+        <ArrowRight size={17} aria-hidden="true" />
+      </button>
+      {error && <p className={styles.errorText}>{error}</p>}
+    </>
   );
 }

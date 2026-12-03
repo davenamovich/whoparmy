@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./gift-warm.module.css";
 
 /**
- * The inviter's own Muse invite code as a large click-to-copy chip —
- * the same visual language as the /build Step-0 card. The code itself
- * is resolved server-side from the inviter's own engine record (never
- * hardcoded); this component only renders + copies what it is given.
+ * The inviter's own Muse invite code as a large click-to-copy chip.
+ * The code itself is resolved server-side from the inviter's own
+ * engine record (never hardcoded); this component only renders +
+ * copies what it is given. Re-skinned 2026-12-03 to the trifecta
+ * warm design (gift-warm.module.css) — behaviour unchanged.
  */
 export function CopyCodeChip({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
@@ -20,12 +22,8 @@ export function CopyCodeChip({ code }: { code: string }) {
     }
   }
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="rounded-md border border-input bg-background px-4 py-3 font-mono text-2xl font-bold tracking-widest hover:bg-muted"
-    >
-      {code} · <span className="font-sans text-sm font-semibold">{copied ? "Copied" : "Click to copy"}</span>
+    <button type="button" onClick={copy} className={styles.chip}>
+      {code} · <span className={styles.chipState}>{copied ? "Copied" : "Tap to copy"}</span>
     </button>
   );
 }

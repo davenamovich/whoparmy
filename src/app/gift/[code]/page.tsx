@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, ClipboardCopy, Download, Gift, MousePointerClick } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   isGiftInviteShowable,
@@ -11,6 +11,7 @@ import { buildConnectPrompt } from "@/lib/connect-prompt";
 import { AcceptButton } from "./accept-button";
 import { CopyCodeChip } from "./copy-code";
 import { CopyPromptBlock } from "./copy-prompt";
+import styles from "./gift-warm.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -48,22 +49,35 @@ export const dynamic = "force-dynamic";
  * page never claims a purchase happened.
  *
  * ─── PAGE REDO — NO WALL OF TEXT (Dave, 2026-12-03 14:18 ET) ─────
- * The old page rendered three long Step sections and dumped the
- * ENTIRE connect prompt in a visible code block. The redo is one
- * screen of scanning: hero (inviter + Space value prop + FREE) →
- * max-3 value tiles from the Space's catalog facts → the earn hook
- * (TYE) → a cost-clarity strip → exactly 3 one-line steps. The
+ * Hero → max-3 value tiles from the Space's catalog facts → the earn
+ * hook (TYE) → a cost-clarity strip → exactly 3 one-line steps. The
  * prompt NEVER renders as page body — it lives behind the copy
- * button (collapsed <details> at most, in copy-prompt.tsx). The
- * accept button stays the single obvious next tap. The hero carries
- * a video slot: when an invite gains a personalized video it takes
- * the hero spot; with no video the page is complete without one.
+ * button (collapsed <details> at most, in copy-prompt.tsx).
  * Cost honesty (Dave, 2026-12-03 13:59 ET): wholesale is claimed
  * ONLY where it applies (thank-you sends, on the member's own
  * account); retail unlocks are priced as listed, never "wholesale".
+ *
+ * ─── RE-SKIN — TRIFECTA WARM + APP-STORE ROWS (2026-12-03 15:22) ─
+ * Dave rejected the redo's dark Ink app style: this page must MATCH
+ * /realtors + /thankyouengine (warm editorial: image-led hero, big
+ * Cormorant display headlines with italic accents, numbered
+ * sections, short declarative lines — tokens in gift-warm.module.css,
+ * copied from the trifecta stylesheet). People don't read: the 3
+ * steps are now APP-STORE ROWS (icon tile + title + one line + one
+ * big button each; one click copies the prompt). Semantics, copy
+ * facts, the vendor scrub, the video slot, the accept flow and the
+ * dead-end are exactly as the 14:18 redo left them.
+ * HERO IMAGES are per Space and TRADE-NEUTRAL (Dave, 2026-12-03
+ * 15:31 ET): TYE uses the /thankyouengine card-on-a-shop-counter
+ * photo — never a house/listing/painting (TYE is not realtor-only);
+ * Studios uses a real still from Super Muse Episode 1 (a florist
+ * in her shop — a working business, not a product screen).
  */
 
 const DEAD_END = "This invite isn't active — ask the person who sent it for a fresh one.";
+
+const FONT_LINK =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap";
 
 interface ValueTile {
   title: string;
@@ -83,6 +97,28 @@ function publicPitch(pitch: string): string {
     .replace(/\s{2,}/g, " ")
     .trim();
 }
+
+/** First sentence of a scrubbed pitch — the hero gets ONE line. */
+function firstSentence(text: string): string {
+  const m = text.match(/^[^.!?]+[.!?]/);
+  return (m ? m[0] : text).trim();
+}
+
+/**
+ * Per-Space hero art (real photos/stills already on the site — never
+ * a generated lookalike of a product screen, never house imagery for
+ * TYE). Null = the plain deep-green hero.
+ */
+const SPACE_HERO: Record<string, { src: string; alt: string }> = {
+  "thank-you-engine": {
+    src: "/thankyouengine/card-hero.jpg",
+    alt: "A handwritten-style thank-you card standing on a wooden shop counter beside its envelope, a stack of blank cards, and a pen, in warm window light",
+  },
+  "super-muse-studios": {
+    src: "/super-muse-studios/ep1-poster.jpg",
+    alt: "Still from Super Muse Episode 1: a florist in her flower shop, looking over a counter piled with orders",
+  },
+};
 
 /**
  * "What you get" tiles — max 3, every line grounded in the selected
@@ -128,10 +164,15 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
 
   if (!invite || !isGiftInviteShowable(invite.status, invite.expiresAt)) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16">
-        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Plunder &amp; Riffle gift invite</p>
-        <h1 className="mt-3 font-display text-3xl font-black tracking-tight">That link isn&apos;t live.</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">{DEAD_END}</p>
+      <main className={styles.page}>
+        <link rel="stylesheet" href={FONT_LINK} />
+        <div className={`${styles.width} ${styles.deadWrap}`}>
+          <p className={styles.eyebrowDark}>Plunder &amp; Riffle — gift invite</p>
+          <h1 className={styles.deadTitle}>
+            That link <em>isn&apos;t live.</em>
+          </h1>
+          <p className={styles.deadBody}>{DEAD_END}</p>
+        </div>
       </main>
     );
   }
@@ -191,6 +232,17 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // complete without a player (no empty/broken player ever renders).
   const heroVideoUrl: string | null = null;
 
+  const hero = space ? SPACE_HERO[space.slug] : undefined;
+  // ONE line under the headline: the Space's outcome where one is
+  // catalogued, else the first sentence of its scrubbed pitch.
+  const heroLine = space
+    ? outcome
+      ? `${outcome.charAt(0).toUpperCase() + outcome.slice(1)}.`
+      : space.pitch
+        ? firstSentence(publicPitch(space.pitch))
+        : null
+    : null;
+
   const costItems: string[] = [
     "Free to sign up",
     "Runs on a free Muse plan",
@@ -202,176 +254,187 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   ];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <section aria-label="Your invite" className="rounded-[10px] border border-[#262D33] bg-[#101418] p-6 text-[#F6F7F9] sm:p-8">
-        {inviterName && <p className="text-sm text-[#A7B0B8]">Invited by {inviterName}</p>}
-        <p className="mt-2">
-          <span className="inline-block rounded-full bg-[#E8A33D] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#101418]">
-            Free
-          </span>
-        </p>
-        {spaceName ? (
-          <>
-            <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-              Your free {spaceName} invite{outcome ? <> — get {outcome}</> : ""}.
+    <main className={styles.page}>
+      <link rel="stylesheet" href={FONT_LINK} />
+
+      {/* ── HERO — image-led, trifecta pattern ─────────────────── */}
+      <section aria-label="Your invite" className={styles.hero}>
+        {hero && !heroVideoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={styles.heroMedia} src={hero.src} alt={hero.alt} fetchPriority="high" />
+        )}
+        <div className={styles.heroShade} aria-hidden="true" />
+        <div className={`${styles.width} ${styles.heroContent}`}>
+          <p className={styles.eyebrow}>
+            Plunder &amp; Riffle gift invite{inviterName ? <> — invited by {inviterName}</> : ""}
+          </p>
+          {spaceName ? (
+            <>
+              <h1 className={styles.h1}>{spaceName}</h1>
+              {heroLine && <p className={styles.heroLine}>{heroLine}</p>}
+            </>
+          ) : hasTokens ? (
+            <h1 className={styles.h1}>
+              You&apos;ve got <em>{tokens} tokens</em> for your Muse.
             </h1>
-            {space?.pitch && <p className="mt-3 max-w-prose text-base leading-relaxed text-[#A7B0B8]">{publicPitch(space.pitch)}</p>}
-          </>
-        ) : hasTokens ? (
-          <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-            You&apos;ve got {tokens} Starimg tokens for builds in your Muse.
-          </h1>
-        ) : (
-          <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-            You&apos;ve been invited — your own Muse will set everything up with you.
-          </h1>
-        )}
-        {hasTokens && spaceName && (
-          <p className="mt-3 text-sm leading-relaxed text-[#A7B0B8]">
-            Plus {tokens} Starimg tokens included to run this Space — your Muse uses them sparingly, and your key is
-            saved securely at handover, never shared in chat.
+          ) : (
+            <>
+              <h1 className={styles.h1}>
+                You&apos;ve been <em>invited.</em>
+              </h1>
+              <p className={styles.heroLine}>Your own Muse will set everything up with you.</p>
+            </>
+          )}
+          <p>
+            <span className={styles.freeTag}>Free — this invite covers it</span>
           </p>
-        )}
-        {heroVideoUrl && (
-          <video className="mt-5 w-full rounded-[10px]" controls preload="metadata" src={heroVideoUrl}>
-            Your browser does not support the video tag.
-          </video>
-        )}
+          {hasTokens && spaceName && (
+            <p className={styles.heroNote}>
+              <Gift size={15} aria-hidden="true" />
+              Plus {tokens} Starimg tokens included to run this Space — your key is saved securely at handover,
+              never shared in chat.
+            </p>
+          )}
+          {heroVideoUrl && (
+            <video className={styles.heroVideo} controls preload="metadata" src={heroVideoUrl}>
+              Your browser does not support the video tag.
+            </video>
+          )}
+        </div>
       </section>
 
-      {/* ── WHAT YOU GET ─────────────────────────────────── */}
-      {tiles && (
-        <section aria-label="What you get" className="mt-8">
-          <h2 className="font-display text-xl font-bold tracking-tight">What you get</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {tiles.map((t) => (
-              <div key={t.title} className="rounded-[10px] border border-[#262D33] bg-[#171D23] p-4">
-                <p className="font-display text-base font-bold leading-snug">{t.title}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#A7B0B8]">{t.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── EARN HOOK (Thank You Engine invites) ─────────── */}
-      {isTye && (
-        <section
-          aria-label="Earn free thank-yous"
-          className="mt-6 rounded-[10px] border border-[#E8A33D] bg-[#E8A33D]/10 p-4"
-        >
-          <p className="text-base leading-relaxed">
-            <strong>Your Muse might even earn you some free thank-yous.</strong> When people you invite start
-            sending, referral credit can cover your own sends. No promises and no amounts — just a nice surprise
-            when it happens.
-          </p>
-        </section>
-      )}
-
-      {/* ── COST CLARITY ─────────────────────────────────── */}
-      <section aria-label="What it costs" className="mt-6 rounded-[10px] border p-4">
-        <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+      {/* ── COST FACTS — the trifecta benefits strip ───────────── */}
+      <section aria-label="What it costs" className={styles.benefits}>
+        <div className={`${styles.width} ${styles.benefitInner}`}>
           {costItems.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm font-medium">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4FBFB8]" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
+            <p key={item} className={styles.benefit}>
+              <Check size={18} strokeWidth={1.5} aria-hidden="true" />
+              {item}
+            </p>
           ))}
-        </ul>
+        </div>
       </section>
 
-      {/* ── HOW IT WORKS — 3 one-line steps ──────────────── */}
-      <section aria-label="How it works" className="mt-8">
-        <h2 className="font-display text-xl font-bold tracking-tight">How it works</h2>
-        <ol className="mt-4 space-y-6">
-          <li className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
-            >
-              1
-            </span>
-            <div>
-              <p className="font-semibold">Get Muse — it&apos;s free.</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Download the app (publisher: Meta Platforms, Inc.) or open it on a computer, and create your account.
-              </p>
-              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
-                  App Store
-                </a>
-                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
-                  Google Play
-                </a>
-                <a className="text-[#4FBFB8] underline-offset-2 hover:underline" href="https://muse.ai" target="_blank" rel="noreferrer">
-                  muse.ai
-                </a>
-              </p>
+      <div className={styles.width}>
+        {/* ── WHAT YOU GET — numbered feature cards ────────────── */}
+        {tiles && (
+          <section aria-label="What you get" className={styles.section}>
+            <p className={styles.eyebrowDark}>What you get</p>
+            <h2 className={styles.secTitle}>
+              Three things, <em>plainly.</em>
+            </h2>
+            <div className={styles.cards}>
+              {tiles.map((t, i) => (
+                <div key={t.title} className={styles.card}>
+                  <p className={styles.cardNum}>{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className={styles.cardTitle}>{t.title}</h3>
+                  <p className={styles.cardBody}>{t.body}</p>
+                </div>
+              ))}
             </div>
-          </li>
-          <li className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
-            >
-              2
-            </span>
-            <div>
-              <p className="font-semibold">Copy your setup prompt.</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                One tap copies it — paste it into your Muse and it does the connecting for you.
-              </p>
-              <div className="mt-3">
+          </section>
+        )}
+
+        {/* ── EARN HOOK (Thank You Engine invites) ─────────────── */}
+        {isTye && (
+          <section aria-label="Earn free thank-yous" className={styles.earn}>
+            <h2 className={styles.earnTitle}>Your Muse might even earn you some free thank-yous.</h2>
+            <p className={styles.earnBody}>
+              When people you invite start sending, referral credit can cover your own sends. No promises and no
+              amounts — just a nice surprise when it happens.
+            </p>
+          </section>
+        )}
+
+        {/* ── START — 3 app-store rows, one tap each ───────────── */}
+        <section aria-label="How it works" className={styles.section}>
+          <p className={styles.eyebrowDark}>How it works</p>
+          <h2 className={styles.secTitle}>
+            Three taps. <em>That&apos;s it.</em>
+          </h2>
+          <div className={styles.rows}>
+            {/* Row 1 — Get Muse */}
+            <div className={styles.row}>
+              <span className={styles.iconTile} aria-hidden="true">
+                <Download size={26} strokeWidth={1.6} />
+              </span>
+              <div className={styles.rowText}>
+                <h3 className={styles.rowTitle}>Get Muse</h3>
+                <p className={styles.rowLine}>Free — download the app (publisher: Meta Platforms, Inc.) and sign up.</p>
+                <p className={styles.smallLinks}>
+                  Also on{" "}
+                  <a href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
+                    Google Play
+                  </a>{" "}
+                  ·{" "}
+                  <a href="https://muse.ai" target="_blank" rel="noreferrer">
+                    muse.ai
+                  </a>
+                </p>
+              </div>
+              <div className={styles.rowAction}>
+                <a className={styles.btnPrimary} href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
+                  Get the app
+                </a>
+              </div>
+            </div>
+
+            {/* Row 2 — Copy your prompt (one click) */}
+            <div className={styles.row}>
+              <span className={styles.iconTile} aria-hidden="true">
+                <ClipboardCopy size={26} strokeWidth={1.6} />
+              </span>
+              <div className={styles.rowText}>
+                <h3 className={styles.rowTitle}>Copy your prompt</h3>
+                <p className={styles.rowLine}>One tap copies it — paste it into Muse and it connects for you.</p>
+                {inviterCode.code ? (
+                  <>
+                    <CopyCodeChip code={inviterCode.code} />
+                    <p className={styles.rowLine}>
+                      {inviterName ? `${inviterName}'s` : "Your inviter's"} code — enter it{" "}
+                      <strong>the same day you sign up</strong> (Settings → Redeem token; codes work within 48
+                      hours).
+                    </p>
+                  </>
+                ) : (
+                  <p className={styles.rowLine}>
+                    Also enter the Muse code that came with this invite <strong>the same day you sign up</strong>{" "}
+                    (Settings → Redeem token; codes work within 48 hours).
+                  </p>
+                )}
+              </div>
+              <div className={styles.rowAction}>
                 <CopyPromptBlock prompt={doingPrompt} />
               </div>
-              {inviterCode.code ? (
-                <div className="mt-4">
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    Also enter {inviterName ? `${inviterName}'s` : "your inviter's"} Muse code{" "}
-                    <strong>the same day you sign up</strong> (Muse app: Settings → Redeem token; codes only work
-                    within 48 hours of signing up):
-                  </p>
-                  <div className="mt-2">
-                    <CopyCodeChip code={inviterCode.code} />
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  Also enter the Muse code that came with this invite <strong>the same day you sign up</strong>{" "}
-                  (Muse app: Settings → Redeem token; codes only work within 48 hours of signing up).
-                </p>
-              )}
             </div>
-          </li>
-          <li className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
-            >
-              3
-            </span>
-            <div>
-              <p className="font-semibold">Tap the button — Muse does the rest.</p>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Muse connects, confirms your {spaceName ? `${spaceName} access` : "access"} live, and onboards you
-                one step at a time.
-                {invite.destinationPath && <> Then it takes you to the page this invite points to.</>}
-              </p>
-              <div className="mt-3">
+
+            {/* Row 3 — Accept */}
+            <div className={styles.row}>
+              <span className={styles.iconTile} aria-hidden="true">
+                <MousePointerClick size={26} strokeWidth={1.6} />
+              </span>
+              <div className={styles.rowText}>
+                <h3 className={styles.rowTitle}>Accept &amp; start</h3>
+                <p className={styles.rowLine}>
+                  Muse confirms your {spaceName ? `${spaceName} access` : "access"} live, then walks you in — one
+                  step at a time.
+                  {invite.destinationPath && <> Then it takes you to the page this invite points to.</>}
+                </p>
+                {alreadyAccepted && (
+                  <p className={styles.acceptedNote}>
+                    You&apos;ve already accepted this invite — continue into onboarding any time.
+                  </p>
+                )}
+              </div>
+              <div className={styles.rowAction}>
                 <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
               </div>
-              {alreadyAccepted && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  You&apos;ve already accepted this invite — continue into onboarding any time.
-                </p>
-              )}
             </div>
-          </li>
-        </ol>
-      </section>
+          </div>
+        </section>
 
-      {expiryLine && <p className="mt-10 text-xs text-muted-foreground">{expiryLine}</p>}
+        {expiryLine && <p className={styles.expiry}>{expiryLine}</p>}
+      </div>
     </main>
   );
 }
