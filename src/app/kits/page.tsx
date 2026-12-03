@@ -52,7 +52,8 @@ const CSS = `
 .kits-store .card .spacer{flex:1}
 .kits-store .btn{display:inline-block;background:var(--amber);color:var(--ink);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 20px;margin-top:16px;align-self:flex-start}
 .kits-store .note{font-size:14px;color:var(--steel);margin-top:16px}
-.kits-store .detail{font-size:14px;margin-top:12px}
+.kits-store .detail{font-size:14px;margin-top:4px}
+.kits-store .detail a{display:inline-flex;align-items:center;min-height:32px;padding:6px 12px 6px 0}
 .kits-store ol.steps li{margin-bottom:16px}
 .kits-store footer{background:var(--ink);color:var(--steel-on-dark);padding:32px 0}
 .kits-store footer a{color:var(--amber)}
