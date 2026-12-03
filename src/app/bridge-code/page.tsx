@@ -63,9 +63,17 @@ export default function BridgeCodePage() {
   }, []);
 
   // Keep the attribution a member arrived with — ?ref=CODE or ?a=<username>.
+  // The URL only carries it on the FIRST page; the Whop round trip lands us back
+  // here with a bare URL, so the stashed copy (wa_ref) is what actually survives.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref") || params.get("a");
+    let stashed: string | null = null;
+    try {
+      stashed = window.localStorage.getItem("wa_ref");
+    } catch {
+      stashed = null;
+    }
+    const ref = params.get("ref") || params.get("a") || stashed;
     if (!ref) return;
     void fetch("/api/referrals", {
       method: "POST",
