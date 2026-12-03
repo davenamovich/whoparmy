@@ -1,0 +1,68 @@
+/* Dark workshop theme: near-black surfaces, one amber accent, mono labels.
+   This board is dark by design in both system modes. */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #141416;
+  --surface-alt: #1a1a1d;
+  --text: #ece7e0;
+  --dim: #a8a29e;
+  --faint: #6f6a63;
+  --border: #26262a;
+  --accent: #f0a832;
+  --accent-dim: #8a6420;
+  --green: #4ade80;
+  --red: #f87171;
+  --radius: 6px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0d;
+    --surface: #141416;
+    --surface-alt: #1a1a1d;
+    --text: #ece7e0;
+    --dim: #a8a29e;
+    --faint: #6f6a63;
+    --border: #26262a;
+    --accent: #f0a832;
+    --accent-dim: #8a6420;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}

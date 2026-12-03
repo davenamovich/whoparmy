@@ -1,0 +1,252 @@
+{
+  "repo": "git-search-kit",
+  "version": "1.0.0",
+  "generated": "2026-12-03T21:07:38Z",
+  "note": "sha256 + byte size for every content file in this kit, generated from disk and re-verified against disk. MANIFEST.json itself is excluded. A copy that does not match this manifest does not ship.",
+  "files": {
+    "BUILD-PROMPT.md": {
+      "sha256": "3128778be0514e7cc5e72607a0901d0d1e9c0e08536622c4caf5287c80903885",
+      "bytes": 14077
+    },
+    "INERT-TEST.md": {
+      "sha256": "295fbe3191d126c85418c464aa8355f671a88a87a482c95ed100a84ce743297f",
+      "bytes": 5012
+    },
+    "KEYS.md": {
+      "sha256": "c0b973d78985ca3c4fea183273c9881a6610f27505b84be836c1642e2550313d",
+      "bytes": 1985
+    },
+    "ONBOARDING-AUDIT.md": {
+      "sha256": "e9f6104668c1951f4be69c83a743a9800fe66a3b9a0c3ee9e85a65763df1ec21",
+      "bytes": 3779
+    },
+    "README.md": {
+      "sha256": "ddffffd0994eef83feecd194b298234fa8413e312c84fa0afda3f74755e93e72",
+      "bytes": 9786
+    },
+    "SPEC.md": {
+      "sha256": "0f035ccf2eb1a6cd5105f39711dd9d1c093c6a1fd185699fa2a84f272116d1a1",
+      "bytes": 12060
+    },
+    "VERSION": {
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+      "bytes": 6
+    },
+    "contracts/ACTIONS.md": {
+      "sha256": "475189249140ba875b336372cf5eeb74e62274626db21659976814662a228eec",
+      "bytes": 34193
+    },
+    "contracts/lanes/REPLICATE-LANE.md": {
+      "sha256": "76d2948e7a1373475a4ef4f2238cff909f6f7606657375dd258531a3d5960554",
+      "bytes": 8510
+    },
+    "contracts/lanes/REVIEWER.md": {
+      "sha256": "8bbc0975f813c0a6e3d096a358436ff3ab11287ff281d5cec0d6f636e2057e21",
+      "bytes": 836
+    },
+    "contracts/lanes/SEND-TO-MUSE-LANE.md": {
+      "sha256": "80ab933882721e217530cc2253e30ebbf3c0e19c98eb74634a91e9b174a8aacf",
+      "bytes": 5429
+    },
+    "contracts/lanes/SPACE-POTENTIAL-LANE.md": {
+      "sha256": "6c8a260c774d524b8cc7d9a2010a3ec69376768d45c8b80090a77181db094d2b",
+      "bytes": 6079
+    },
+    "contracts/lanes/X-SEARCH-LANE.md": {
+      "sha256": "b124f776ff6cdc21459c6caf3453b15daf68a3c33461f1a364537560caee5764",
+      "bytes": 5530
+    },
+    "contracts/lanes/reviewer-brief.md": {
+      "sha256": "737477ddcca99ab642a60ddf96b5b27fc706b009396fd6e5de64e95fd0b72645",
+      "bytes": 1802
+    },
+    "fixtures/repo-not-found.json": {
+      "sha256": "0b4e7103bc33702fd5b144822220a3cc532041d394dc6884bd1af9b72e9ec117",
+      "bytes": 532
+    },
+    "fixtures/repo-query-otari.json": {
+      "sha256": "18fbccd994239ba37d827cd0bd0465b7f22d95e0e5c71244ea85ad4bbf7ee171",
+      "bytes": 1045
+    },
+    "fixtures/x-post-verified.json": {
+      "sha256": "1a08ece1580d7818802e8f6e31b6678402db055e155cb66b00d1575d8c1583da",
+      "bytes": 1465
+    },
+    "screenshots/SCREENSHOTS-PENDING.md": {
+      "sha256": "717322fa89d914e38b49e63d78f1654a87f6bda2245579414ea5e75baae02237",
+      "bytes": 816
+    },
+    "skills/design-engine/SKILL.md": {
+      "sha256": "84704d10f165554f0a46ae5a460a0726a482b2588410ef6f8a6cb99ebb6f1070",
+      "bytes": 3912
+    },
+    "skills/fxtwitter_post_reader/SKILL.md": {
+      "sha256": "d93f991fa1aae1268c686e517053168b4d24e2427b5b246155f5e73e5ae7de0f",
+      "bytes": 2734
+    },
+    "skills/fxtwitter_post_reader/skill.yaml": {
+      "sha256": "cbec8aa757a57acf576e27f9e34c7bd427603201b1d8048a59c610e10ca74e2d",
+      "bytes": 296
+    },
+    "skills/gpt-researcher/SKILL.md": {
+      "sha256": "62e86919d6918b498959526a50025b2ab226d17b857661614b1c02a99e5007df",
+      "bytes": 6063
+    },
+    "skills/grok_x_search/SKILL.md": {
+      "sha256": "5619311ad2ff56e2263b267c093d59a2d24757009fe0acd56cd366c90bece91f",
+      "bytes": 1932
+    },
+    "skills/grok_x_search/skill.yaml": {
+      "sha256": "107a925fec19c154d3c9fde038e273653ddd274e16ac17c0dea7bd3affd83ff2",
+      "bytes": 310
+    },
+    "skills/ninety-nine-nine/SKILL.md": {
+      "sha256": "4c7a0e9c01bdf6351eed1b1eb181257510711cedc322fcdc5aafbcaaae4c8e25",
+      "bytes": 10877
+    },
+    "skills/replicate-space/SKILL.md": {
+      "sha256": "809c45423d2d82180e483824ec4ce3f938f7edd13ea9876f88602e5ce8375ab5",
+      "bytes": 12370
+    },
+    "skills/replicate-space/skill.yaml": {
+      "sha256": "ee1d4f4eca74ef6c3a0faf12d9203e8a09e7644fc8b366b6857348b738f3ba79",
+      "bytes": 282
+    },
+    "skills/taste-finish-gate/SKILL.md": {
+      "sha256": "d00bc20b9dfa5d6362bc95a6d05e5bea1f2bd685fc536397d46eb39d050cd0b2",
+      "bytes": 7146
+    },
+    "skills/taste-finish-gate/skill.yaml": {
+      "sha256": "3b693de8f68cbd20ccd86901115846295338e2f76f39a52073deef7ca1073a76",
+      "bytes": 424
+    },
+    "source/bun.lock": {
+      "sha256": "90ed301227e5cb3d08ce34e218eefe97eb97e08a2c7a9afd5f798633cd2316af",
+      "bytes": 19190
+    },
+    "source/bunfig.toml": {
+      "sha256": "77c99038fe2cbbdb274e3b324fc20cd0a02a3d3c1db2674d8703e0d2c8b7145e",
+      "bytes": 497
+    },
+    "source/client/build.mjs": {
+      "sha256": "e828666e5d505cbc481c7ddddd0d16000832fc26faf4177f3e312db2fdf1c4cc",
+      "bytes": 361
+    },
+    "source/client/index.html": {
+      "sha256": "a9fce493dd53ae1f0d03177d60df31c5357642ad5f39f8746025e22a6d91cfa3",
+      "bytes": 638
+    },
+    "source/client/src/App.tsx": {
+      "sha256": "71b3c2cbb1c3f710792756bbd06a6bc6af2c647851490f28227b300f9703d50b",
+      "bytes": 186800
+    },
+    "source/client/src/api.ts": {
+      "sha256": "b37eff4d0ae161ae983d7fe49eab48f352dd64b832deb93d6298d7e689885f69",
+      "bytes": 935
+    },
+    "source/client/src/globals.d.ts": {
+      "sha256": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
+      "bytes": 24
+    },
+    "source/client/src/main.tsx": {
+      "sha256": "300d8cb852036ce595743f0941fe91a34f16714730d40718ff6712e6d9253b2a",
+      "bytes": 1151
+    },
+    "source/client/src/theme.css": {
+      "sha256": "fa8933353375d713f04b4934eed6354e437e66eb23f42c15e042518ff4cb5294",
+      "bytes": 1707
+    },
+    "source/client/tsconfig.json": {
+      "sha256": "d9cc6609a832013b9cdb0d81c0c997a426e20b94c93fee3fa1472916bb42c971",
+      "bytes": 430
+    },
+    "source/package.json": {
+      "sha256": "f6be4f33d9bbb0edc1b928ca534c53188af1257253ebe3ca2b750bcc7fcdaff7",
+      "bytes": 944
+    },
+    "source/server/src/actions.ts": {
+      "sha256": "93680c2c09fb71b41b09dfd2aa96edea7e679c3c655d8a2017b479570adf9cc7",
+      "bytes": 242026
+    },
+    "source/server/src/replication.ts": {
+      "sha256": "f89f112fe497524b44e86d0877fbcc09630f5c5e079e69de5e3d180e212a6854",
+      "bytes": 19200
+    },
+    "source/server/src/schema.ts": {
+      "sha256": "a38fa290a265098560723eab0a66fe9b38c5ebd8e905491e7183c83cd22005dc",
+      "bytes": 26278
+    },
+    "source/server/tsconfig.json": {
+      "sha256": "5698f6c130a85287640ab69e8ea859d49aba21266333a68494afc52e92c335a5",
+      "bytes": 343
+    },
+    "source/space.json": {
+      "sha256": "61ca34abe2a2ff389bb911b85840f4c051450ba7e3b4ab2de79a1314d445ba5a",
+      "bytes": 165
+    },
+    "source/tsconfig.base.json": {
+      "sha256": "1000b5fb48cee172a53a1ad37c821330b3f48b227f4fc580070b393e1d80ba1f",
+      "bytes": 635
+    },
+    "sql/0001_initial.sql": {
+      "sha256": "f80c5bf6f7a9bf54eda650a2ac2fcc4390051e8c56a52d5be51e5cbf641b7ba9",
+      "bytes": 118
+    },
+    "sql/0002_projects_table_replaces_entries.sql": {
+      "sha256": "7a864017ddf1020cc6ee9922886f7109058f2b3333f8907ec2d0b7938755d48f",
+      "bytes": 779
+    },
+    "sql/0003_add_scan_requests_table.sql": {
+      "sha256": "e77110cacbd96d9a43a423da41318a56512e9d2ca96e78da5e5ff9570a566690",
+      "bytes": 272
+    },
+    "sql/0004_add_useful_requests_and_board_ref.sql": {
+      "sha256": "6be7430d57d3043b366cce90110b750734ade286ca79f668119ed8e138b095b1",
+      "bytes": 405
+    },
+    "sql/0005_add_x_ideas_and_x_search_requests.sql": {
+      "sha256": "29311d41adde2a747999d14a340ccba2a009113d6d261ab3775037bb925cceb5",
+      "bytes": 1059
+    },
+    "sql/0006_add_repo_analysis_and_query_intake.sql": {
+      "sha256": "14e31765884d515f8c537c9029fe42bf57fe57ccee26d2ceaab5ab4135d57e63",
+      "bytes": 1246
+    },
+    "sql/0007_add_space_potential_lane.sql": {
+      "sha256": "8e20a31f7b196c170590c5eae7701af450db1875e97a64f5fada45bf8f8d8820",
+      "bytes": 1429
+    },
+    "sql/0008_add_space_build_lane.sql": {
+      "sha256": "661c097c3551ecdf625def16af3f187c46070b053c3f5cccc6fff005445bf1ae",
+      "bytes": 953
+    },
+    "sql/0009_add_muse_eval_lane.sql": {
+      "sha256": "c5c4debfa6b21e41174f143184646c15d07af5c57348fb2ffce4797e425693fb",
+      "bytes": 1008
+    },
+    "sql/0010_add_replication_kits_and_manifest.sql": {
+      "sha256": "9179ecfa7103cad39e9bf712b2fb43f458099762a03317675e6585ca6579fd1a",
+      "bytes": 413
+    },
+    "sql/0011_fix_build_prompt_step_reference.sql": {
+      "sha256": "48598208f071a00fdbcb653781ab500dfd253ceeae760a3df89d7de3b219f38c",
+      "bytes": 180
+    },
+    "sql/0012_add_git_search_dispatches.sql": {
+      "sha256": "4bb60cf07e5673ae01b199ddca72a9d0eb083ded7121e43e28458a5d651a43ad",
+      "bytes": 385
+    },
+    "sql/0013_add_x_idea_lanes_muse_space_board.sql": {
+      "sha256": "06ad8957ed766134e5b69f7e012dec0daf148bc8d4388a7a45231cb3bd6f10d5",
+      "bytes": 2669
+    },
+    "sql/0014_add_integrate_into_stack_lane.sql": {
+      "sha256": "8f0063604e339cb4f67e1c26039376525a1747a68b758f9e0d72cd650288a8ea",
+      "bytes": 1834
+    },
+    "sql/meta/_journal.json": {
+      "sha256": "b0550033b9d1b016f52ee3612e12957205b0341c8654292b374e5d0ab8e732ff",
+      "bytes": 2233
+    }
+  }
+}

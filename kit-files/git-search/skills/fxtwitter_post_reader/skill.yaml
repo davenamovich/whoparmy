@@ -1,0 +1,5 @@
+name: fxtwitter_post_reader
+title: Read X posts without login (FxTwitter)
+description: Read a public X (Twitter) post's text, author, counts, and media via the FxTwitter/vxTwitter public APIs, with the official oEmbed as fallback. Read-only; no login.
+category: Research
+include_in_prompt: false

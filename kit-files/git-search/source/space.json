@@ -1,0 +1,8 @@
+{
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Git Search",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "git-search"
+}
