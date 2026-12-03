@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       { source: "/kits/mission-control-2", destination: "/kits/mission-control-2/index.html" },
       { source: "/offers", destination: "/offers/index.html" },
       { source: "/offers/:slug", destination: "/offers/:slug/index.html" },
+      { source: "/closinggift", destination: "/closinggift/index.html" },
     ];
   },
 };
