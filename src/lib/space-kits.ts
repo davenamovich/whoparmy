@@ -7,8 +7,11 @@
  *
  * Verified live 2026-12-03 via the GitHub API:
  * - mission-control-2 → plunderandriffle/mission-control-2-kit
- *   (PUBLIC, MANIFEST.json + README.md at repo root, HEAD pinned
- *   below). Catalog record: kit-gate SPACE_CATALOG
+ *   (PUBLIC, v1.1.0, MANIFEST.md re-verified 26/26 anonymously at
+ *   the pinned commit below; the kit carries the full six-skill
+ *   Mission Control run set in skills/ — kits are the member skill
+ *   distribution channel, Skillsync not load-bearing, Dave
+ *   2026-12-03). Catalog record: kit-gate SPACE_CATALOG
  *   "mission-control-2" / "Mission Control 2".
  * - thank-you-engine → plunderandriffle/thank-you-engine-kit
  *   (PUBLIC, v1.0.2, MANIFEST.json re-verified 17/17 anonymously at
@@ -53,7 +56,7 @@ export const SPACE_KITS: Record<string, SpaceKit> = {
     "mission-control-2",
     "Mission Control 2",
     "plunderandriffle/mission-control-2-kit",
-    "964b41f3a35fd511964751de94656fe6a9b15588",
+    "55a42eb20310c65354ae63d130479ad7517d3978",
   ),
   "thank-you-engine": kit(
     "thank-you-engine",

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { buildConnectPrompt, ONBOARDING_KIT_URL } from "./connect-prompt.ts";
 import { SPACE_KITS } from "./space-kits.ts";
 
-const PINNED_SHA = "1e2a29fae90280fde396275f76e6253361ea2dc1";
+const PINNED_SHA = "a290e66085332ed298de6ac7280213f2896dc813";
 
 function assertDoingPrompt(prompt: string) {
   // Connection how-to: exact live MCP endpoint + Bearer + secure entry.

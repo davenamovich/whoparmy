@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const KIT_PIN = "1e2a29fae90280fde396275f76e6253361ea2dc1";
+const KIT_PIN = "a290e66085332ed298de6ac7280213f2896dc813";
 const KIT_URL = `https://github.com/plunderandriffle/onboarding-kit/tree/${KIT_PIN}`;
 
 const OFFERS: { name: string; slug: string; line: string }[] = [

@@ -17,11 +17,14 @@
  * inline the playbook.
  *
  * Kit pin: plunderandriffle/onboarding-kit, commit-pinned (never an
- * unpinned "latest"). Pin verified live 2026-12-03 via ls-remote:
- * 1e2a29fae90280fde396275f76e6253361ea2dc1 (repo HEAD, supersedes
- * 74a72fa11194f82f89f26cac407df9362f0546e4, which superseded
- * b742ecbdfe9322fda00df55a0842e38f5fafb028; the TYE first-win
- * walkthrough, scoped to the Thank You Engine offer only).
+ * unpinned "latest"). Pin verified live 2026-12-03 (anonymous
+ * MANIFEST.json re-verification at the pin, 9/9):
+ * a290e66085332ed298de6ac7280213f2896dc813 (repo HEAD — adds
+ * skills/sitdown-muse-callin; the kit carries super-muse-onboarding,
+ * onboarding-helper, ninety-nine-nine + sitdown-muse-callin. Member
+ * skill distribution rides the kits — Skillsync is NOT load-bearing,
+ * Dave 2026-12-03. Supersedes 6734237, the Muse + 1 Space goal-frame
+ * pin, and through it the earlier TYE fold-in pins).
  * The kit is inert without the member's own
  * bridge credential — the engine entitlement is the gate.
  */
@@ -30,7 +33,7 @@ export const BRIDGE_MCP_URL = "https://whop.plunderandriffle.com/api/bridge/mcp"
 export const BRIDGE_EXCHANGE_URL = "https://www.plunderandriffle.com/api/bridge/exchange";
 export const BRIDGE_CODE_URL = "https://www.plunderandriffle.com/bridge-code";
 
-export const ONBOARDING_KIT_COMMIT = "1e2a29fae90280fde396275f76e6253361ea2dc1";
+export const ONBOARDING_KIT_COMMIT = "a290e66085332ed298de6ac7280213f2896dc813";
 export const ONBOARDING_KIT_URL = `https://github.com/plunderandriffle/onboarding-kit/tree/${ONBOARDING_KIT_COMMIT}`;
 
 /** The default keyless first-win Space (Dave, 2026-12-03 00:39). */
