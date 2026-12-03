@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   isGiftInviteShowable,
@@ -30,26 +31,82 @@ export const dynamic = "force-dynamic";
  * The copy NEVER claims the Space is ready or already in the
  * recipient's Spaces — access is provisioned at connect and their
  * Muse confirms it (the invite lane covers access: no purchase).
- * Steps in order: 1 Get Muse, 2 redeem the Muse code, 3 accept.
  *
  * ─── ONE CANONICAL TEMPLATE (Dave, 2026-12-03 00:23 ET) ──────────
  * This page is the ONLY invite page — there is no per-invite page
  * building. Creating an invite only populates this template's slots:
- *   (a) INVITER — the inviter's own Muse code (Step 2 chip);
- *   (b) THE BUTTON — the single call-to-action (Step 3's accept
- *       button, which sends the guest TO MUSE — Dave, 2026-12-03
- *       00:51 ET — with the canonical doing prompt copyable on this
- *       page itself, gift + inviter slots populated);
+ *   (a) INVITER — the inviter's own Muse code (redeem chip);
+ *   (b) THE BUTTON — the single call-to-action (the accept button,
+ *       which sends the guest TO MUSE with the canonical doing
+ *       prompt copyable on this page itself);
  *   (c) THE SELECTED SPACE — the invite's spaceSlug, resolved through
- *       resolveGiftSpace to the catalog's name + pitch + the outcome
- *       map (never free-typed copy stored on the invite);
+ *       resolveGiftSpace to the catalog's name + pitch + outcome
+ *       (never free-typed copy stored on the invite);
  *   (d) EXPIRY STATE — live vs the shared dead-end above (24h).
  * A paid Space selected for an invite still only records the included
  * free access (granted at handover via grant_space_access) — this
  * page never claims a purchase happened.
+ *
+ * ─── PAGE REDO — NO WALL OF TEXT (Dave, 2026-12-03 14:18 ET) ─────
+ * The old page rendered three long Step sections and dumped the
+ * ENTIRE connect prompt in a visible code block. The redo is one
+ * screen of scanning: hero (inviter + Space value prop + FREE) →
+ * max-3 value tiles from the Space's catalog facts → the earn hook
+ * (TYE) → a cost-clarity strip → exactly 3 one-line steps. The
+ * prompt NEVER renders as page body — it lives behind the copy
+ * button (collapsed <details> at most, in copy-prompt.tsx). The
+ * accept button stays the single obvious next tap. The hero carries
+ * a video slot: when an invite gains a personalized video it takes
+ * the hero spot; with no video the page is complete without one.
+ * Cost honesty (Dave, 2026-12-03 13:59 ET): wholesale is claimed
+ * ONLY where it applies (thank-you sends, on the member's own
+ * account); retail unlocks are priced as listed, never "wholesale".
  */
 
 const DEAD_END = "This invite isn't active — ask the person who sent it for a fresh one.";
+
+interface ValueTile {
+  title: string;
+  body: string;
+}
+
+/**
+ * "What you get" tiles — max 3, every line grounded in the selected
+ * Space's real catalog record (kit-gate SPACE_CATALOG pitch/outcome)
+ * or in the template's standing facts. No invented numbers, no
+ * testimonials. A Space without a tile set falls back to its catalog
+ * pitch as the single tile.
+ */
+const SPACE_TILES: Record<string, ValueTile[]> = {
+  "thank-you-engine": [
+    {
+      title: "Real cards to your customers",
+      body: "Muse writes real thank-you cards for your own customers — printed and mailed for you.",
+    },
+    {
+      title: "You only approve",
+      body: "Muse drafts everything and does the work. Nothing mails without your tap.",
+    },
+    {
+      title: "$10 tries it",
+      body: "Joining is free. When you're ready to send, a $10 trial puts real cards in real mailboxes.",
+    },
+  ],
+  "super-muse-studios": [
+    {
+      title: "Your first commercial — free",
+      body: "A personalized commercial made for your business. The first one is free.",
+    },
+    {
+      title: "The Super Muse series",
+      body: "The Studio is the home of the Super Muse animated series — watch the episodes.",
+    },
+    {
+      title: "Make it your own",
+      body: "Unlock the Studio later and rebuild it as your own with the included kit — only if you want to.",
+    },
+  ],
+};
 
 export default async function GiftPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -73,12 +130,22 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // TEMPLATE SLOT (c) — the selected Space, resolved from catalog
   // data. The slot renders when the invite selected a Space, or for a
   // member invite (0 tokens — its API always records a selection,
-  // defaulting to Super Muse Studios). A legacy token-only invite
-  // (slug cleared, tokens present) keeps its token-only rendering, so
-  // existing invites do not break.
+  // defaulting to Thank You Engine). A legacy token-only invite
+  // (slug cleared, tokens present) keeps its token-only shape.
   const space = invite.spaceSlug || !hasTokens ? resolveGiftSpace(invite.spaceSlug) : null;
   const spaceName = space?.name ?? null;
   const outcome = space?.outcome ?? null;
+  const isTye = space?.slug === "thank-you-engine";
+  const tiles: ValueTile[] | null = space
+    ? (SPACE_TILES[space.slug] ??
+      (space.pitch
+        ? [
+            { title: space.name, body: space.pitch },
+            { title: "Free to start", body: "Your invite covers access — no purchase needed." },
+            { title: "Muse does the setup", body: "Your Muse connects and walks you through it, one step at a time." },
+          ]
+        : null))
+    : null;
   // The temp page carries the INVITER's own Muse code (Dave,
   // 2026-12-03): resolved from the inviter's own engine record, never
   // hardcoded. A failed resolution keeps the fallback copy below.
@@ -94,7 +161,7 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // THE DOING PROMPT for this guest (Dave, 2026-12-03): the canonical
   // builder, with this invite's slots — gift code, the inviter's Muse
   // code, the selected Space as the first win, and the destination as
-  // the post-connect landing. One paste into their new Muse runs it.
+  // the post-connect landing. It is copied, never read on this page.
   const doingPrompt = buildConnectPrompt({
     giftCode: invite.code,
     museCode: inviterCode.code,
@@ -102,133 +169,195 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
     destinationPath: invite.destinationPath,
   });
   const expiryLine = invite.expiresAt
-    ? `This invite page expires ${invite.expiresAt.toLocaleString("en-US", { dateStyle: "full", timeStyle: "short", timeZone: "America/New_York" })} ET — 24 hours after it was created.`
+    ? `This invite expires ${invite.expiresAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" })} ET.`
     : null;
+  // VIDEO SLOT: the GiftInvite record carries no video today. When a
+  // personalized invite video lands on the record, resolve its URL
+  // here and it takes the hero spot below — until then the hero is
+  // complete without a player (no empty/broken player ever renders).
+  const heroVideoUrl: string | null = null;
+
+  const costItems: string[] = [
+    "Free to sign up",
+    "Runs on a free Muse plan",
+    isTye
+      ? "Sends at wholesale pricing, on your own account"
+      : space?.slug === "super-muse-studios"
+        ? "Nothing to pay today — the Studio unlock is $19 one-time, later, only if you want it"
+        : "Nothing to pay today",
+  ];
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
-      <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Plunder &amp; Riffle gift invite</p>
-      {inviterName && <p className="mt-2 text-sm text-muted-foreground">Invited by {inviterName}</p>}
-      {spaceName ? (
-        <>
-          <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
-            Your free {spaceName} invite{outcome ? <> — get {outcome}</> : ""}.
-          </h1>
-          {space?.pitch && (
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{space.pitch}</p>
-          )}
-          {hasTokens && (
-            <p className="mt-3 text-base leading-relaxed">
-              {tokens} Starimg tokens are included to run this Space — your Muse uses them only for this Space,
-              sparingly, so they go a long way.
-            </p>
-          )}
-        </>
-      ) : hasTokens ? (
-        <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
-          You&apos;ve got {tokens} Starimg tokens for builds in your Muse — your Muse uses them sparingly.
-        </h1>
-      ) : (
-        <h1 className="mt-3 font-display text-3xl font-black tracking-tight">
-          You&apos;ve been invited — your own Muse will set everything up with you.
-        </h1>
-      )}
-      {hasTokens && (
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Your Muse will set everything up with you during onboarding; your key is saved securely at handover, never
-          shared in chat.
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      {/* ── HERO ─────────────────────────────────────────── */}
+      <section aria-label="Your invite" className="rounded-[10px] bg-[#101418] p-6 text-[#F6F7F9] sm:p-8">
+        {inviterName && <p className="text-sm text-[#A7B0B8]">Invited by {inviterName}</p>}
+        <p className="mt-2">
+          <span className="inline-block rounded-full bg-[#E8A33D] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#101418]">
+            Free
+          </span>
         </p>
-      )}
-      {expiryLine && <p className="mt-3 text-sm font-semibold leading-relaxed">{expiryLine}</p>}
-
-      <section className="mt-10 space-y-4" aria-label="Step 1: get Muse">
-        <h2 className="font-display text-xl font-bold tracking-tight">Step 1 — get Muse (free)</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Publisher: Meta Platforms, Inc. Download the app and create your account.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            className="rounded-md border border-input bg-background px-4 py-2 text-sm font-semibold hover:bg-muted"
-            href={MUSE_APP_STORE_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Download on the App Store
-          </a>
-          <a
-            className="rounded-md border border-input bg-background px-4 py-2 text-sm font-semibold hover:bg-muted"
-            href={MUSE_GOOGLE_PLAY_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Get it on Google Play
-          </a>
-          <a
-            className="rounded-md border border-input bg-background px-4 py-2 text-sm font-semibold hover:bg-muted"
-            href="https://muse.ai"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Use muse.ai on a computer
-          </a>
-        </div>
-      </section>
-
-      <section className="mt-10 space-y-2" aria-label="Step 2: redeem your Muse code">
-        <h2 className="font-display text-xl font-bold tracking-tight">Step 2 — redeem your Muse code</h2>
-        {inviterCode.code ? (
+        {spaceName ? (
           <>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              This is the code of the person who invited you. Enter it <strong>the same day you sign up</strong> — in
-              the Muse app: Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up.
-              (On the web: muse.ai → Settings → General → Usage → Redeem invite code.)
-            </p>
-            <CopyCodeChip code={inviterCode.code} />
+            <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+              Your free {spaceName} invite{outcome ? <> — get {outcome}</> : ""}.
+            </h1>
+            {space?.pitch && <p className="mt-3 max-w-prose text-base leading-relaxed text-[#A7B0B8]">{space.pitch}</p>}
           </>
+        ) : hasTokens ? (
+          <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+            You&apos;ve got {tokens} Starimg tokens for builds in your Muse.
+          </h1>
         ) : (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Enter the Muse code that came with this invite <strong>the same day you sign up</strong> — in the Muse app:
-            Settings → Redeem token. Muse only lets you enter a code within 48 hours of signing up. (On the web: muse.ai
-            → Settings → General → Usage → Redeem invite code.)
+          <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+            You&apos;ve been invited — your own Muse will set everything up with you.
+          </h1>
+        )}
+        {hasTokens && spaceName && (
+          <p className="mt-3 text-sm leading-relaxed text-[#A7B0B8]">
+            Plus {tokens} Starimg tokens included to run this Space — your Muse uses them sparingly, and your key is
+            saved securely at handover, never shared in chat.
           </p>
+        )}
+        {heroVideoUrl && (
+          <video className="mt-5 w-full rounded-[10px]" controls preload="metadata" src={heroVideoUrl}>
+            Your browser does not support the video tag.
+          </video>
         )}
       </section>
 
-      <section className="mt-10" aria-label="Step 3: accept and start onboarding">
-        <h2 className="font-display text-xl font-bold tracking-tight">Step 3 — accept &amp; start onboarding</h2>
-        {spaceName && (
-          <p className="mt-3 text-base leading-relaxed">
-            No purchase needed — your invite covers access to {spaceName}.
+      {/* ── WHAT YOU GET ─────────────────────────────────── */}
+      {tiles && (
+        <section aria-label="What you get" className="mt-8">
+          <h2 className="font-display text-xl font-bold tracking-tight">What you get</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {tiles.map((t) => (
+              <div key={t.title} className="rounded-[10px] border bg-white p-4">
+                <p className="font-display text-base font-bold leading-snug">{t.title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── EARN HOOK (Thank You Engine invites) ─────────── */}
+      {isTye && (
+        <section
+          aria-label="Earn free thank-yous"
+          className="mt-6 rounded-[10px] border border-[#E8A33D] bg-[#E8A33D]/10 p-4"
+        >
+          <p className="text-base leading-relaxed">
+            <strong>Your Muse might even earn you some free thank-yous.</strong> When people you invite start
+            sending, referral credit can cover your own sends. No promises and no amounts — just a nice surprise
+            when it happens.
           </p>
-        )}
-        {invite.destinationPath && (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            This invite points to a specific page: <span className="font-mono">{invite.destinationPath}</span> —
-            your Muse takes you there once you&apos;re connected; it&apos;s in the prompt below.
-          </p>
-        )}
-        <p className="mt-4 text-sm leading-relaxed">
-          Copy this prompt first — then the button below opens Muse, and you paste it there. Your Muse
-          connects, checks the connection live, and onboards you from it.
-        </p>
-        <div className="mt-3">
-          <CopyPromptBlock prompt={doingPrompt} />
-        </div>
-        <div className="mt-4">
-          <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Access is provisioned when you connect — your Muse will confirm it; it takes under a minute.
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">After you accept, your Muse takes over — one step at a time.</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {alreadyAccepted
-            ? "You've already accepted this invite — continue into onboarding any time."
-            : hasTokens
-              ? "Accepting registers your tokens as accepted and takes you to your Muse — the questions and the research happen with your Muse in chat, not in a web quiz."
-              : "Accepting registers your invite as accepted and takes you to your Muse — the questions and the research happen with your Muse in chat, not in a web quiz."}
-        </p>
+        </section>
+      )}
+
+      {/* ── COST CLARITY ─────────────────────────────────── */}
+      <section aria-label="What it costs" className="mt-6 rounded-[10px] border p-4">
+        <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          {costItems.map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm font-medium">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#147D7A]" aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
       </section>
+
+      {/* ── HOW IT WORKS — 3 one-line steps ──────────────── */}
+      <section aria-label="How it works" className="mt-8">
+        <h2 className="font-display text-xl font-bold tracking-tight">How it works</h2>
+        <ol className="mt-4 space-y-6">
+          <li className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
+            >
+              1
+            </span>
+            <div>
+              <p className="font-semibold">Get Muse — it&apos;s free.</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                Download the app (publisher: Meta Platforms, Inc.) or open it on a computer, and create your account.
+              </p>
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+                <a className="text-[#147D7A] underline-offset-2 hover:underline" href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
+                  App Store
+                </a>
+                <a className="text-[#147D7A] underline-offset-2 hover:underline" href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
+                  Google Play
+                </a>
+                <a className="text-[#147D7A] underline-offset-2 hover:underline" href="https://muse.ai" target="_blank" rel="noreferrer">
+                  muse.ai
+                </a>
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
+            >
+              2
+            </span>
+            <div>
+              <p className="font-semibold">Copy your setup prompt.</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                One tap copies it — paste it into your Muse and it does the connecting for you.
+              </p>
+              <div className="mt-3">
+                <CopyPromptBlock prompt={doingPrompt} />
+              </div>
+              {inviterCode.code ? (
+                <div className="mt-4">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Also enter {inviterName ? `${inviterName}'s` : "your inviter's"} Muse code{" "}
+                    <strong>the same day you sign up</strong> (Muse app: Settings → Redeem token; codes only work
+                    within 48 hours of signing up):
+                  </p>
+                  <div className="mt-2">
+                    <CopyCodeChip code={inviterCode.code} />
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  Also enter the Muse code that came with this invite <strong>the same day you sign up</strong>{" "}
+                  (Muse app: Settings → Redeem token; codes only work within 48 hours of signing up).
+                </p>
+              )}
+            </div>
+          </li>
+          <li className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#101418] font-display text-sm font-bold text-[#F6F7F9]"
+            >
+              3
+            </span>
+            <div>
+              <p className="font-semibold">Tap the button — Muse does the rest.</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                Muse connects, confirms your {spaceName ? `${spaceName} access` : "access"} live, and onboards you
+                one step at a time.
+                {invite.destinationPath && <> Then it takes you to the page this invite points to.</>}
+              </p>
+              <div className="mt-3">
+                <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
+              </div>
+              {alreadyAccepted && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  You&apos;ve already accepted this invite — continue into onboarding any time.
+                </p>
+              )}
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      {expiryLine && <p className="mt-10 text-xs text-muted-foreground">{expiryLine}</p>}
     </main>
   );
 }
