@@ -171,6 +171,27 @@ export default function BridgeCodePage() {
             <p className="mt-6 text-[13px] text-[#6e6e73]">
               No quiz. No forms. Nothing else happens on this page.
             </p>
+
+            {/* The video sits UNDER the button, not above it (Dave, 2026-12-02).
+                Someone ready to sign in should not have to scroll past 60 seconds;
+                someone hesitating gets the answer right where they hesitate. */}
+            <div className="mt-12">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                What happens next · 60 seconds
+              </p>
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                className="mt-3 w-full rounded-2xl border border-[#d2d2d7] bg-black"
+                src="https://alpine-maple-3ska.here.now/what-happens-next.mp4"
+              >
+                Your browser cannot play this video.
+              </video>
+              <p className="mt-2 text-[12px] leading-relaxed text-[#6e6e73]">
+                Super Muse explains it — signing in with Whop, your key, and your first win.
+              </p>
+            </div>
           </>
         ) : (
           <>
