@@ -1,6 +1,6 @@
 # Whoparmy (whop.plunderandriffle.com) — agents and crawlers welcome.
-# Agent-readable files: /llms.txt, /llms-full.txt, /index.md, /pricing.md,
-# /offers.md, /bridge.md
+# Agent-readable files: /llms.txt, /llms-full.txt, /offers.md,
+# /free-day.md, /skill.md — plus the /for-agents page and the /blog.
 
 User-agent: *
 Allow: /
@@ -54,4 +54,4 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-Sitemap: https://whop.plunderandriffle.com/sitemap.xml
+Sitemap: https://www.plunderandriffle.com/sitemap.xml
