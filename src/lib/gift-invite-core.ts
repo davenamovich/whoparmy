@@ -425,6 +425,10 @@ export interface GiftSpaceView {
   /** The catalog record's approved invite film (invite-ready v2
    *  gate), when it carries one — the /gift page's hero video. */
   inviteVideoUrl: string | null;
+  /** The catalog record's webinar film, when it carries one — the
+   *  /gift page's "Watch the webinar" row + "Learn more" button
+   *  (Dave, 2026-12-03 17:21 ET). Thank You Engine only today. */
+  webinarUrl: string | null;
 }
 
 /**
@@ -440,9 +444,9 @@ export function resolveGiftSpace(slug: string | null | undefined): GiftSpaceView
   const effective = slug?.trim() ? slug.trim() : DEFAULT_GIFT_SPACE_SLUG;
   const entry = SPACE_CATALOG[effective];
   if (entry) {
-    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true, inviteVideoUrl: entry.inviteVideoUrl ?? null };
+    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true, inviteVideoUrl: entry.inviteVideoUrl ?? null, webinarUrl: entry.webinarUrl ?? null };
   }
-  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false, inviteVideoUrl: null };
+  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false, inviteVideoUrl: null, webinarUrl: null };
 }
 
 /** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */

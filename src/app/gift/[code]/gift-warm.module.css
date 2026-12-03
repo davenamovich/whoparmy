@@ -328,6 +328,27 @@
 .btnPrimary:hover {
   background: var(--primary-hover);
 }
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  padding: 15px 26px;
+  border-radius: 8px;
+  border: 1.5px solid var(--primary);
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 48px;
+}
+.btnGhost:hover {
+  background: var(--muted-bg);
+}
 .btnPrimary:disabled {
   opacity: 0.55;
   cursor: not-allowed;

@@ -1,4 +1,4 @@
-import { Check, ClipboardCopy, Download, Gift, MousePointerClick } from "lucide-react";
+import { BookOpen, Check, ClipboardCopy, Download, Gift, MousePointerClick, Play } from "lucide-react";
 import { db } from "@/lib/db";
 import {
   isGiftInviteShowable,
@@ -245,6 +245,11 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // one; a Space without a film on its record renders the complete
   // page with the still hero (no empty/broken player ever renders).
   const heroVideoUrl: string | null = space?.inviteVideoUrl ?? null;
+  // WEBINAR SLOT (Dave, 2026-12-03 17:21 ET): the Space's webinar
+  // film, from the same catalog record — Thank You Engine carries
+  // the Gratitude Webinar; a record without one renders no webinar
+  // section at all (Studios invites are unchanged).
+  const webinarUrl: string | null = space?.webinarUrl ?? null;
   const heroCaptionsUrl = space ? SPACE_VIDEO_CAPTIONS[space.slug] : undefined;
   const heroPosterUrl = space ? SPACE_VIDEO_POSTERS[space.slug] : undefined;
 
@@ -355,6 +360,51 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
                   <p className={styles.cardBody}>{t.body}</p>
                 </div>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── WEBINAR + LEARN MORE (records that carry a webinar) ── */}
+        {webinarUrl && (
+          <section aria-label="Watch the webinar" className={styles.section}>
+            <p className={styles.eyebrowDark}>The webinar</p>
+            <h2 className={styles.secTitle}>
+              See it <em>working.</em>
+            </h2>
+            <div className={styles.rows}>
+              <div className={styles.row}>
+                <span className={styles.iconTile} aria-hidden="true">
+                  <Play size={26} strokeWidth={1.6} />
+                </span>
+                <div className={styles.rowText}>
+                  <h3 className={styles.rowTitle}>Watch the webinar</h3>
+                  <p className={styles.rowLine}>
+                    Five minutes, start to finish: Send is free — and the $19 Find Leads unlock finds 50 leads for
+                    you. Finds only; it never contacts them.
+                  </p>
+                </div>
+                <div className={styles.rowAction}>
+                  <a className={styles.btnPrimary} href={webinarUrl}>
+                    Watch the webinar
+                  </a>
+                </div>
+              </div>
+              <div className={styles.row}>
+                <span className={styles.iconTile} aria-hidden="true">
+                  <BookOpen size={26} strokeWidth={1.6} />
+                </span>
+                <div className={styles.rowText}>
+                  <h3 className={styles.rowTitle}>Learn more</h3>
+                  <p className={styles.rowLine}>
+                    The full Thank You Engine page — how it works, what it costs, and the good questions.
+                  </p>
+                </div>
+                <div className={styles.rowAction}>
+                  <a className={styles.btnGhost} href="/thankyouengine">
+                    Learn more
+                  </a>
+                </div>
+              </div>
             </div>
           </section>
         )}

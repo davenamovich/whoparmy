@@ -403,6 +403,12 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     assert.equal(resolveGiftSpace("super-muse-studios").inviteVideoUrl, null);
   });
 
+  it("webinar gate (Dave, 2026-12-03 17:21 ET): TYE's record carries the Gratitude Webinar; Studios carries none, so its page renders no webinar row and no Learn more button", () => {
+    assert.equal(resolveGiftSpace("thank-you-engine").webinarUrl, "/gift/gratitude-webinar.mp4");
+    assert.equal(resolveGiftSpace("super-muse-studios").webinarUrl, null);
+    assert.equal(resolveGiftSpace("some-custom-space").webinarUrl, null);
+  });
+
   it("offerable = the kit catalog slugs (paid Spaces + free shelf)", () => {
     for (const s of ["super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "find-leads", "super-muse", "mission-control-2", "thank-you-engine"]) {
       assert.equal(isOfferableSpaceSlug(s), true, s);

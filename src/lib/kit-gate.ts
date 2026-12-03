@@ -60,6 +60,13 @@ export interface SpaceCatalogEntry {
    *  its hero video from this URL. Absent/null = the record carries
    *  no approved film yet; the invite page is complete without one. */
   inviteVideoUrl?: string | null;
+  /** The Space's webinar film, hosted on this site (Dave, 2026-12-03
+   *  17:21 ET): when a record carries one, its /gift page shows a
+   *  "Watch the webinar" row + a "Learn more" button below the
+   *  what-you-get section. Thank You Engine only today — the
+   *  Gratitude Webinar is TYE-specific; a record without one renders
+   *  its invite page exactly as before. */
+  webinarUrl?: string | null;
 }
 
 export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
@@ -81,6 +88,10 @@ export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
     // Dave, 2026-12-03): explainer + Joe bridge in one file, hosted
     // in public/gift/ so www serves it from this service.
     inviteVideoUrl: "/gift/thank-you-engine-invite.mp4",
+    // The Gratitude Webinar (Dave, 2026-12-03): the TYE walkthrough
+    // film, hosted in public/gift/ so www serves it durably from
+    // this service (never a temp-page link — those expire).
+    webinarUrl: "/gift/gratitude-webinar.mp4",
   },
   "find-leads": {
     slug: "find-leads", name: "Find Leads (Thank You Engine — Grow)", paid: true, priceUsd: 19, requiresKey: true,
