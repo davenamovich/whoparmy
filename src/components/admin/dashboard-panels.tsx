@@ -1,4 +1,0 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ReactNode } from "react";
-export function MetricCard({label,value,sub,source}:{label:string;value:string|number;sub:string;source:string}){return <Card><CardHeader className="pb-2"><CardTitle className="text-xs uppercase tracking-wide text-muted-foreground">{label}</CardTitle></CardHeader><CardContent><p className="font-mono text-3xl font-bold">{value}</p><p className="mt-1 text-xs text-muted-foreground">{sub}</p><p className="mt-2 text-[10px] text-muted-foreground">Source: {source}</p></CardContent></Card>}
-export function SourceCard({title,children,source}:{title:string;children:ReactNode;source:string}){return <Card><CardHeader><CardTitle>{title}</CardTitle></CardHeader><CardContent>{children}<p className="mt-3 text-[10px] text-muted-foreground">Source: {source}</p></CardContent></Card>}
