@@ -36,6 +36,7 @@ export async function joinClosingFrameWaitlist(
         email: input.email,
         brokerage: input.brokerage,
         source: "closinggift-page",
+        refCode: input.refCode,
       },
       select: { id: true, createdAt: true },
     });
