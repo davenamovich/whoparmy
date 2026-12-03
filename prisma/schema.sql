@@ -482,3 +482,30 @@ CREATE INDEX "GiftInvite_status_idx" ON "GiftInvite"("status");
 -- CreateIndex
 CREATE INDEX "GiftInvite_createdAt_idx" ON "GiftInvite"("createdAt");
 
+
+-- CreateTable
+CREATE TABLE "ClosingGiftOrder" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "listingUrl" TEXT,
+    "address" TEXT,
+    "style" TEXT NOT NULL,
+    "planId" TEXT NOT NULL,
+    "familyName" TEXT NOT NULL,
+    "agentName" TEXT NOT NULL,
+    "brokerage" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "note" TEXT,
+    "refCode" TEXT,
+    "userId" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'received'
+);
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_createdAt_idx" ON "ClosingGiftOrder"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_status_idx" ON "ClosingGiftOrder"("status");
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_userId_idx" ON "ClosingGiftOrder"("userId");
