@@ -5,6 +5,7 @@ import {
 } from "@/lib/whop";
 import { applyPayment, findUserByWhopId, type PaymentPayload } from "@/lib/whop-payments";
 import { PACK_PLANS } from "@/lib/credit-packs";
+import { SPACE_BUNDLE_PLANS } from "@/lib/kit-gate";
 import { grantPack } from "@/lib/credit-grants";
 import { Prisma } from "@prisma/client";
 
@@ -72,6 +73,19 @@ async function applyMembership(membership: MembershipPayload, eventType: string)
       // membership id). Best-effort — never fail the webhook for it.
       const { grantEnginePackCredits } = await import("@/lib/muse-bridge");
       await grantEnginePackCredits(user, packCredits, membership.id).catch(() => null);
+    }
+  }
+  // Space purchase bundle (Dave, 2026-12-02): a premium Space purchase
+  // bundles API credits at 50% equivalent ($19 → 950). Same rails as a
+  // credit pack — CreditGrant row unique per membership id (a replayed
+  // webhook never double-grants), engine mirror best-effort, labeled
+  // source "bundle" so the account read can name it a purchase bundle.
+  const bundleCredits = SPACE_BUNDLE_PLANS[evidence.planId ?? ""];
+  if (bundleCredits && membership.id && evidence.status && !CLOSED_STATUSES.has(evidence.status)) {
+    const newly = await grantPack(user.id, membership.id, bundleCredits, "bundle");
+    if (newly) {
+      const { grantEnginePackCredits } = await import("@/lib/muse-bridge");
+      await grantEnginePackCredits(user, bundleCredits, membership.id).catch(() => null);
     }
   }
   let plan: string | null;

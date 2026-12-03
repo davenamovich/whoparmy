@@ -13,10 +13,10 @@ import { db } from "@/lib/db";
  * job pool (plan gating), NOT a credit balance — the member's credit
  * balance lives engine-side and the bridge page reads it there.
  */
-export async function grantPack(userId: string, externalId: string, amount: number): Promise<boolean> {
+export async function grantPack(userId: string, externalId: string, amount: number, source = "pack"): Promise<boolean> {
   try {
     await db.$transaction(async (tx) => {
-      await tx.creditGrant.create({ data: { userId, source: "pack", externalId, amount } });
+      await tx.creditGrant.create({ data: { userId, source, externalId, amount } });
       await tx.user.update({ where: { id: userId }, data: { freeGenBalance: { increment: amount } } });
     });
     return true;
