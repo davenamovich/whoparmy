@@ -20,6 +20,12 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    // The form ships inside a minified bundle, so attribution arrives as a cookie
+    // set by the landing page rather than as a form field. Body wins if both exist.
+    if (!body.refCode) {
+      const cookie = req.cookies.get("pr_ref")?.value;
+      if (cookie) body.refCode = decodeURIComponent(cookie);
+    }
     const validated = validateClosingFrameWaitlistInput(body);
     if (!validated.ok) {
       return NextResponse.json({ error: validated.error }, { status: 400 });
