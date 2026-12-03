@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildConnectPrompt, ONBOARDING_KIT_URL } from "./connect-prompt.ts";
+import { SPACE_KITS } from "./space-kits.ts";
 
-const PINNED_SHA = "74a72fa11194f82f89f26cac407df9362f0546e4";
+const PINNED_SHA = "1e2a29fae90280fde396275f76e6253361ea2dc1";
 
 function assertDoingPrompt(prompt: string) {
   // Connection how-to: exact live MCP endpoint + Bearer + secure entry.
@@ -73,5 +74,23 @@ describe("buildConnectPrompt — gift guest variant", () => {
   it("defaults the first win to Thank You Engine when no Space is named", () => {
     const p = buildConnectPrompt({ giftCode: "gift_x" });
     assert.match(p, /first win in Thank You Engine/);
+  });
+});
+
+describe("buildConnectPrompt — picked Space kit (bridge-code selector)", () => {
+  const mc = SPACE_KITS["mission-control-2"];
+  const prompt = buildConnectPrompt({ token: "tok_test_123", spaceKit: mc });
+  it("carries the picked Space's name and its pinned kit git", () => {
+    assert.ok(prompt.includes("Mission Control 2"), "space name");
+    assert.ok(prompt.includes(mc.gitUrl), "pinned space kit URL");
+    assert.ok(prompt.includes(mc.commit), "full pinned space kit sha");
+    assert.match(prompt, /first win in Mission Control 2/);
+    assertDoingPrompt(prompt);
+  });
+  it("default variant carries no Space kit git and stays unchanged", () => {
+    const p = buildConnectPrompt({ token: "tok_test_123" });
+    assert.ok(!p.includes("mission-control-2-kit"), "no space kit in default");
+    assert.match(p, /first win in Thank You Engine/);
+    assertDoingPrompt(p);
   });
 });

@@ -18,9 +18,10 @@
  *
  * Kit pin: plunderandriffle/onboarding-kit, commit-pinned (never an
  * unpinned "latest"). Pin verified live 2026-12-03 via ls-remote:
- * 74a72fa11194f82f89f26cac407df9362f0546e4 (repo HEAD, supersedes
- * b742ecbdfe9322fda00df55a0842e38f5fafb028; carries the Thank You
- * Engine first-win walkthrough + onboarding division-of-labor rules).
+ * 1e2a29fae90280fde396275f76e6253361ea2dc1 (repo HEAD, supersedes
+ * 74a72fa11194f82f89f26cac407df9362f0546e4, which superseded
+ * b742ecbdfe9322fda00df55a0842e38f5fafb028; the TYE first-win
+ * walkthrough, scoped to the Thank You Engine offer only).
  * The kit is inert without the member's own
  * bridge credential — the engine entitlement is the gate.
  */
@@ -29,7 +30,7 @@ export const BRIDGE_MCP_URL = "https://whop.plunderandriffle.com/api/bridge/mcp"
 export const BRIDGE_EXCHANGE_URL = "https://www.plunderandriffle.com/api/bridge/exchange";
 export const BRIDGE_CODE_URL = "https://www.plunderandriffle.com/bridge-code";
 
-export const ONBOARDING_KIT_COMMIT = "74a72fa11194f82f89f26cac407df9362f0546e4";
+export const ONBOARDING_KIT_COMMIT = "1e2a29fae90280fde396275f76e6253361ea2dc1";
 export const ONBOARDING_KIT_URL = `https://github.com/plunderandriffle/onboarding-kit/tree/${ONBOARDING_KIT_COMMIT}`;
 
 /** The default keyless first-win Space (Dave, 2026-12-03 00:39). */
@@ -46,15 +47,28 @@ export interface ConnectPromptInput {
   museCode?: string | null;
   /** The Space a gift invite names; defaults to Thank You Engine. */
   spaceName?: string | null;
+  /**
+   * The Space the member picked on /bridge-code (Dave, 2026-12-03
+   * 01:47): its kit git at the pinned commit joins the prompt, and
+   * its name becomes the setup target. Null = the default flow.
+   */
+  spaceKit?: { spaceName: string; gitUrl: string } | null;
   /** The invite's chosen P&R page — the post-connect landing. */
   destinationPath?: string | null;
 }
 
-function tailSteps(firstWinSpace: string, giftCode?: string | null, destinationPath?: string | null): string[] {
+function tailSteps(firstWinSpace: string, giftCode?: string | null, destinationPath?: string | null, spaceKit?: { spaceName: string; gitUrl: string } | null): string[] {
   const steps: string[] = [
     `Fetch the onboarding kit from GitHub at this exact pinned version: ${ONBOARDING_KIT_URL} — read its MANIFEST.json and README.md first, then follow its skills/super-muse-onboarding skill (and its onboarding-helper) for everything after this prompt. The kit carries the onboarding steps, the per-Space registry, and the scoped first-win prompts; work from the kit, not from memory.`,
-    `Standing rules, in force from now on: never print my bridge token back to me or put it in a file; nothing publishes, sends, or spends without my approval for that specific item; my first win comes before any key or purchase ask.`,
   ];
+  if (spaceKit) {
+    steps.push(
+      `For my ${spaceKit.spaceName} setup, also fetch that Space's kit git at this exact pinned version: ${spaceKit.gitUrl} — read its MANIFEST.json and README.md first, then follow it for the ${spaceKit.spaceName} setup.`,
+    );
+  }
+  steps.push(
+    `Standing rules, in force from now on: never print my bridge token back to me or put it in a file; nothing publishes, sends, or spends without my approval for that specific item; my first win comes before any key or purchase ask.`,
+  );
   const onboard = `Start onboarding now, following the kit: ask me four questions in one go — what I sell, my market, my listings or customer list, and my goal — research my business with the MCP research tools, and run my first win in ${firstWinSpace}. Then land me in Mission Control and show me what you did.`;
   steps.push(giftCode ? `${onboard} Register my gift invite (code: ${giftCode}) during onboarding, as the kit directs.` : onboard);
   if (destinationPath) {
@@ -77,7 +91,7 @@ function connectSteps(credentialStep: string): string[] {
  * it) → neither (gift guest: walk them to /bridge-code to get one).
  */
 export function buildConnectPrompt(input: ConnectPromptInput): string {
-  const firstWinSpace = input.spaceName?.trim() || DEFAULT_FIRST_WIN_SPACE;
+  const firstWinSpace = input.spaceKit?.spaceName || input.spaceName?.trim() || DEFAULT_FIRST_WIN_SPACE;
   const lines: string[] = [];
 
   if (input.token) {
@@ -116,7 +130,7 @@ export function buildConnectPrompt(input: ConnectPromptInput): string {
     );
   }
 
-  const tail = tailSteps(firstWinSpace, input.giftCode, input.destinationPath);
+  const tail = tailSteps(firstWinSpace, input.giftCode, input.destinationPath, input.spaceKit);
   const start = lines.filter((l) => /^\d+\. /.test(l)).length;
   lines.push(...tail.map((s, i) => `${start + i + 1}. ${s}`));
   return lines.join("\n");

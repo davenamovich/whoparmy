@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { buildConnectPrompt } from "@/lib/connect-prompt";
+import { SPACE_KIT_OPTIONS } from "@/lib/space-kits";
 
 /**
  * /bridge-code — ONE connection, one thing to copy.
@@ -46,6 +47,7 @@ export default function BridgeCodePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [spaceSlug, setSpaceSlug] = useState<string>("");
   const [tokens, setTokens] = useState<Token[] | null>(null);
   const [revoking, setRevoking] = useState<string | null>(null);
 
@@ -142,7 +144,13 @@ export default function BridgeCodePage() {
   // (lib/connect-prompt) — connect via secure entry, verify against
   // live tools, then follow the pinned onboarding kit on GitHub. The
   // old hand-written message named no how-to and is gone.
-  const message = token ? buildConnectPrompt({ token }) : "";
+  // Space selector (Dave, 2026-12-03): one click re-builds the
+  // message with the picked Space's pinned kit git inside it. The
+  // default (nothing picked) is exactly the standard prompt.
+  const selectedKit = SPACE_KIT_OPTIONS.find((k) => k.slug === spaceSlug) ?? null;
+  const message = token
+    ? buildConnectPrompt({ token, spaceName: selectedKit?.spaceName ?? null, spaceKit: selectedKit })
+    : "";
 
   return (
     <main className="min-h-screen bg-[#fbfbfd] text-[#1d1d1f]">
@@ -219,6 +227,38 @@ export default function BridgeCodePage() {
                 </p>
                 <p className="mt-1 break-all font-mono text-[13px] font-semibold leading-relaxed">
                   {token}
+                </p>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6e6e73]">
+                  Which Space should your Muse set up?
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setSpaceSlug("")}
+                    className={`inline-flex h-10 items-center justify-center rounded-full px-4 text-[13px] font-semibold transition ${
+                      !selectedKit
+                        ? "bg-[#1d1d1f] text-white"
+                        : "border border-[#d2d2d7] hover:border-[#1d1d1f]"
+                    }`}
+                  >
+                    Thank You Engine (default)
+                  </button>
+                  {SPACE_KIT_OPTIONS.map((k) => (
+                    <button
+                      key={k.slug}
+                      onClick={() => setSpaceSlug(k.slug)}
+                      className={`inline-flex h-10 items-center justify-center rounded-full px-4 text-[13px] font-semibold transition ${
+                        selectedKit?.slug === k.slug
+                          ? "bg-[#1d1d1f] text-white"
+                          : "border border-[#d2d2d7] hover:border-[#1d1d1f]"
+                      }`}
+                    >
+                      {k.spaceName}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-[12px] leading-relaxed text-[#6e6e73]">
+                  The message below updates with your pick — your Muse gets that Space&rsquo;s
+                  own setup kit, pinned and ready.
                 </p>
                 <button
                   onClick={() => void copy(message)}
