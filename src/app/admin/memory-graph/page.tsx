@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getSessionOperator } from "@/lib/site-gate";
-import { MemoryGraphPanel } from "@/components/admin/memory-graph-panel";
+import { MemoryGraphPanel } from "@/components/memory-graph-panel";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

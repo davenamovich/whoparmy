@@ -77,6 +77,7 @@ export function LoginNavLink({ href = "/api/auth/whop" }: { href?: string }) {
 const NAV = [
   { href: "/#outcomes", label: "Outcomes" },
   { href: "/bridge-code", label: "My agent" },
+  { href: "/memory-graph", label: "Memory graph" },
 ];
 
 /** The header's member links — connected members only. */

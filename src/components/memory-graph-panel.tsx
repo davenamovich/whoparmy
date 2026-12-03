@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,11 +13,18 @@ import {
 
 /**
  * The memory graph panel — a port of the /agents memory graph view
- * (meme-loop-engine, MemorySection.tsx), simplified to this page's
- * read-only job: search, pan, zoom, drag, click to read, and export.
- * Same model: node size/brightness = strength, dashed red = memory
- * pairs that contradict, and the three short lists (strongest /
+ * (meme-loop-engine, MemorySection.tsx), simplified to a read-only
+ * job: search, pan, zoom, drag, click to read, and export. Same
+ * model: node size/brightness = strength, dashed red = memory pairs
+ * that contradict, and the three short lists (strongest /
  * disagreements / new this week) above the graph.
+ *
+ * ONE implementation, two mounts: the operator page
+ * (/admin/memory-graph, default props) and the member page
+ * (/memory-graph, which passes its own endpoint, empty-state wording
+ * and a signed-out fallback). The export is built from the exact
+ * graph on screen plus the scope the API said it came from — the
+ * panel never names a scope itself.
  */
 
 const W = 720;
@@ -127,9 +134,26 @@ const EDGE_STYLE: Record<MemEdge["kind"], { stroke: string; dash?: string }> = {
   distilled: { stroke: "#fbbf24" },
 };
 
-export function MemoryGraphPanel() {
+export interface MemoryGraphPanelProps {
+  /** JSON endpoint returning { graph, scope }. Defaults to the operator API. */
+  endpoint?: string;
+  /** Shown when the scope has no memories yet. */
+  emptyMessage?: string;
+  /** Rendered instead of an error card when the endpoint answers 404
+   *  (the member page passes its sign-in card: a signed-out probe
+   *  learns nothing, not even that the graph exists). */
+  notFoundFallback?: ReactNode;
+}
+
+export function MemoryGraphPanel({
+  endpoint = "/api/admin/memory-graph",
+  emptyMessage = "The bridge store has no memories in this scope yet.",
+  notFoundFallback = null,
+}: MemoryGraphPanelProps) {
   const [graph, setGraph] = useState<MemGraph | null>(null);
+  const [scope, setScope] = useState<{ person: string; project: string }>({ person: "user", project: "global" });
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [q, setQ] = useState("");
   const [showDormant, setShowDormant] = useState(true);
   const [sel, setSel] = useState<string | null>(null);
@@ -141,18 +165,24 @@ export function MemoryGraphPanel() {
 
   const load = useCallback(async () => {
     setError(null);
+    setNotFound(false);
     try {
-      const res = await fetch("/api/admin/memory-graph");
+      const res = await fetch(endpoint);
+      if (res.status === 404 && notFoundFallback) {
+        setNotFound(true);
+        return;
+      }
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(data?.error || `Request failed (${res.status})`);
       }
-      const data = (await res.json()) as { graph: MemGraph };
+      const data = (await res.json()) as { graph: MemGraph; scope?: { person: string; project: string } };
       setGraph(data.graph);
+      if (data.scope?.person) setScope(data.scope);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't load the memory graph.");
     }
-  }, []);
+  }, [endpoint, notFoundFallback]);
 
   useEffect(() => {
     void load();
@@ -223,11 +253,7 @@ export function MemoryGraphPanel() {
 
   function exportJson() {
     if (!graph) return;
-    const out = buildMemoryGraphExport(
-      graph,
-      { person: "user", project: "global" },
-      new Date().toISOString(),
-    );
+    const out = buildMemoryGraphExport(graph, scope, new Date().toISOString());
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -246,6 +272,8 @@ export function MemoryGraphPanel() {
       {n.text}
     </button>
   );
+
+  if (notFound && notFoundFallback) return <>{notFoundFallback}</>;
 
   return (
     <Card>
@@ -271,7 +299,7 @@ export function MemoryGraphPanel() {
           <p className="text-sm text-muted-foreground">Reading memory…</p>
         ) : graph.nodes.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            The bridge store has no memories in this scope yet.
+            {emptyMessage}
           </p>
         ) : (
           <>
