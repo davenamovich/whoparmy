@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildConnectPrompt, ONBOARDING_KIT_URL } from "./connect-prompt.ts";
 
-const PINNED_SHA = "b742ecbdfe9322fda00df55a0842e38f5fafb028";
+const PINNED_SHA = "74a72fa11194f82f89f26cac407df9362f0546e4";
 
 function assertDoingPrompt(prompt: string) {
   // Connection how-to: exact live MCP endpoint + Bearer + secure entry.

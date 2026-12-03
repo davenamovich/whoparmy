@@ -18,8 +18,10 @@
  *
  * Kit pin: plunderandriffle/onboarding-kit, commit-pinned (never an
  * unpinned "latest"). Pin verified live 2026-12-03 via ls-remote:
- * b742ecbdfe9322fda00df55a0842e38f5fafb028 (repo HEAD, supersedes the
- * 2026-12-02 pin 1afca8a). The kit is inert without the member's own
+ * 74a72fa11194f82f89f26cac407df9362f0546e4 (repo HEAD, supersedes
+ * b742ecbdfe9322fda00df55a0842e38f5fafb028; carries the Thank You
+ * Engine first-win walkthrough + onboarding division-of-labor rules).
+ * The kit is inert without the member's own
  * bridge credential — the engine entitlement is the gate.
  */
 
@@ -27,7 +29,7 @@ export const BRIDGE_MCP_URL = "https://whop.plunderandriffle.com/api/bridge/mcp"
 export const BRIDGE_EXCHANGE_URL = "https://www.plunderandriffle.com/api/bridge/exchange";
 export const BRIDGE_CODE_URL = "https://www.plunderandriffle.com/bridge-code";
 
-export const ONBOARDING_KIT_COMMIT = "b742ecbdfe9322fda00df55a0842e38f5fafb028";
+export const ONBOARDING_KIT_COMMIT = "74a72fa11194f82f89f26cac407df9362f0546e4";
 export const ONBOARDING_KIT_URL = `https://github.com/plunderandriffle/onboarding-kit/tree/${ONBOARDING_KIT_COMMIT}`;
 
 /** The default keyless first-win Space (Dave, 2026-12-03 00:39). */
