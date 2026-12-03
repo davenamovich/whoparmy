@@ -216,10 +216,11 @@ export function validateMemberGiftInviteInput(body: unknown): MemberValidationRe
   if (notes.length > 500) return { ok: false, error: "Notes are too long (max 500)." };
   // The included free Space defaults to Super Muse Studios (Dave,
   // 2026-12-02), still changeable per invite; blank clears it.
-  // MEMBER path only (Dave, 2026-12-03 00:23 ET): the selected Space
-  // must be a REAL, offerable Space from the kit catalog — a
-  // well-formed but unknown slug is rejected, never stored. The
-  // admin/operator validator above keeps its flexibility.
+  // MEMBER path only (Dave, 2026-12-03 00:23 ET, refined 00:31 ET):
+  // the selected Space must be INVITE-READY — on the explicit
+  // INVITE_READY_SPACES allowlist — not merely a real catalog Space
+  // and never just a well-formed slug. The admin/operator validator
+  // above keeps its flexibility.
   let spaceSlug: string | null = "super-muse-studios";
   if ("spaceSlug" in b) {
     const spaceRaw = str(b.spaceSlug);
@@ -227,8 +228,8 @@ export function validateMemberGiftInviteInput(body: unknown): MemberValidationRe
       spaceSlug = null;
     } else if (spaceRaw.length > 60 || !SPACE_SLUG_RE.test(spaceRaw)) {
       return { ok: false, error: "Space slug must be lowercase letters, numbers, and hyphens (max 60)." };
-    } else if (!isOfferableSpaceSlug(spaceRaw)) {
-      return { ok: false, error: `"${spaceRaw}" is not a Space you can invite someone to — pick one of the real Spaces in the catalog.` };
+    } else if (!isInviteReadySpace(spaceRaw)) {
+      return { ok: false, error: `"${spaceRaw}" is not open for invites yet — invites can only select a Space that has been built for invites (${INVITE_READY_SPACES.join(", ")}).` };
     } else {
       spaceSlug = spaceRaw;
     }
@@ -303,10 +304,36 @@ export const DEFAULT_GIFT_SPACE_SLUG = "super-muse-studios";
 
 /** A slug is offerable when it is a real Space in the kit catalog
  *  (src/lib/kit-gate.ts SPACE_CATALOG — the paid kit Spaces plus the
- *  free shelf). Member invites may only select offerable Spaces
- *  (Dave, 2026-12-03 00:23 ET); the admin path keeps its flexibility. */
+ *  free shelf). Used for template resolution; MEMBER selection is
+ *  narrower — see INVITE_READY_SPACES below. */
 export function isOfferableSpaceSlug(slug: string): boolean {
   return Object.hasOwn(SPACE_CATALOG, slug);
+}
+
+/**
+ * INVITE-READY SPACES (Dave, 2026-12-03 00:31 ET refinement): the
+ * Space picker at invite creation lists ONLY Spaces built for
+ * invites — template-ready (real catalog name + one-liner) AND the
+ * free included-Space grant working through this flow. This explicit
+ * allowlist is the ONLY source for picker options and member-API
+ * spaceSlug validation; a Space joins it only when its invite build
+ * is verified, never merely because it exists in the catalog.
+ *
+ * Seeded conservatively from code evidence (2026-12-03):
+ *  - super-muse-studios — the proven default: the invite lane's
+ *    recorded default since 2026-12-02, registered in the Spaces
+ *    gateway manifest (list_my_spaces), with the grant_space_access
+ *    handover rail documented on the invite itself.
+ *  - thank-you-engine — deliberately OUT: it has a catalog entry but
+ *    no code evidence in this repo that its free grant through the
+ *    invite flow works (no gateway registration / invite wiring).
+ * Every other catalog Space stays OUT until it is invite-built.
+ */
+export const INVITE_READY_SPACES = ["super-muse-studios"] as const;
+export type InviteReadySpace = (typeof INVITE_READY_SPACES)[number];
+
+export function isInviteReadySpace(slug: string): boolean {
+  return (INVITE_READY_SPACES as readonly string[]).includes(slug);
 }
 
 export interface GiftSpaceView {

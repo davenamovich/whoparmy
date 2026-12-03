@@ -8,6 +8,8 @@ import {
   inviteExpiresAt,
   inviteQuota,
   isGiftInviteExpired,
+  INVITE_READY_SPACES,
+  isInviteReadySpace,
   isOfferableSpaceSlug,
   resolveGiftSpace,
   isGiftInviteShowable,
@@ -407,15 +409,25 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
   it("the MEMBER path rejects a well-formed but non-offerable slug; the ADMIN path still accepts it", () => {
     const member = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "not-a-space" });
     assert.equal(member.ok, false);
-    if (!member.ok) assert.match(member.error, /not a Space you can invite/);
+    if (!member.ok) assert.match(member.error, /not open for invites yet/);
     const admin = validateGiftInviteInput({ ...base, spaceSlug: "not-a-space" });
     assert.equal(admin.ok, true);
   });
 
-  it("the MEMBER path accepts a paid Space selection (access is recorded, no purchase claimed)", () => {
-    const r = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "seo-audit-stage" });
-    assert.equal(r.ok, true);
-    if (r.ok) assert.equal(r.value.spaceSlug, "seo-audit-stage");
+  it("the MEMBER picker is the INVITE-READY allowlist only (Dave, 2026-12-03 00:31 ET) — real catalog Spaces that are not invite-built are rejected too", () => {
+    assert.deepEqual([...INVITE_READY_SPACES], ["super-muse-studios"]);
+    assert.equal(isInviteReadySpace("super-muse-studios"), true);
+    // Catalog-real but NOT invite-built: rejected for members, fine for admin.
+    for (const slug of ["seo-audit-stage", "thank-you-engine", "find-leads", "super-muse", "mission-control-2"]) {
+      assert.equal(isOfferableSpaceSlug(slug), true, slug);
+      assert.equal(isInviteReadySpace(slug), false, slug);
+      const r = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: slug });
+      assert.equal(r.ok, false, slug);
+      if (!r.ok) assert.match(r.error, /not open for invites yet/);
+    }
+    const ok = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "super-muse-studios" });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.value.spaceSlug, "super-muse-studios");
   });
 });
 

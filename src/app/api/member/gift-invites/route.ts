@@ -5,9 +5,11 @@ import { getWhopUser, statusForAuthError } from "@/lib/auth";
 import { getSessionOperator } from "@/lib/site-gate";
 import {
   inviteExpiresAt,
+  INVITE_READY_SPACES,
   MEMBER_INVITE_ACCOUNT_LABEL,
   MEMBER_INVITE_KEY_NAME,
   MEMBER_INVITE_TIER,
+  resolveGiftSpace,
   serializeGiftInvite,
   validateMemberGiftInviteInput,
 } from "@/lib/gift-invite-core";
@@ -54,7 +56,13 @@ export async function GET() {
     quotaView(user, isOperator),
   ]);
   return NextResponse.json(
-    { invites: invites.map(serializeGiftInvite), quota },
+    {
+      invites: invites.map(serializeGiftInvite),
+      quota,
+      // The Space picker's ONLY source (Dave, 2026-12-03 00:31 ET):
+      // the invite-ready allowlist, resolved to catalog name + pitch.
+      inviteReadySpaces: INVITE_READY_SPACES.map((slug) => resolveGiftSpace(slug)),
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
