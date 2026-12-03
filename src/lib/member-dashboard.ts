@@ -1,10 +1,11 @@
 /**
  * ─── Member home dashboard — data assembly (pure) ──────────────────
  *
- * The view model behind /home (Dave, 2026-12-03): one screen, six
- * tiles — credits, memories, agents, referrals, bridge code, stats —
- * each fed by ONE live read of its real source, assembled here from
- * injected deps so the assembly is unit-testable without I/O.
+ * The view model behind /home (Dave, 2026-12-03): one screen, four
+ * tiles — bridge (invite code + credits + referrals, merged
+ * 2026-12-03 09:28), memories, agents, stats — each fact fed by ONE
+ * live read of its real source, assembled here from injected deps so
+ * the assembly is unit-testable without I/O.
  *
  * Degradation law (the dashboard brief): a source that is slow, down,
  * or unconfigured nulls ITS tile only — the page never breaks for one
@@ -86,6 +87,40 @@ export function creditsLabel(balance: number | null): string {
   if (balance === null) return "—";
   if (balance === -1) return "Unlimited";
   return balance.toLocaleString("en-US");
+}
+
+/**
+ * Tile order on /home (Dave, 2026-12-03 09:28 — the Opus calls,
+ * applied): Bridge first, then Memories, Agents, Stats. The page
+ * renders by mapping over this list, so the order lives in exactly
+ * one place and is testable here.
+ */
+export const DASHBOARD_TILE_ORDER = ["bridge", "memories", "agents", "stats"] as const;
+export type DashboardTileId = (typeof DASHBOARD_TILE_ORDER)[number];
+
+/**
+ * The merged Bridge tile's facts (Dave, 2026-12-03 09:28): the old
+ * Credits / Referrals / Bridge code tiles became ONE tile to
+ * /bridge-code — invite code as the hero fact, the canonical credits
+ * balance, and the referral count. The raw referral URL is NEVER
+ * part of this view (Opus's #1 change; the link lives on /bridge-code
+ * itself). Each fact degrades alone: a failed source yields "—" (or
+ * the unavailable code state) for ITS fact only.
+ */
+export interface BridgeTileFacts {
+  codeState: "saved" | "unsaved" | "unavailable";
+  code: string | null;
+  creditsText: string;
+  referralsText: string;
+}
+
+export function bridgeTileFacts(dash: MemberDashboard): BridgeTileFacts {
+  return {
+    codeState: dash.inviteCode === null ? "unavailable" : dash.inviteCode.code ? "saved" : "unsaved",
+    code: dash.inviteCode?.code ?? null,
+    creditsText: dash.credits ? creditsLabel(dash.credits.balance) : "—",
+    referralsText: dash.referrals ? `${dash.referrals.recruitsCount.toLocaleString("en-US")} joined` : "—",
+  };
 }
 
 type Settled<T> = { ok: true; value: T } | { ok: false };

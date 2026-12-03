@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   assembleMemberDashboard,
+  bridgeTileFacts,
   creditsLabel,
+  DASHBOARD_TILE_ORDER,
   dashboardScope,
   type MemberDashboardDeps,
 } from "./member-dashboard.ts";
@@ -124,4 +126,72 @@ test("assembly: a member with nothing yet gets honest zeros, not nulls", async (
   assert.deepEqual(dash.agents, { active: 0, names: [], museConnected: false });
   assert.deepEqual(dash.inviteCode, { code: null });
   assert.deepEqual(dash.stats, { linksSaved: 0, linkClicks: 0, memberSince: "Nov 2026" });
+});
+
+test("tiles: order is Bridge first, then Memories, Agents, Stats", () => {
+  assert.deepEqual([...DASHBOARD_TILE_ORDER], ["bridge", "memories", "agents", "stats"]);
+});
+
+test("bridge tile: all three facts present — code hero, credits balance, referral count", async () => {
+  const dash = await assembleMemberDashboard(member, false, goodDeps(), NOW);
+  assert.deepEqual(bridgeTileFacts(dash), {
+    codeState: "saved",
+    code: "MUSE42",
+    creditsText: "407",
+    referralsText: "2 joined",
+  });
+});
+
+test("bridge tile: no raw referral URL anywhere in the tile facts", async () => {
+  const dash = await assembleMemberDashboard(member, false, goodDeps(), NOW);
+  // The input slice DOES carry the link (it lives on /bridge-code)…
+  assert.equal(dash.referrals?.link, "https://www.plunderandriffle.com/?ref=PAT-REF1");
+  // …but nothing the tile renders may contain it, or any URL.
+  const rendered = JSON.stringify(bridgeTileFacts(dash));
+  assert.ok(!rendered.includes("http"), rendered);
+  assert.ok(!rendered.includes("plunderandriffle.com"), rendered);
+  assert.ok(!rendered.includes("?ref="), rendered);
+});
+
+test("bridge tile: a failed credits source degrades its fact alone", async () => {
+  const deps = goodDeps({
+    account: async () => {
+      throw new Error("bot bridge unreachable");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  const facts = bridgeTileFacts(dash);
+  assert.equal(facts.creditsText, "—");
+  assert.equal(facts.code, "MUSE42");
+  assert.equal(facts.referralsText, "2 joined");
+});
+
+test("bridge tile: a failed referrals source degrades its fact alone", async () => {
+  const deps = goodDeps({
+    referrals: async () => {
+      throw new Error("referrals down");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  const facts = bridgeTileFacts(dash);
+  assert.equal(facts.referralsText, "—");
+  assert.equal(facts.code, "MUSE42");
+  assert.equal(facts.creditsText, "407");
+});
+
+test("bridge tile: a failed invite-code source marks the code unavailable, facts intact", async () => {
+  const deps = goodDeps({
+    inviteCode: async () => {
+      throw new Error("db read failed");
+    },
+  });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  const facts = bridgeTileFacts(dash);
+  assert.deepEqual(facts, { codeState: "unavailable", code: null, creditsText: "407", referralsText: "2 joined" });
+});
+
+test("bridge tile: unsaved code reads as unsaved, not as a failure", async () => {
+  const deps = goodDeps({ inviteCode: async () => ({ code: null }) });
+  const dash = await assembleMemberDashboard(member, false, deps, NOW);
+  assert.equal(bridgeTileFacts(dash).codeState, "unsaved");
 });
