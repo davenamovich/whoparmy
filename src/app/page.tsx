@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { RefStash } from "@/components/ref-stash";
 import { Button } from "@/components/ui/button";
 import { CtaTracker } from "@/components/analytics/cta-tracker";
-import { AdminNavLink, LoginNavLink } from "@/components/shell/member-chrome";
+import { AdminNavLink } from "@/components/shell/member-chrome";
+import { db } from "@/lib/db";
+import { HOME_HREF, LOGIN_HREF, rootLanding } from "@/lib/home-default";
+import { getSessionUserId } from "@/lib/session";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 /**
  * Homepage (Dave, 2026-12-03 — option A).
@@ -60,7 +67,23 @@ const promises = [
   { title: "It works for you, not us", body: "Your accounts, your keys, your credits. No retainer, no subscription." },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  // /home is the default page for signed-in users (Dave, 2026-12-03
+  // 22:04): a REAL signed session (cookie → existing user row, the
+  // first branch of getWhopUser — never the anonymous operator
+  // fallback) landing on / goes straight to /home, server-side, so
+  // there is no flash of the public page. Signed-out visitors fall
+  // through to the public homepage below, byte-for-byte as before;
+  // a lookup failure also falls through — the public page never
+  // breaks because a session read did.
+  const sessionUserId = await getSessionUserId().catch(() => null);
+  if (sessionUserId) {
+    const user = await db.user
+      .findUnique({ where: { id: sessionUserId }, select: { id: true } })
+      .catch(() => null);
+    if (rootLanding(sessionUserId, Boolean(user)) === HOME_HREF) redirect(HOME_HREF);
+  }
+
   return (
     <div className="paper min-h-screen w-full">
       <RefStash />
@@ -77,7 +100,18 @@ export default function HomePage() {
               How it works
             </Link>
             <AdminNavLink />
-            <LoginNavLink />
+            {/* Log in (Dave, 2026-12-03 22:04 — in the nav bar):
+                this page only renders for signed-out visitors (a
+                signed-in session redirected to /home above), so the
+                button renders server-side with the page — no wait
+                for a client session read. Same Whop sign-in route
+                and pill styling as <LoginNavLink> elsewhere. */}
+            <a
+              href={LOGIN_HREF}
+              className="rounded-full border border-border px-4 py-1.5 font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              Log in
+            </a>
           </nav>
         </header>
       </div>
