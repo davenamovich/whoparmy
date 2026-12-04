@@ -159,12 +159,20 @@ export const STOREFRONT_ORDER: readonly string[] = [
  * unchanged). Closing Frame + Homeowner Quotes are /spaces-page
  * cards with no catalog entry yet — they sit in COMING_SOON_SLUGS
  * so every surface resolves them the same way.
+ *
+ * Cleared 2026-12-04: Call Desk (kit v1.0.0 @ e293931, cold proof
+ * PASSED — fresh clone, MANIFEST recomputed 31/31, fixtures all
+ * passed, kit-only build clean, invention log 0; proof run in the
+ * main chat with Dave present after the subagent route was blocked
+ * by the execution-risk gate four times). Call Desk is key-required
+ * (the member's own three saves), not Whop-gated for referrals, so
+ * no gateway referral threshold attaches to its clearing.
  */
-export const CLEARED_SLUGS: readonly string[] = ["thank-you-engine", "super-muse", "find-leads"];
+export const CLEARED_SLUGS: readonly string[] = ["thank-you-engine", "super-muse", "find-leads", "call-desk"];
 
 export const COMING_SOON_SLUGS: readonly string[] = [
   "mission-control-2", "super-muse-studios", "seo-audit-stage", "google-review-engine",
-  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes", "call-desk",
+  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes",
 ];
 
 export function isClearedSpace(slug: string): boolean {

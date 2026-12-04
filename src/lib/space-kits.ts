@@ -27,6 +27,12 @@
  *   selector's default (nothing picked) is unchanged: Thank You
  *   Engine via the onboarding kit; picking Thank You Engine here
  *   adds its own kit git to the prompt alongside it.
+ * - call-desk → plunderandriffle/call-desk-kit
+ *   (PUBLIC, v1.0.0, MANIFEST.json re-verified 31/31 from a fresh
+ *   clone at the pinned commit below; cold proof PASSED 2026-12-04
+ *   — fixtures all passed, kit-only build clean, invention log 0;
+ *   proof run in the main chat with Dave present). Catalog record:
+ *   kit-gate SPACE_CATALOG "call-desk" / "Call Desk".
  *
  * Left OUT, with reasons:
  * - Super Muse Studios — plunderandriffle/super-muse-studios-kit
@@ -63,6 +69,12 @@ export const SPACE_KITS: Record<string, SpaceKit> = {
     "Thank You Engine",
     "plunderandriffle/thank-you-engine-kit",
     "64018329e0fcab3cdaa18c970047ded0fb9d63aa",
+  ),
+  "call-desk": kit(
+    "call-desk",
+    "Call Desk",
+    "plunderandriffle/call-desk-kit",
+    "e293931c7c63b1d923a9f51f927d2cb760fe50d1",
   ),
 };
 

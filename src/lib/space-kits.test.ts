@@ -27,6 +27,16 @@ describe("SPACE_KITS — only verified kit gits are offered", () => {
     );
     assert.equal(SPACE_KITS["thank-you-engine"].repo, "plunderandriffle/thank-you-engine-kit");
   });
+  it("call-desk is pinned to its cold-proof-verified v1.0.0 HEAD", () => {
+    // Cold proof PASSED 2026-12-04 (fresh clone at this pin:
+    // MANIFEST.json re-verified 31/31, fixtures all passed,
+    // kit-only build clean, invention log 0).
+    assert.equal(
+      SPACE_KITS["call-desk"].commit,
+      "e293931c7c63b1d923a9f51f927d2cb760fe50d1",
+    );
+    assert.equal(SPACE_KITS["call-desk"].repo, "plunderandriffle/call-desk-kit");
+  });
   it("Spaces without a verified public kit git stay out", () => {
     assert.equal(SPACE_KITS["super-muse-studios"], undefined, "studios kit is private");
   });

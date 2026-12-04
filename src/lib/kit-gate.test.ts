@@ -107,7 +107,7 @@ test("membership grants only on the member's own active plan row", () => {
 });
 
 test("spaces clearing: cleared list is exact, every catalog Space is cleared or coming soon", () => {
-  assert.deepEqual([...CLEARED_SLUGS], ["thank-you-engine", "super-muse", "find-leads"]);
+  assert.deepEqual([...CLEARED_SLUGS], ["thank-you-engine", "super-muse", "find-leads", "call-desk"]);
   for (const slug of Object.keys(SPACE_CATALOG)) {
     assert.ok(isClearedSpace(slug) !== isComingSoonSpace(slug), `${slug} must be exactly one of cleared / coming soon`);
   }
