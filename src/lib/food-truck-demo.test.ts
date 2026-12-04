@@ -105,6 +105,7 @@ function row(overrides: Partial<DemoRowShape>): DemoRowShape {
     createdAt: new Date("2026-12-04T17:00:00Z"),
     truckName: "Wicked Kitchen",
     city: "Galveston, TX",
+    menuText: "Smash burgers, loaded fries",
     status: "pending",
     resultJson: null,
     error: null,

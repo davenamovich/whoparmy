@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Food Truck AI Factory — a marketing crew for your truck, on tap</title>
 <meta name="author" content="Food Truck AI Factory"/>
-<meta name="description" content="Onboard your truck once, then run its marketing with one-tap commands: real Plunder & Riffle creatives, catering leads, a heat map of where to park, and menu-profit math. Try the free demo — a real creative for your truck, no login."/>
+<meta name="description" content="Onboard your truck once, then run its marketing with one-tap commands: real Plunder & Riffle creatives, catering leads, a heat map of where to park, and menu-profit math. Enter the live demo — the real app on a loaded demo truck, with 4 memes on the house, no login."/>
 <meta property="og:title" content="Food Truck AI Factory — a marketing crew for your truck, on tap"/>
-<meta property="og:description" content="One-tap commands for your truck's marketing: fill the truck, promote today, find catering clients, and a heat map of where the crowds are. Free demo: a real creative for your truck + your top hit areas."/>
+<meta property="og:description" content="One-tap commands for your truck's marketing: fill the truck, promote today, find catering clients, and a heat map of where the crowds are. Live demo: step into the app on a loaded demo truck — real leads, real hit areas, 4 memes on the house."/>
 <meta property="og:image" content="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg"/>
 <meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -116,9 +116,9 @@ a{-webkit-tap-highlight-color:transparent}
 .tour-copy p{color:var(--muted);font-size:14.5px;line-height:1.85;margin-top:20px;max-width:460px}
 .tour-copy p strong{color:var(--ink)}
 .tour-stage{display:flex;flex-direction:column;align-items:center}
-.tour-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px;max-width:100%}
-.tour-tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
-.tour-tab[aria-selected="true"]{background:var(--green);color:#fdfdfb;border-color:var(--green)}
+.tour-tabs,.demo-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px;max-width:100%}
+.tour-tab,.demo-tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
+.tour-tab[aria-selected="true"],.demo-tab[aria-selected="true"]{background:var(--green);color:#fdfdfb;border-color:var(--green)}
 .phone.app{width:min(300px,86vw);aspect-ratio:300/574}
 .app-screen{position:absolute;inset:0;overflow-y:auto;background:#f7f4ec;color:var(--ink);padding:34px 14px 16px;-webkit-overflow-scrolling:touch}
 .app-screen[hidden]{display:none}
@@ -140,7 +140,7 @@ a{-webkit-tap-highlight-color:transparent}
 .app-note{font-size:10.5px;line-height:1.6;color:var(--muted);background:var(--accent);border-radius:10px;padding:9px 12px;margin-top:10px}
 .app-note strong{color:var(--green)}
 .app-vault{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.app-vault a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.app-vault button{display:block;width:100%;padding:0;background:none;border-radius:10px;overflow:hidden;border:1px solid var(--border);cursor:pointer}
 .app-vault img{display:block;width:100%;height:auto}
 .app-thumb{border-radius:10px;border:1px solid var(--border);width:100%;height:auto;display:block;margin-bottom:8px}
 
@@ -216,10 +216,36 @@ a{-webkit-tap-highlight-color:transparent}
 .demo-status{margin-top:26px;border-top:1px solid var(--border);padding-top:22px}
 .demo-status h3{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--green)}
 .demo-status p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:8px}
-.demo-result img{display:block;max-width:560px;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);margin-top:14px}
-.demo-result .caption{font-size:15px;color:var(--ink);margin-top:14px;line-height:1.6}
-.demo-result .postcopy{background:var(--accent);border-radius:12px;padding:16px 18px;margin-top:14px;font-size:14px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+.demo-stage{display:flex;flex-direction:column;align-items:center;margin-top:20px}
+.demo-result .postcopy{background:var(--accent);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:11.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;text-align:left}
+.demo-result .vault-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--border)}
+.demo-result .vault-caption{font-size:12.5px;font-weight:600;line-height:1.5;color:var(--ink);margin-top:9px}
 .link-btn{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+
+/* live demo — step inside the Factory (loaded demo truck) */
+.live-lede{color:var(--muted);font-size:14.5px;line-height:1.85;max-width:660px}
+.live-lede strong{color:var(--ink)}
+.phone.app.live{width:min(344px,94vw)}
+button.app-cmd{font-family:var(--font-sans);cursor:pointer;width:100%}
+button.app-cmd:hover{border-color:var(--green)}
+.app-back{display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0 0 10px;color:var(--green);font-family:var(--font-sans);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.app-make{display:block;width:100%;margin-top:10px;background:var(--green);color:#fdfdfb;border:none;border-radius:10px;padding:12px;font-family:var(--font-sans);font-size:12.5px;font-weight:600;cursor:pointer}
+.app-make:hover{background:var(--green-deep)}
+.app-make[disabled]{opacity:.55;cursor:wait}
+.app-limit{border:1.5px solid var(--gold-deep);background:#fdf8ea;border-radius:10px;padding:11px 12px;margin-top:10px}
+.app-limit .t{font-weight:700;font-size:12px;line-height:1.4}
+.app-limit .m{color:var(--muted);font-size:10.5px;line-height:1.55;margin-top:3px}
+
+/* in-page creative lightbox — memes open here, never off the page */
+.lightbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
+.lightbox[hidden]{display:none}
+.lightbox-backdrop{position:absolute;inset:0;background:rgba(10,16,12,.82);border:none;padding:0;cursor:pointer;width:100%;height:100%}
+.lightbox-card{position:relative;margin:0;background:var(--card);border-radius:16px;box-shadow:var(--shadow);max-width:min(680px,100%);max-height:calc(100vh - 40px);overflow-y:auto;padding:18px}
+.lightbox-card img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border)}
+.lightbox-caption{font-size:16px;font-weight:600;line-height:1.55;color:var(--ink);margin-top:14px}
+.lightbox-postcopy{background:var(--accent);border-radius:12px;padding:14px 16px;margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+.lightbox-close{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(30,43,36,.18)}
+.lightbox-close svg{width:18px;height:18px}
 
 /* price */
 .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -261,9 +287,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
   <nav class="nav-links" aria-label="Main navigation">
     <a href="#commands">Commands</a>
     <a href="#example">Real example</a>
-    <a href="#demo">Free demo</a>
+    <a href="#demo">Live demo</a>
     <a href="#price">Price</a>
-    <a href="#demo" class="btn">Try the free demo</a>
+    <a href="#demo" class="btn">Enter the live demo</a>
   </nav>
 </header>
 
@@ -276,14 +302,14 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         <h1>A marketing crew for your truck, <em>on tap.</em></h1>
         <p class="hero-copy">Onboard your truck once — name, menu, prices, hours, spots, catering, ordering links — and it stays on file. From then on, ten one-tap commands run the marketing: real creatives from the Plunder &amp; Riffle engine, catering leads with sources, a heat map of where to park, and menu math that only claims a margin when you’ve given it your costs.</p>
         <div class="hero-actions">
-          <a href="#demo" class="btn light">Try the free demo
+          <a href="#demo" class="btn light">Enter the live demo
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
           <span class="hero-price">$99 one-time for the full Factory</span>
         </div>
         <p class="hero-note">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-          The demo below is real work, not a mockup — a genuine creative for your truck.
+          The live demo below is the real app on a loaded demo truck — step in and run it, memes included.
         </p>
       </div>
       <div class="hero-card">
@@ -303,10 +329,10 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
             </div>
           </div>
         </div>
-        <p class="phone-caption">On the phone: a rotating stream of real P&amp;R memes — this one was made for Wicked Kitchen today. <a href="https://bot.plunderandriffle.com/m/If28dMITjYsw/" id="ft-meme-link">Open this meme’s full preview</a></p>
+        <p class="phone-caption">On the phone: a rotating stream of real P&amp;R memes — this one was made for Wicked Kitchen today. <button type="button" class="link-btn" id="ft-meme-link" style="font-size:12.5px">See this meme up close</button></p>
         <div class="hero-card-body">
           <h2>Made by the Factory, for a real truck</h2>
-          <p>Every meme on that phone is a real creative for Wicked Kitchen of Galveston, TX, generated today by the Plunder &amp; Riffle engine — the stream cycles so the wall stays fresh. <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/">See a full preview page</a> — every creative the Factory makes comes back as a page like this.</p>
+          <p>Every meme on that phone is a real creative for Wicked Kitchen of Galveston, TX, generated today by the Plunder &amp; Riffle engine — the stream cycles so the wall stays fresh. In the app, each one lands in the truck’s Vault with its caption and post copy, ready to approve — <button type="button" class="link-btn" data-lightbox="1" style="font-size:13px">see the first one up close</button>.</p>
         </div>
       </div>
     </div>
@@ -375,7 +401,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
       <div class="run-grid">
         <figure>
           <img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="The Plunder &amp; Riffle creative for Wicked Kitchen: “You were just passing by — now find Wicked Kitchen in Galveston today”" width="1200" height="630" loading="lazy"/>
-          <figcaption>The creative: “You were just passing by — Now find Wicked Kitchen in Galveston today,” with a ready-to-post caption and the truck’s hashtag. <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/">Open the full preview page</a>.</figcaption>
+          <figcaption>The creative: “You were just passing by — Now find Wicked Kitchen in Galveston today,” with a ready-to-post caption and the truck’s hashtag. <button type="button" class="link-btn" data-lightbox="1" style="font-size:12.5px">See it up close</button>.</figcaption>
         </figure>
         <div>
           <h3 style="font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--green)">Galveston hit areas</h3>
@@ -402,7 +428,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         <div class="eyebrow">See the app</div>
         <h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:18px">Wicked Kitchen’s real data,<br/>live from the Factory.</h2>
         <p>This is a <strong>walkthrough</strong> — a rendition of the Food Truck AI Factory app’s real screens, populated with Wicked Kitchen’s actual production data: its profile, its catering leads, its heat map and its creative Vault. Tap through the screens the way the truck’s owner does.</p>
-        <p>Then scroll down and <strong>try it with your truck</strong> — the free demo below runs the same Factory on your details.</p>
+        <p>Then scroll down and <strong>step into the live demo</strong> — the same Factory, running live on this truck, with the meme lane open: 4 memes on the house.</p>
       </div>
       <div class="tour-stage">
         <div class="tour-tabs" role="tablist" aria-label="App walkthrough screens">
@@ -485,14 +511,14 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
                 <div class="app-sub">Real P&amp;R creatives · made today</div>
               </div>
               <div class="app-vault">
-                <a href="https://bot.plunderandriffle.com/m/If28dMITjYsw/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt="Wicked Kitchen meme: “Friday, Dec. 4 — the group chat becomes air traffic control”" loading="lazy"/></a>
-                <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="Wicked Kitchen meme: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/></a>
-                <a href="https://bot.plunderandriffle.com/m/siSlmEAu983f/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/siSlmEAu983f/og-card.jpg" alt="Wicked Kitchen meme: “Friday plans: find Wicked Kitchen in Galveston”" loading="lazy"/></a>
-                <a href="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/og-card.jpg" alt="Wicked Kitchen meme: “GPS says nearby. My stomach says closer”" loading="lazy"/></a>
-                <a href="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/og-card.jpg" alt="Wicked Kitchen meme: “Me refreshing Wicked Kitchen’s location”" loading="lazy"/></a>
-                <a href="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/og-card.jpg" alt="Wicked Kitchen meme: “Wicked Kitchen is roaming Galveston”" loading="lazy"/></a>
+                <button type="button" data-lightbox="0" aria-label="See the Wicked Kitchen meme “Friday, Dec. 4 — the group chat becomes air traffic control” up close"><img src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt="Wicked Kitchen meme: “Friday, Dec. 4 — the group chat becomes air traffic control”" loading="lazy"/></button>
+                <button type="button" data-lightbox="1" aria-label="See the Wicked Kitchen meme “You were just passing by” up close"><img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="Wicked Kitchen meme: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/></button>
+                <button type="button" data-lightbox="2" aria-label="See the Wicked Kitchen meme “Friday plans: find Wicked Kitchen in Galveston” up close"><img src="https://bot.plunderandriffle.com/m/siSlmEAu983f/og-card.jpg" alt="Wicked Kitchen meme: “Friday plans: find Wicked Kitchen in Galveston”" loading="lazy"/></button>
+                <button type="button" data-lightbox="3" aria-label="See the Wicked Kitchen meme “GPS says nearby. My stomach says closer” up close"><img src="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/og-card.jpg" alt="Wicked Kitchen meme: “GPS says nearby. My stomach says closer”" loading="lazy"/></button>
+                <button type="button" data-lightbox="4" aria-label="See the Wicked Kitchen meme “Me refreshing Wicked Kitchen’s location” up close"><img src="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/og-card.jpg" alt="Wicked Kitchen meme: “Me refreshing Wicked Kitchen’s location”" loading="lazy"/></button>
+                <button type="button" data-lightbox="5" aria-label="See the Wicked Kitchen meme “Wicked Kitchen is roaming Galveston” up close"><img src="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/og-card.jpg" alt="Wicked Kitchen meme: “Wicked Kitchen is roaming Galveston”" loading="lazy"/></button>
               </div>
-              <p class="app-note">Tap any creative for its full preview page — every creative the Factory makes comes back as a page like this, with post copy ready to approve.</p>
+              <p class="app-note">Tap any creative to see it up close — right here, with its caption. In the app it sits in the Vault with its post copy, ready for the owner to approve.</p>
             </div>
           </div>
         </div>
@@ -538,17 +564,77 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         <h3 id="ft-status-title">Your demo is in the queue</h3>
         <p id="ft-status-copy">The Factory’s executor picks up demo requests on its regular rounds — yours is usually ready within the hour. This page checks for you; leave it open, or come back to this browser later and it will still be here. No fake instant preview: when it lands, it’s the real thing.</p>
         <div class="demo-result" id="ft-result" hidden>
-          <img id="ft-result-img" src="" alt=""/>
-          <p class="caption" id="ft-result-caption"></p>
-          <p style="margin-top:10px"><a id="ft-result-link" href="#" target="_blank" rel="noopener" style="color:var(--green);font-weight:600">Open the full creative preview</a></p>
-          <div class="postcopy" id="ft-result-postcopy" hidden></div>
-          <h3 style="margin-top:26px">Your top hit areas</h3>
-          <p>Heat scores are estimates from public signals — anchor attractions, events and review volume — not measured foot traffic.</p>
-          <ul class="zone-list" id="ft-result-zones" style="margin-top:14px"></ul>
+          <div class="demo-stage">
+            <div class="demo-tabs" role="tablist" aria-label="Your truck inside the Factory — demo screens">
+              <button type="button" class="demo-tab" role="tab" id="demo-tab-home" aria-controls="demo-screen-home" aria-selected="true" data-demo="home">Home</button>
+              <button type="button" class="demo-tab" role="tab" id="demo-tab-vault" aria-controls="demo-screen-vault" aria-selected="false" data-demo="vault">Vault</button>
+              <button type="button" class="demo-tab" role="tab" id="demo-tab-heat" aria-controls="demo-screen-heat" aria-selected="false" data-demo="heat">Hit Areas</button>
+              <button type="button" class="demo-tab" role="tab" id="demo-tab-crew" aria-controls="demo-screen-crew" aria-selected="false" data-demo="crew">Crew</button>
+            </div>
+            <div class="phone app">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="app-screen" role="tabpanel" id="demo-screen-home" aria-labelledby="demo-tab-home" tabindex="0">
+                  <div class="app-head">
+                    <div class="app-truck" id="demo-home-truck">Your truck</div>
+                    <div class="app-sub" id="demo-home-sub">Your city · truck profile on file</div>
+                    <div class="app-chips"><span>Free demo</span><span>Profile live</span></div>
+                  </div>
+                  <div class="app-item"><div class="t">On the menu</div><p class="m" id="demo-home-menu"></p></div>
+                  <div class="app-h">One-tap commands</div>
+                  <div class="app-cmds">
+                    <div class="app-cmd">Fill My Truck<small>Today’s lunch-rush pack</small></div>
+                    <div class="app-cmd">Promote Today<small>Special + post, drafted</small></div>
+                    <div class="app-cmd">Make a Viral Meme<small>A real P&amp;R creative</small></div>
+                    <div class="app-cmd">Create a Food Commercial<small>Script, visuals, voice</small></div>
+                    <div class="app-cmd">Find Catering Clients<small>Leads with sources</small></div>
+                    <div class="app-cmd">Build a Weekly Marketing Plan<small>The week, mapped</small></div>
+                    <div class="app-cmd">Boost My Menu Profits<small>Margin math, honestly</small></div>
+                    <div class="app-cmd">Find New Locations<small>The heat map</small></div>
+                    <div class="app-cmd">Launch a Customer Promotion<small>Offers, drafted</small></div>
+                    <div class="app-cmd">Grow My Food Truck Business<small>The bigger plays</small></div>
+                  </div>
+                  <p class="app-note">This is the Factory’s Home screen with <strong>your truck on it</strong> — in the full Factory this profile stays on file and every command works from it.</p>
+                </div>
+                <div class="app-screen" role="tabpanel" id="demo-screen-vault" aria-labelledby="demo-tab-vault" tabindex="0" hidden>
+                  <div class="app-head">
+                    <div class="app-truck">Creative Vault</div>
+                    <div class="app-sub" id="demo-vault-sub">Your first creative</div>
+                  </div>
+                  <img class="vault-img" id="demo-vault-img" src="" alt=""/>
+                  <p class="vault-caption" id="demo-vault-caption"></p>
+                  <div class="postcopy" id="demo-vault-postcopy" hidden></div>
+                  <p class="app-note">Made for your truck by the Plunder &amp; Riffle engine. In the full Factory, this is where every creative waits — <strong>you approve it before it posts anywhere</strong>.</p>
+                </div>
+                <div class="app-screen" role="tabpanel" id="demo-screen-heat" aria-labelledby="demo-tab-heat" tabindex="0" hidden>
+                  <div class="app-head">
+                    <div class="app-truck">Hit Areas</div>
+                    <div class="app-sub" id="demo-heat-sub">Your city · ranked hottest first</div>
+                  </div>
+                  <div id="demo-heat-zones"></div>
+                  <p class="app-note">Heat scores are <strong>estimates from public signals</strong> — anchor attractions, events and review volume — never measured foot traffic.</p>
+                </div>
+                <div class="app-screen" role="tabpanel" id="demo-screen-crew" aria-labelledby="demo-tab-crew" tabindex="0" hidden>
+                  <div class="app-head">
+                    <div class="app-truck">Your crew</div>
+                    <div class="app-sub">Six specialists behind the taps</div>
+                  </div>
+                  <div class="app-item"><div class="t">Daily Lunch Rush</div><p class="m">Builds today’s special and the lunchtime push from your menu and where you’re parked.</p></div>
+                  <div class="app-item"><div class="t">Catering Hunter</div><p class="m">Finds the venues and events near you worth pitching and drafts the outreach — you approve every send.</p></div>
+                  <div class="app-item"><div class="t">Viral Food Factory</div><p class="m">The memes and commercials — like the one waiting in your Vault — straight from the P&amp;R engine.</p></div>
+                  <div class="app-item"><div class="t">Menu Money Machine</div><p class="m">Margin math per item, computed only from the prices and costs you give it.</p></div>
+                  <div class="app-item"><div class="t">Hungry Customer Club</div><p class="m">Promotions and reasons to come back, written for the people who already love your truck.</p></div>
+                  <div class="app-item"><div class="t">Truck Boss</div><p class="m">Keeps your numbers straight — sales days logged, the week reviewed, the next play called.</p></div>
+                  <p class="app-note">In the full Factory, this crew works your truck every day — the demo just gave them their first job.</p>
+                </div>
+              </div>
+            </div>
+            <p class="phone-caption">Your truck, inside the Factory — the free demo ran the real app on your details.</p>
+          </div>
         </div>
         <p id="ft-status-actions" style="margin-top:18px"><button type="button" class="link-btn" id="ft-reset">Start a new demo instead</button></p>
       </div>
-      <p class="run-note" style="margin-top:26px"><strong>What the demo returns:</strong> one real Plunder &amp; Riffle creative for your truck, your top hit areas for your city, and a ready-to-post caption. <strong>What it does not do:</strong> send catering outreach or post to your socials — that is the paid Factory, and even there, nothing sends or posts without your approval of the exact message.</p>
+      <p class="run-note" style="margin-top:26px"><strong>What the demo returns:</strong> your truck inside the Factory — its Home screen in the app, one real Plunder &amp; Riffle creative in its Vault with a ready-to-post caption, and your top hit areas mapped. The app is the demo. <strong>What it does not do:</strong> send catering outreach or post to your socials — that is the paid Factory, and even there, nothing sends or posts without your approval of the exact message.</p>
     </div>
   </section>
 
@@ -573,7 +659,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
       <article class="choice-card">
         <h3>Get the Factory</h3>
         <p class="choice-tag">One payment, yours to run</p>
-        <p>The Factory runs with your own Muse — you onboard the truck together in one sitting, and the crew works from your profile from then on. Start with the free demo above to see real output for your truck first; that’s the honest way to decide.</p>
+        <p>The Factory runs with your own Muse — you onboard the truck together in one sitting, and the crew works from your profile from then on. Start with the live demo above and watch the Factory run a real truck first; that’s the honest way to decide.</p>
         <p style="margin-top:16px"><a href="#demo" class="btn" id="ft-buy">Get the full Factory — $99
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
         <p id="ft-buy-note" style="margin-top:12px">Checkout opens at launch — the free demo is live now.</p>
@@ -615,8 +701,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
   <section class="site-width faq" id="questions">
     <h2>A few good questions.</h2>
     <div>
-      <details><summary>What exactly do I get from the free demo?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>One real Plunder &amp; Riffle creative made for your truck, the top hit areas for your city with heat scores and best days, and a ready-to-post caption. It is the Factory’s real work on your real details — the same engine and research the paid Factory uses, on a smaller job.</p></details>
-      <details><summary>How long does the demo take?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>Usually within the hour. Demo requests are worked by the Factory’s executor on its regular rounds, and a creative generation plus hit-area research is real work — we’d rather tell you that than fake an instant preview. This page polls for your result, and your request stays saved in this browser so you can come back to it.</p></details>
+      <details><summary>What exactly is the live demo?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>You step straight into the Food Truck AI Factory app — no form, no login — loaded with the house demo truck, Wicked Kitchen of Galveston, TX. Its profile, its 12 real catering leads, its 7 researched hit areas and its creative Vault are the real records, and the one-tap commands run on them. In the Vault you can also generate real Plunder &amp; Riffle memes for the demo truck on the house account — 4 free in demo mode, counted by the Factory itself. What the demo doesn’t have is <em>your</em> truck: your own profile is what the full Factory adds.</p></details>
+      <details><summary>How long does the demo take?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>Entering is instant — the app and its data are already loaded. A meme is real work, though: the Factory’s executor generates it on its regular rounds, usually ready within the hour, and the Vault screen updates itself while you wait. Your demo session stays saved in this browser for 24 hours, so you can leave and come back to the memes you made.</p></details>
       <details><summary>Will it post to my socials or email venues for me?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>The demo never does. In the paid Factory, posts and outreach are drafted and queued for you — and each one goes out only when you approve that exact post or message. Nothing publishes, sends or spends without your say on that specific item.</p></details>
       <details><summary>Are the heat scores real foot-traffic counts?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>No — and the Factory says so on the map itself. Heat scores are estimates built from public signals: anchor attractions, event calendars, ratings and review volume, and how the daypart fits a food truck. They rank where to try first; your own sales days, logged by Truck Boss, are what prove a spot.</p></details>
       <details><summary>What does the $99 buy, exactly?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>The full Food Truck AI Factory, one time: your truck’s persistent profile, all ten commands, the six-agent crew, catering outreach with your approval on every send, push-to-socials, and hit-area research for new territory. No subscription. It runs with your own Muse, set up together in one sitting.</p></details>
@@ -631,28 +717,95 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
       Food Truck AI Factory<span class="sr-only"> home</span>
     </a>
-    <p>A marketing crew for your truck, on tap. <a href="#demo">Try the free demo</a> · <a href="/spaces">All Spaces</a></p>
+    <p>A marketing crew for your truck, on tap. <a href="#demo">Enter the live demo</a> · <a href="/spaces">All Spaces</a></p>
     <p>© 2026 Food Truck AI Factory · Run on the Plunder &amp; Riffle engine</p>
   </div>
 </footer>
 
+<!-- In-page creative lightbox: memes open here, on this page -->
+<div class="lightbox" id="ft-lightbox" hidden role="dialog" aria-modal="true" aria-label="Creative, up close">
+  <button type="button" class="lightbox-backdrop" id="ft-lightbox-backdrop" aria-label="Close"></button>
+  <figure class="lightbox-card">
+    <button type="button" class="lightbox-close" id="ft-lightbox-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img id="ft-lightbox-img" src="" alt=""/>
+    <figcaption>
+      <p class="lightbox-caption" id="ft-lightbox-caption"></p>
+      <div class="lightbox-postcopy" id="ft-lightbox-postcopy" hidden></div>
+    </figcaption>
+  </figure>
+</div>
+
 <script>
 (function(){
   "use strict";
+  /* ── The Wicked Kitchen meme set ──────────────────────────────
+     Real P&R creatives made for Wicked Kitchen today (each
+     page's own og-card image, verified live). The images are the
+     only thing this page takes from the meme pages — nothing on
+     the page links out to them; a meme opens in the in-page
+     lightbox below, with its caption, and the visitor stays. */
+  var FT_MEME_DATA = [
+    { img: "https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg", caption: "Friday, Dec. 4: Wicked Kitchen in Galveston — the group chat becomes air traffic control" },
+    { img: "https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg", caption: "You were just passing by — Now find Wicked Kitchen in Galveston today" },
+    { img: "https://bot.plunderandriffle.com/m/siSlmEAu983f/og-card.jpg", caption: "Friday plans: find Wicked Kitchen in Galveston" },
+    { img: "https://bot.plunderandriffle.com/m/SIl58AkXPV_N/og-card.jpg", caption: "GPS says nearby. My stomach says closer" },
+    { img: "https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/og-card.jpg", caption: "Me refreshing Wicked Kitchen’s location" },
+    { img: "https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/og-card.jpg", caption: "Wicked Kitchen is roaming Galveston" }
+  ];
+
+  /* ── In-page lightbox ─────────────────────────────────────────
+     One shared overlay: a meme, large, with its caption (and
+     post copy when there is any). Closes on backdrop, the close
+     button, or Escape, and hands focus back to what opened it. */
+  var ftLightbox = (function(){
+    var box = document.getElementById("ft-lightbox");
+    var img = document.getElementById("ft-lightbox-img");
+    var cap = document.getElementById("ft-lightbox-caption");
+    var pc = document.getElementById("ft-lightbox-postcopy");
+    var closeBtn = document.getElementById("ft-lightbox-close");
+    var backdrop = document.getElementById("ft-lightbox-backdrop");
+    var opener = null;
+    function open(data, from){
+      if (!box || !data) return;
+      opener = from || null;
+      img.src = data.img;
+      img.alt = "Wicked Kitchen creative: “" + data.caption + "”";
+      cap.textContent = "“" + data.caption + "”";
+      if (data.postCopy) { pc.textContent = data.postCopy; pc.hidden = false; }
+      else { pc.textContent = ""; pc.hidden = true; }
+      box.hidden = false;
+      document.documentElement.style.overflow = "hidden";
+      if (closeBtn) closeBtn.focus();
+    }
+    function close(){
+      if (!box || box.hidden) return;
+      box.hidden = true;
+      document.documentElement.style.overflow = "";
+      if (opener && opener.focus) opener.focus();
+      opener = null;
+    }
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    if (backdrop) backdrop.addEventListener("click", close);
+    document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") close(); });
+    return { open: open, close: close };
+  })();
+  (function(){
+    var btns = document.querySelectorAll("[data-lightbox]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function(){
+        var d = FT_MEME_DATA[parseInt(this.getAttribute("data-lightbox"), 10) || 0];
+        ftLightbox.open(d, this);
+      });
+    }
+  })();
+
   /* ── Hero phone meme stream ───────────────────────────────────
-     Cycles real P&R creatives made for Wicked Kitchen today
-     (each page's own og-card image, verified live). Starts with
-     the Dec. 4 group-chat meme Dave picked. Fades every ~5s,
+     Cycles the meme set above as the phone's home screen. Starts
+     with the Dec. 4 group-chat meme Dave picked. Fades every ~5s,
      pauses on hover/tap, and a meme that fails to load is
      skipped rather than shown broken. */
-  var FT_MEMES = [
-    "https://bot.plunderandriffle.com/m/If28dMITjYsw/",
-    "https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/",
-    "https://bot.plunderandriffle.com/m/siSlmEAu983f/",
-    "https://bot.plunderandriffle.com/m/SIl58AkXPV_N/",
-    "https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/",
-    "https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/"
-  ];
   (function(){
     var img = document.getElementById("ft-meme");
     var blur = document.getElementById("ft-meme-blur");
@@ -668,24 +821,24 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
       }
     }
     function show(n, tries){
-      idx = ((n % FT_MEMES.length) + FT_MEMES.length) % FT_MEMES.length;
-      var src = FT_MEMES[idx] + "og-card.jpg";
+      idx = ((n % FT_MEME_DATA.length) + FT_MEME_DATA.length) % FT_MEME_DATA.length;
+      var src = FT_MEME_DATA[idx].img;
       var pre = new Image();
       pre.onload = function(){
         img.classList.remove("on");
         setTimeout(function(){
           img.src = src;
           if (blur) blur.src = src;
-          if (link) link.setAttribute("href", FT_MEMES[idx]);
           img.classList.add("on");
           setDots();
         }, 220);
       };
       pre.onerror = function(){
-        if ((tries || 0) < FT_MEMES.length) show(idx + 1, (tries || 0) + 1);
+        if ((tries || 0) < FT_MEME_DATA.length) show(idx + 1, (tries || 0) + 1);
       };
       pre.src = src;
     }
+    if (link) link.addEventListener("click", function(){ ftLightbox.open(FT_MEME_DATA[idx], this); });
     function tick(){ if (!paused) show(idx + 1); }
     function start(){ if (!timer) timer = setInterval(tick, 5000); }
     function stop(){ if (timer) { clearInterval(timer); timer = null; } }
@@ -732,6 +885,23 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     }
   })();
 
+  /* ── Demo result tabs — the visitor's truck in the app ────── */
+  (function(){
+    var tabs = document.querySelectorAll(".demo-tab");
+    if (!tabs.length) return;
+    function select(tab){
+      for (var i = 0; i < tabs.length; i++) {
+        var on = tabs[i] === tab;
+        tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+        var panel = document.getElementById("demo-screen-" + tabs[i].getAttribute("data-demo"));
+        if (panel) { panel.hidden = !on; if (on) panel.scrollTop = 0; }
+      }
+    }
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function(){ select(this); });
+    }
+  })();
+
   /* ── Checkout wiring ──────────────────────────────────────────
      FOOD_TRUCK_FACTORY_CHECKOUT_URL is the full Factory's Whop
      checkout link (mirrors FOOD_TRUCK_FACTORY_CHECKOUT_URL in
@@ -768,24 +938,29 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
   function render(demo){
     statusBox.hidden = false;
     if (demo.stage === "done" && demo.creative) {
-      statusTitle.textContent = "Your demo is ready";
-      statusCopy.textContent = "Made for " + demo.truckName + " in " + demo.city + " — a real creative from the Plunder & Riffle engine, plus where the Factory would aim it.";
-      var img = document.getElementById("ft-result-img");
-      img.src = demo.creative.imageUrl;
-      img.alt = "Your free demo creative for " + demo.truckName + ": “" + demo.creative.caption + "”";
-      document.getElementById("ft-result-caption").textContent = "“" + demo.creative.caption + "”";
-      document.getElementById("ft-result-link").href = demo.creative.previewUrl;
-      var pc = document.getElementById("ft-result-postcopy");
+      statusTitle.textContent = "Your demo is ready — your truck, inside the Factory";
+      statusCopy.textContent = "This is " + demo.truckName + " of " + demo.city + " on the Factory’s own screens: your profile on Home, the creative the engine made for you waiting in the Vault, and your hit areas mapped. Tap through the phone — that’s the app, with you in it.";
+      /* Home — the visitor's own profile */
+      document.getElementById("demo-home-truck").textContent = demo.truckName;
+      document.getElementById("demo-home-sub").textContent = demo.city + " · truck profile on file";
+      document.getElementById("demo-home-menu").textContent = demo.menuText || "";
+      /* Vault — their creative, inside the phone, never a link out */
+      document.getElementById("demo-vault-sub").textContent = "Made for " + demo.truckName + " · by the P&R engine";
+      var vimg = document.getElementById("demo-vault-img");
+      vimg.src = demo.creative.imageUrl;
+      vimg.alt = "Your free demo creative for " + demo.truckName + ": “" + demo.creative.caption + "”";
+      document.getElementById("demo-vault-caption").textContent = "“" + demo.creative.caption + "”";
+      var pc = document.getElementById("demo-vault-postcopy");
       var copy = demo.creative.postCopy || "";
       if (demo.creative.hashtags) copy = (copy ? copy + "\n\n" : "") + demo.creative.hashtags;
       if (copy) { pc.textContent = copy; pc.hidden = false; } else { pc.hidden = true; }
-      var zones = document.getElementById("ft-result-zones");
-      zones.innerHTML = (demo.zones || []).map(function(z){
+      /* Hit Areas — their zones, as the app lists them */
+      document.getElementById("demo-heat-sub").textContent = demo.city + " · ranked hottest first";
+      document.getElementById("demo-heat-zones").innerHTML = (demo.zones || []).map(function(z){
         var meta = [z.bestDaypart, z.bestDays].filter(Boolean).join(" · ");
-        return '<li class="zone"><div><div class="zone-name">' + esc(z.name) + "</div>" +
-          (meta ? '<div class="zone-meta">' + esc(meta) + "</div>" : "") +
-          (z.whyHot ? '<div class="zone-meta">' + esc(z.whyHot) + "</div>" : "") +
-          '</div><div class="heat">' + esc(z.heatScore) + "<small>heat</small></div></li>";
+        var sub = [meta, z.whyHot].filter(Boolean).join(" — ");
+        return '<div class="app-item"><span class="app-heat">' + esc(z.heatScore) + '</span><div class="t">' + esc(z.name) + "</div>" +
+          (sub ? '<p class="m">' + esc(sub) + "</p>" : "") + "</div>";
       }).join("");
       resultBox.hidden = false;
       return true;
