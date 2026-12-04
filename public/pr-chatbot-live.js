@@ -80,7 +80,7 @@
   if (document.getElementById('prcb-root')) return; // never double-install
 
   var css = [
-    '#prcb-root{position:fixed;right:20px;bottom:20px;z-index:2147483000;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}',
+    '#prcb-root{position:fixed;right:20px;bottom:20px;z-index:2147483000;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#101418}',
     '#prcb-btn{display:flex;align-items:center;gap:8px;background:' + ACCENT + ';color:#fff;border:0;border-radius:999px;padding:13px 18px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(16,20,24,.25)}',
     '#prcb-panel{display:none;width:340px;max-width:calc(100vw - 32px);height:480px;max-height:calc(100vh - 110px);background:#fff;border:1px solid #D9DEE3;border-radius:14px;overflow:hidden;flex-direction:column;box-shadow:0 16px 44px rgba(16,20,24,.28)}',
     '#prcb-panel.prcb-open{display:flex}',
@@ -89,13 +89,13 @@
     '#prcb-close{background:none;border:0;color:#F6F7F9;font-size:20px;cursor:pointer;line-height:1}',
     '#prcb-log{flex:1;overflow-y:auto;padding:14px;background:#F6F7F9;display:flex;flex-direction:column;gap:10px}',
     '.prcb-msg{max-width:85%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}',
-    '.prcb-bot{background:#fff;border:1px solid #D9DEE3;align-self:flex-start;border-bottom-left-radius:4px}',
+    '.prcb-bot{background:#fff;color:#101418;border:1px solid #D9DEE3;align-self:flex-start;border-bottom-left-radius:4px}',
     '.prcb-user{background:' + ACCENT + ';color:#fff;align-self:flex-end;border-bottom-right-radius:4px}',
     '#prcb-starters{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;background:#F6F7F9}',
     '.prcb-chip{background:#fff;border:1px solid ' + ACCENT + ';color:' + ACCENT + ';border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}',
     '.prcb-cta{display:inline-block;margin:4px 6px 0 0;background:#E8A33D;color:#101418;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none}',
     '#prcb-form{display:flex;border-top:1px solid #D9DEE3;background:#fff}',
-    '#prcb-input{flex:1;border:0;padding:13px 14px;font-size:14px;outline:none}',
+    '#prcb-input{flex:1;border:0;padding:13px 14px;font-size:14px;outline:none;color:#101418;background:#fff}',
     '#prcb-send{background:' + ACCENT + ';color:#fff;border:0;padding:0 18px;font-size:14px;font-weight:600;cursor:pointer}',
     // The launcher sat on the same line as the signup button and stole the click
     // (Dave, 2026-12-03). Below desktop width it becomes a quiet circle in the
@@ -166,9 +166,9 @@
     wrap.textContent = reason || 'Want us to reach out? Leave your name and number:';
     var f = document.createElement('form');
     f.innerHTML =
-      '<input required name="name" placeholder="Your name" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 6px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px">' +
-      '<input required name="phone" placeholder="Phone number" style="display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px">' +
-      '<input name="need" placeholder="What do you need? (optional)" style="display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px">' +
+      '<input required name="name" placeholder="Your name" style="display:block;width:100%;box-sizing:border-box;margin:8px 0 6px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px;color:#101418;background:#fff">' +
+      '<input required name="phone" placeholder="Phone number" style="display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px;color:#101418;background:#fff">' +
+      '<input name="need" placeholder="What do you need? (optional)" style="display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px;border:1px solid #D9DEE3;border-radius:8px;font-size:14px;color:#101418;background:#fff">' +
       '<button type="submit" style="background:' + ACCENT + ';color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer">Send to the team</button>';
     f.addEventListener('submit', function (e) {
       e.preventDefault();
