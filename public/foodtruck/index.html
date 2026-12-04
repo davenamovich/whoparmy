@@ -527,114 +527,160 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     </div>
   </section>
 
-  <!-- Free demo -->
+  <!-- Live demo -->
   <section class="site-width collection" id="demo" style="padding-top:0">
     <div class="section-head">
-      <div><div class="eyebrow">Free demo</div><h2>See it work<br/>on your truck.</h2></div>
-      <p>No login, no card. Name your truck and its city —<br/>the Factory does the rest.</p>
+      <div><div class="eyebrow">Live demo</div><h2>Step inside<br/>the Factory.</h2></div>
+      <p>No form, no login, no card. The app is loaded<br/>with a real truck — walk in and run it.</p>
     </div>
     <div class="demo-card">
-      <form id="ft-form" novalidate>
-        <div class="demo-grid">
-          <div class="field">
-            <label for="ft-name">Your truck’s name</label>
-            <input id="ft-name" name="truckName" type="text" maxlength="120" autocomplete="organization" placeholder="e.g. Wicked Kitchen" required/>
-          </div>
-          <div class="field">
-            <label for="ft-city">City</label>
-            <input id="ft-city" name="city" type="text" maxlength="120" autocomplete="address-level2" placeholder="e.g. Galveston, TX" required/>
-          </div>
-          <div class="field full">
-            <label for="ft-menu">Your cuisine, or 2–3 menu items</label>
-            <textarea id="ft-menu" name="menuText" maxlength="600" placeholder="e.g. Smash burgers, loaded fries, elote cups" required></textarea>
-          </div>
-          <div class="field full">
-            <label for="ft-email">Email <span>(optional — only if you want the result sent to you too)</span></label>
-            <input id="ft-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@yourtruck.com"/>
-          </div>
-        </div>
+      <div id="live-entry">
+        <p class="live-lede">Demo mode: you’re stepping into the Food Truck AI Factory as <strong>Wicked Kitchen, Galveston TX</strong> — the house demo truck. Its profile, its <strong>12 real catering leads</strong>, its <strong>7 researched hit areas</strong> and its creative Vault inside are the real records, and the commands work on them. One lane is fully live in here: <strong>Make a Viral Meme</strong> — the Plunder &amp; Riffle engine generates real memes for the demo truck on the house account, <strong>4 free in demo mode</strong>, counted by the Factory itself.</p>
         <div class="demo-actions">
-          <button class="btn" type="submit" id="ft-submit">Run my free demo
+          <button class="btn" type="button" id="ft-enter">Enter the live demo
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
-          <p class="form-error" id="ft-error" role="alert" hidden></p>
+          <p class="form-error" id="live-error" role="alert" hidden></p>
         </div>
-      </form>
-      <div class="demo-status" id="ft-status" aria-live="polite" hidden>
-        <h3 id="ft-status-title">Your demo is in the queue</h3>
-        <p id="ft-status-copy">The Factory’s executor picks up demo requests on its regular rounds — yours is usually ready within the hour. This page checks for you; leave it open, or come back to this browser later and it will still be here. No fake instant preview: when it lands, it’s the real thing.</p>
-        <div class="demo-result" id="ft-result" hidden>
-          <div class="demo-stage">
-            <div class="demo-tabs" role="tablist" aria-label="Your truck inside the Factory — demo screens">
-              <button type="button" class="demo-tab" role="tab" id="demo-tab-home" aria-controls="demo-screen-home" aria-selected="true" data-demo="home">Home</button>
-              <button type="button" class="demo-tab" role="tab" id="demo-tab-vault" aria-controls="demo-screen-vault" aria-selected="false" data-demo="vault">Vault</button>
-              <button type="button" class="demo-tab" role="tab" id="demo-tab-heat" aria-controls="demo-screen-heat" aria-selected="false" data-demo="heat">Hit Areas</button>
-              <button type="button" class="demo-tab" role="tab" id="demo-tab-crew" aria-controls="demo-screen-crew" aria-selected="false" data-demo="crew">Crew</button>
-            </div>
-            <div class="phone app">
-              <div class="phone-screen">
-                <div class="phone-notch"></div>
-                <div class="app-screen" role="tabpanel" id="demo-screen-home" aria-labelledby="demo-tab-home" tabindex="0">
-                  <div class="app-head">
-                    <div class="app-truck" id="demo-home-truck">Your truck</div>
-                    <div class="app-sub" id="demo-home-sub">Your city · truck profile on file</div>
-                    <div class="app-chips"><span>Free demo</span><span>Profile live</span></div>
-                  </div>
-                  <div class="app-item"><div class="t">On the menu</div><p class="m" id="demo-home-menu"></p></div>
-                  <div class="app-h">One-tap commands</div>
-                  <div class="app-cmds">
-                    <div class="app-cmd">Fill My Truck<small>Today’s lunch-rush pack</small></div>
-                    <div class="app-cmd">Promote Today<small>Special + post, drafted</small></div>
-                    <div class="app-cmd">Make a Viral Meme<small>A real P&amp;R creative</small></div>
-                    <div class="app-cmd">Create a Food Commercial<small>Script, visuals, voice</small></div>
-                    <div class="app-cmd">Find Catering Clients<small>Leads with sources</small></div>
-                    <div class="app-cmd">Build a Weekly Marketing Plan<small>The week, mapped</small></div>
-                    <div class="app-cmd">Boost My Menu Profits<small>Margin math, honestly</small></div>
-                    <div class="app-cmd">Find New Locations<small>The heat map</small></div>
-                    <div class="app-cmd">Launch a Customer Promotion<small>Offers, drafted</small></div>
-                    <div class="app-cmd">Grow My Food Truck Business<small>The bigger plays</small></div>
-                  </div>
-                  <p class="app-note">This is the Factory’s Home screen with <strong>your truck on it</strong> — in the full Factory this profile stays on file and every command works from it.</p>
+        <p class="run-note" style="margin-top:22px"><strong>How it works:</strong> entering loads your demo credentials — a session that lives in this browser for 24 hours, so you can leave and come back to the memes you made. <strong>What the demo never does:</strong> send catering outreach or post to socials. In the full Factory, those go out only when the owner approves the exact message — the demo shows you the drafts and the data, and sends nothing.</p>
+      </div>
+      <div id="live-app" hidden>
+        <div class="demo-stage" style="margin-top:4px">
+          <div class="demo-tabs" role="tablist" aria-label="Live demo screens">
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-home" aria-controls="live-screen-home" aria-selected="true" data-live="home">Home</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-rush" aria-controls="live-screen-rush" aria-selected="false" data-live="rush">Lunch Rush</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-leads" aria-controls="live-screen-leads" aria-selected="false" data-live="leads">Leads</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-heat" aria-controls="live-screen-heat" aria-selected="false" data-live="heat">Hit Areas</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-vault" aria-controls="live-screen-vault" aria-selected="false" data-live="vault">Vault</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-plan" aria-controls="live-screen-plan" aria-selected="false" data-live="plan">Week Plan</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-menu" aria-controls="live-screen-menu" aria-selected="false" data-live="menu">Menu Money</button>
+          </div>
+          <div class="phone app live">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="app-screen" role="tabpanel" id="live-screen-home" aria-labelledby="live-tab-home" tabindex="0">
+                <div class="app-head">
+                  <div class="app-truck">Wicked Kitchen</div>
+                  <div class="app-sub">Galveston, TX · truck profile on file</div>
+                  <div class="app-chips"><span>Demo mode</span><span>#WickedKitchen</span><span>12 catering leads</span><span>7 hit areas</span></div>
                 </div>
-                <div class="app-screen" role="tabpanel" id="demo-screen-vault" aria-labelledby="demo-tab-vault" tabindex="0" hidden>
-                  <div class="app-head">
-                    <div class="app-truck">Creative Vault</div>
-                    <div class="app-sub" id="demo-vault-sub">Your first creative</div>
-                  </div>
-                  <img class="vault-img" id="demo-vault-img" src="" alt=""/>
-                  <p class="vault-caption" id="demo-vault-caption"></p>
-                  <div class="postcopy" id="demo-vault-postcopy" hidden></div>
-                  <p class="app-note">Made for your truck by the Plunder &amp; Riffle engine. In the full Factory, this is where every creative waits — <strong>you approve it before it posts anywhere</strong>.</p>
+                <div class="app-h">One-tap commands — they work</div>
+                <div class="app-cmds">
+                  <button type="button" class="app-cmd" data-goto="rush">Fill My Truck<small>Today’s lunch-rush pack</small></button>
+                  <button type="button" class="app-cmd" data-goto="rush">Promote Today<small>Special + post, drafted</small></button>
+                  <button type="button" class="app-cmd" data-goto="vault">Make a Viral Meme<small>Live in this demo — on the house</small></button>
+                  <button type="button" class="app-cmd" data-goto="vault">Create a Food Commercial<small>The engine’s creative lane</small></button>
+                  <button type="button" class="app-cmd" data-goto="leads">Find Catering Clients<small>Leads with sources</small></button>
+                  <button type="button" class="app-cmd" data-goto="plan">Build a Weekly Marketing Plan<small>The week, mapped</small></button>
+                  <button type="button" class="app-cmd" data-goto="menu">Boost My Menu Profits<small>Margin math, honestly</small></button>
+                  <button type="button" class="app-cmd" data-goto="heat">Find New Locations<small>The heat map</small></button>
+                  <button type="button" class="app-cmd" data-goto="vault">Launch a Customer Promotion<small>Rides on a creative</small></button>
+                  <button type="button" class="app-cmd" data-goto="plan">Grow My Food Truck Business<small>The bigger plays</small></button>
                 </div>
-                <div class="app-screen" role="tabpanel" id="demo-screen-heat" aria-labelledby="demo-tab-heat" tabindex="0" hidden>
-                  <div class="app-head">
-                    <div class="app-truck">Hit Areas</div>
-                    <div class="app-sub" id="demo-heat-sub">Your city · ranked hottest first</div>
-                  </div>
-                  <div id="demo-heat-zones"></div>
-                  <p class="app-note">Heat scores are <strong>estimates from public signals</strong> — anchor attractions, events and review volume — never measured foot traffic.</p>
+                <p class="app-note"><strong>Demo mode</strong> — Wicked Kitchen’s real data, loaded for you. In the full Factory this profile is <em>your</em> truck, and every command works from it the same way.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-rush" aria-labelledby="live-tab-rush" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Daily Lunch Rush</div>
+                  <div class="app-sub">Today’s pack · Wicked Kitchen</div>
                 </div>
-                <div class="app-screen" role="tabpanel" id="demo-screen-crew" aria-labelledby="demo-tab-crew" tabindex="0" hidden>
-                  <div class="app-head">
-                    <div class="app-truck">Your crew</div>
-                    <div class="app-sub">Six specialists behind the taps</div>
-                  </div>
-                  <div class="app-item"><div class="t">Daily Lunch Rush</div><p class="m">Builds today’s special and the lunchtime push from your menu and where you’re parked.</p></div>
-                  <div class="app-item"><div class="t">Catering Hunter</div><p class="m">Finds the venues and events near you worth pitching and drafts the outreach — you approve every send.</p></div>
-                  <div class="app-item"><div class="t">Viral Food Factory</div><p class="m">The memes and commercials — like the one waiting in your Vault — straight from the P&amp;R engine.</p></div>
-                  <div class="app-item"><div class="t">Menu Money Machine</div><p class="m">Margin math per item, computed only from the prices and costs you give it.</p></div>
-                  <div class="app-item"><div class="t">Hungry Customer Club</div><p class="m">Promotions and reasons to come back, written for the people who already love your truck.</p></div>
-                  <div class="app-item"><div class="t">Truck Boss</div><p class="m">Keeps your numbers straight — sales days logged, the week reviewed, the next play called.</p></div>
-                  <p class="app-note">In the full Factory, this crew works your truck every day — the demo just gave them their first job.</p>
+                <div class="app-item"><div class="t">Today’s spot</div><p class="m">Seawall &amp; Pleasure Pier — heat 92, lunch through evening, strongest Fri–Sun. The island’s biggest walk-by crowd.</p></div>
+                <div class="app-item"><div class="t">Creative, ready to post</div><img class="app-thumb" src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="P&amp;R meme for Wicked Kitchen: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/><p class="m">“You were just passing by — Now find Wicked Kitchen in Galveston today.” Caption drafted, tagged #WickedKitchen.</p></div>
+                <div class="app-item"><div class="t">Catering queue</div><p class="m">12 Galveston catering leads on file — outreach drafts written, waiting on approval.</p></div>
+                <p class="app-note"><strong>Your call:</strong> the pack is generated for you — anything that posts or sends goes out only when you approve it.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-leads" aria-labelledby="live-tab-leads" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Catering Hunter</div>
+                  <div class="app-sub">12 leads · Galveston, TX</div>
                 </div>
+                <div class="app-item"><div class="t">Galveston Island Brewing<span class="app-tag">Enriched</span></div><p class="m">Breweries &amp; taprooms · info@galvestonislandbrewing.com · 409-740-7000</p></div>
+                <div class="app-item"><div class="t">Beerfoot Beach Bar<span class="app-tag">Enriched</span></div><p class="m">Breweries &amp; taprooms · Seawall Blvd · (409) 770-0999</p></div>
+                <div class="app-item"><div class="t">Galveston Sandcastle Festival<span class="app-tag">Enriched</span></div><p class="m">Festivals · East Beach · info@galvestonsandcastlefestival.com</p></div>
+                <div class="app-item"><div class="t">Holiday Inn Resort Galveston</div><p class="m">Corporate · on the beach</p></div>
+                <div class="app-item"><div class="t">DoubleTree by Hilton Galveston Beach</div><p class="m">Corporate</p></div>
+                <div class="app-item"><div class="t">Sea Star Base Galveston</div><p class="m">Corporate · events &amp; retreats</p></div>
+                <div class="app-item"><div class="t">Bayside Event Center</div><p class="m">Corporate · events</p></div>
+                <div class="app-item"><div class="t">Far From Home</div><p class="m">Festivals · Seawall food truck garden</p></div>
+                <div class="app-item"><div class="t">Galveston Island Oktoberfest</div><p class="m">Festivals · historic district</p></div>
+                <div class="app-item"><div class="t">Yaga’s Chili Quest &amp; Beer Fest</div><p class="m">Festivals · downtown</p></div>
+                <div class="app-item"><div class="t">Mardi Gras! Galveston</div><p class="m">Festivals</p></div>
+                <div class="app-item"><div class="t">Galveston Art Week</div><p class="m">Festivals · Postoffice Street</p></div>
+                <p class="app-note"><strong>Approval first:</strong> every lead has a drafted outreach email — and nothing sends until the owner approves that exact message. Replies land back on the lead’s thread.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-heat" aria-labelledby="live-tab-heat" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Hit Areas</div>
+                  <div class="app-sub">Galveston, TX · ranked hottest first</div>
+                </div>
+                <div class="app-item"><span class="app-heat">92</span><div class="t">Seawall &amp; Pleasure Pier</div><p class="m">Lunch through evening · Fri–Sun</p></div>
+                <div class="app-item"><span class="app-heat">88</span><div class="t">Downtown Strand &amp; Postoffice</div><p class="m">Lunch + event evenings · Thu–Sat</p></div>
+                <div class="app-item"><span class="app-heat">81</span><div class="t">UTMB Medical District</div><p class="m">Weekday lunch · Mon–Fri</p></div>
+                <div class="app-item"><span class="app-heat">78</span><div class="t">East Beach</div><p class="m">Midday through afternoon · Sat–Sun</p></div>
+                <div class="app-item"><span class="app-heat">74</span><div class="t">Moody Gardens &amp; Convention District</div><p class="m">Lunch + event evenings · Fri–Sun</p></div>
+                <div class="app-item"><span class="app-heat">70</span><div class="t">West End Brewing / Stewart Rd</div><p class="m">Evenings · Thu–Sat</p></div>
+                <div class="app-item"><span class="app-heat">66</span><div class="t">Texas A&amp;M Galveston</div><p class="m">Weekday lunch + dinner · Mon–Thu</p></div>
+                <p class="app-note">Heat scores are <strong>estimates from public signals</strong> — anchor draw, events, review volume — never measured foot traffic.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-vault" aria-labelledby="live-tab-vault" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Creative Vault</div>
+                  <div class="app-sub">Wicked Kitchen · real P&amp;R creatives</div>
+                </div>
+                <div class="app-note" style="margin-top:0"><strong>Demo mode:</strong> <span id="live-allowance-text">4 free memes on the house in this demo — you have 4 left.</span> Every meme is a real Plunder &amp; Riffle generation on the house account, counted by the Factory server-side — not by your browser.</div>
+                <button type="button" class="app-make" id="ft-make">Make a meme for Wicked Kitchen</button>
+                <p id="live-meme-status" aria-live="polite" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.55"></p>
+                <div class="app-limit" id="live-limit" hidden>
+                  <div class="t">Demo limit reached — 4 memes on the house</div>
+                  <p class="m">That’s the demo’s cap, counted by the Factory itself. The full Factory makes memes without it — your truck, your profile, the same engine.</p>
+                  <p style="margin-top:8px"><a href="#price" id="live-buy" class="link-btn" style="font-size:12px">Get the full Factory — $99, one time</a></p>
+                </div>
+                <div class="app-h">Your demo memes</div>
+                <div id="live-memes"><p style="font-size:11px;color:var(--muted);line-height:1.55">None yet — your first one is one tap up.</p></div>
+                <div class="app-h">Already in the Vault</div>
+                <div class="app-vault">
+                  <button type="button" data-lightbox="0" aria-label="See the Wicked Kitchen meme “Friday, Dec. 4 — the group chat becomes air traffic control” up close"><img src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt="Wicked Kitchen meme: “Friday, Dec. 4 — the group chat becomes air traffic control”" loading="lazy"/></button>
+                  <button type="button" data-lightbox="1" aria-label="See the Wicked Kitchen meme “You were just passing by” up close"><img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="Wicked Kitchen meme: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/></button>
+                  <button type="button" data-lightbox="2" aria-label="See the Wicked Kitchen meme “Friday plans: find Wicked Kitchen in Galveston” up close"><img src="https://bot.plunderandriffle.com/m/siSlmEAu983f/og-card.jpg" alt="Wicked Kitchen meme: “Friday plans: find Wicked Kitchen in Galveston”" loading="lazy"/></button>
+                  <button type="button" data-lightbox="3" aria-label="See the Wicked Kitchen meme “GPS says nearby. My stomach says closer” up close"><img src="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/og-card.jpg" alt="Wicked Kitchen meme: “GPS says nearby. My stomach says closer”" loading="lazy"/></button>
+                  <button type="button" data-lightbox="4" aria-label="See the Wicked Kitchen meme “Me refreshing Wicked Kitchen’s location” up close"><img src="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/og-card.jpg" alt="Wicked Kitchen meme: “Me refreshing Wicked Kitchen’s location”" loading="lazy"/></button>
+                  <button type="button" data-lightbox="5" aria-label="See the Wicked Kitchen meme “Wicked Kitchen is roaming Galveston” up close"><img src="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/og-card.jpg" alt="Wicked Kitchen meme: “Wicked Kitchen is roaming Galveston”" loading="lazy"/></button>
+                </div>
+                <p class="app-note">Commercials and promotions ride this same creative lane — in the full Factory they’re built from your menu, and <strong>you approve every creative before it posts anywhere</strong>.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-plan" aria-labelledby="live-tab-plan" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">This Week</div>
+                  <div class="app-sub">Wicked Kitchen · built from its hit areas</div>
+                </div>
+                <div class="app-item"><div class="t">Mon–Fri · lunch</div><p class="m">UTMB Medical District (heat 81) — the weekday lunch crowd, then Texas A&amp;M Galveston (66) for term-time dinner, Mon–Thu.</p></div>
+                <div class="app-item"><div class="t">Thu–Sat · evenings</div><p class="m">Downtown Strand &amp; Postoffice (88) on event evenings; West End Brewing / Stewart Rd (70) for the brewery crowd.</p></div>
+                <div class="app-item"><div class="t">Fri–Sun · the anchor</div><p class="m">Seawall &amp; Pleasure Pier (92), lunch through evening — the island’s biggest walk-by crowd, and the week’s catering pitches go to the 12 leads on file.</p></div>
+                <div class="app-item"><div class="t">Weekends · midday</div><p class="m">East Beach (78) midday through afternoon; Moody Gardens &amp; Convention District (74) when events run.</p></div>
+                <p class="app-note">This sketch is assembled only from Wicked Kitchen’s researched hit areas and their best days. In the full Factory, <strong>Truck Boss</strong> builds the plan around your hours, your regular spots and your logged sales days.</p>
+              </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-menu" aria-labelledby="live-tab-menu" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Menu Money Machine</div>
+                  <div class="app-sub">Wicked Kitchen · margin math, honestly</div>
+                </div>
+                <div class="app-item"><div class="t">On the menu</div><p class="m">Smash burgers, loaded fries, elote cups — from the truck’s profile.</p></div>
+                <div class="app-item"><div class="t">The honest math</div><p class="m">This demo profile carries menu items but no prices or item costs — so Menu Money Machine won’t claim a single margin here. It computes only from numbers the owner gives it: price minus cost, per item, nothing invented.</p></div>
+                <div class="app-item"><div class="t">In your Factory</div><p class="m">Add your prices and costs at onboarding and this screen reprices, bundles and flags the losers — from your numbers.</p></div>
+                <p class="app-note">A margin the Factory can’t ground is a margin it won’t state — that rule runs in the demo exactly as it runs for owners.</p>
               </div>
             </div>
-            <p class="phone-caption">Your truck, inside the Factory — the free demo ran the real app on your details.</p>
           </div>
+          <p class="phone-caption">Demo mode — Wicked Kitchen’s real data; memes run on the house account (4 free in the demo).</p>
         </div>
-        <p id="ft-status-actions" style="margin-top:18px"><button type="button" class="link-btn" id="ft-reset">Start a new demo instead</button></p>
+        <p style="margin-top:16px"><span id="live-session-note" style="color:var(--muted);font-size:13px">Demo session — good for 24 hours in this browser.</span> <button type="button" class="link-btn" id="ft-leave">End this demo session</button></p>
       </div>
-      <p class="run-note" style="margin-top:26px"><strong>What the demo returns:</strong> your truck inside the Factory — its Home screen in the app, one real Plunder &amp; Riffle creative in its Vault with a ready-to-post caption, and your top hit areas mapped. The app is the demo. <strong>What it does not do:</strong> send catering outreach or post to your socials — that is the paid Factory, and even there, nothing sends or posts without your approval of the exact message.</p>
     </div>
   </section>
 
@@ -885,158 +931,293 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     }
   })();
 
-  /* ── Demo result tabs — the visitor's truck in the app ────── */
-  (function(){
-    var tabs = document.querySelectorAll(".demo-tab");
-    if (!tabs.length) return;
-    function select(tab){
-      for (var i = 0; i < tabs.length; i++) {
-        var on = tabs[i] === tab;
-        tabs[i].setAttribute("aria-selected", on ? "true" : "false");
-        var panel = document.getElementById("demo-screen-" + tabs[i].getAttribute("data-demo"));
-        if (panel) { panel.hidden = !on; if (on) panel.scrollTop = 0; }
-      }
-    }
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].addEventListener("click", function(){ select(this); });
-    }
-  })();
+  /* ── Live demo — step inside the Factory ──────────────────────
+     Dave, 2026-12-04: "Just let users in for a demo — with loaded
+     demo credentials — with 4 memes allowed on house account."
+     Entering mints a demo session (POST /api/food-truck/live/
+     session); the token is the loaded credential, kept in this
+     browser for the session's 24h life. The app inside runs the
+     house demo truck (Wicked Kitchen, Galveston TX) on its real
+     data. The meme lane is live: POST /api/food-truck/live/meme
+     queues a real P&R generation on the house account, and the
+     SERVER counts — 4 per session, at queue time. This script
+     only renders what the server says; it keeps no count of its
+     own that could be talked past the limit. */
+  var LIVE_KEY = "ft_live_session";
+  var liveToken = null;
+  var liveTimer = null;
+  var liveEntered = false;
 
-  /* ── Checkout wiring ──────────────────────────────────────────
-     FOOD_TRUCK_FACTORY_CHECKOUT_URL is the full Factory's Whop
-     checkout link (mirrors FOOD_TRUCK_FACTORY_CHECKOUT_URL in
-     src/lib/food-truck-demo.ts). It stays EMPTY until the Whop
-     product exists — while empty, the buy button points at the
-     free demo and the note under it says checkout opens at
-     launch. Never put an invented checkout URL here. */
-  var FOOD_TRUCK_FACTORY_CHECKOUT_URL = "https://whop.com/checkout/plan_CxTjYSVNjPESq";
-  var buy = document.getElementById("ft-buy");
-  if (buy && FOOD_TRUCK_FACTORY_CHECKOUT_URL) {
-    buy.setAttribute("href", FOOD_TRUCK_FACTORY_CHECKOUT_URL);
-    var note = document.getElementById("ft-buy-note");
-    if (note) note.textContent = "One-time payment — no subscription.";
-  }
-
-  var TOKEN_KEY = "ft_demo_token";
-  var form = document.getElementById("ft-form");
-  var errBox = document.getElementById("ft-error");
-  var statusBox = document.getElementById("ft-status");
-  var statusTitle = document.getElementById("ft-status-title");
-  var statusCopy = document.getElementById("ft-status-copy");
-  var resultBox = document.getElementById("ft-result");
-  var timer = null;
-
-  function showError(msg){
-    errBox.textContent = msg;
-    errBox.hidden = !msg;
-  }
-  function esc(s){
+  function escLive(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
-  function render(demo){
-    statusBox.hidden = false;
-    if (demo.stage === "done" && demo.creative) {
-      statusTitle.textContent = "Your demo is ready — your truck, inside the Factory";
-      statusCopy.textContent = "This is " + demo.truckName + " of " + demo.city + " on the Factory’s own screens: your profile on Home, the creative the engine made for you waiting in the Vault, and your hit areas mapped. Tap through the phone — that’s the app, with you in it.";
-      /* Home — the visitor's own profile */
-      document.getElementById("demo-home-truck").textContent = demo.truckName;
-      document.getElementById("demo-home-sub").textContent = demo.city + " · truck profile on file";
-      document.getElementById("demo-home-menu").textContent = demo.menuText || "";
-      /* Vault — their creative, inside the phone, never a link out */
-      document.getElementById("demo-vault-sub").textContent = "Made for " + demo.truckName + " · by the P&R engine";
-      var vimg = document.getElementById("demo-vault-img");
-      vimg.src = demo.creative.imageUrl;
-      vimg.alt = "Your free demo creative for " + demo.truckName + ": “" + demo.creative.caption + "”";
-      document.getElementById("demo-vault-caption").textContent = "“" + demo.creative.caption + "”";
-      var pc = document.getElementById("demo-vault-postcopy");
-      var copy = demo.creative.postCopy || "";
-      if (demo.creative.hashtags) copy = (copy ? copy + "\n\n" : "") + demo.creative.hashtags;
-      if (copy) { pc.textContent = copy; pc.hidden = false; } else { pc.hidden = true; }
-      /* Hit Areas — their zones, as the app lists them */
-      document.getElementById("demo-heat-sub").textContent = demo.city + " · ranked hottest first";
-      document.getElementById("demo-heat-zones").innerHTML = (demo.zones || []).map(function(z){
-        var meta = [z.bestDaypart, z.bestDays].filter(Boolean).join(" · ");
-        var sub = [meta, z.whyHot].filter(Boolean).join(" — ");
-        return '<div class="app-item"><span class="app-heat">' + esc(z.heatScore) + '</span><div class="t">' + esc(z.name) + "</div>" +
-          (sub ? '<p class="m">' + esc(sub) + "</p>" : "") + "</div>";
-      }).join("");
-      resultBox.hidden = false;
-      return true;
+  function liveEl(id){ return document.getElementById(id); }
+
+  /* screen navigation — tabs and the in-app command grid */
+  function liveShow(name){
+    var tabs = document.querySelectorAll(".live-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-live") === name;
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+      var panel = document.getElementById("live-screen-" + tabs[i].getAttribute("data-live"));
+      if (panel) { panel.hidden = !on; if (on) panel.scrollTop = 0; }
     }
-    if (demo.stage === "failed") {
-      statusTitle.textContent = "That demo didn’t finish";
-      statusCopy.textContent = (demo.error || "Something went wrong on our side.") + " Start a new demo below — no charge, ever, for trying again.";
-      resultBox.hidden = true;
-      return true;
-    }
-    statusTitle.textContent = demo.stage === "working" ? "Your demo is being made" : "Your demo is in the queue";
-    statusCopy.textContent = "The Factory’s executor picks up demo requests on its regular rounds — yours is usually ready within the hour. This page checks for you every 20 seconds; leave it open, or come back to this browser later and it will still be here.";
-    resultBox.hidden = true;
-    return false;
   }
-  function poll(token){
-    fetch("/api/food-truck/demo/status?token=" + encodeURIComponent(token))
-      .then(function(r){ return r.ok ? r.json() : null; })
+  (function(){
+    var tabs = document.querySelectorAll(".live-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function(){ liveShow(this.getAttribute("data-live")); });
+    }
+    var gotos = document.querySelectorAll("[data-goto]");
+    for (var j = 0; j < gotos.length; j++) {
+      gotos[j].addEventListener("click", function(){ liveShow(this.getAttribute("data-goto")); });
+    }
+  })();
+
+  function liveShowError(msg){
+    var box = liveEl("live-error");
+    if (!box) return;
+    box.textContent = msg || "";
+    box.hidden = !msg;
+  }
+  function liveMemeStatus(msg){
+    var el = liveEl("live-meme-status");
+    if (el) el.textContent = msg || "";
+  }
+
+  function renderLiveMemes(demo){
+    var box = liveEl("live-memes");
+    if (!box) return false;
+    var anyWorking = false;
+    if (!demo.memes || !demo.memes.length) {
+      box.innerHTML = '<p style="font-size:11px;color:var(--muted);line-height:1.55">None yet — your first one is one tap up.</p>';
+      return false;
+    }
+    box.innerHTML = demo.memes.map(function(m){
+      if (m.stage === "done" && m.creative) {
+        var copy = m.creative.postCopy || "";
+        if (m.creative.hashtags) copy = (copy ? copy + "\n\n" : "") + m.creative.hashtags;
+        return '<div class="app-item"><div class="t">Your meme #' + escLive(m.seq) + ' — in the Vault</div>' +
+          '<img class="app-thumb" style="margin-top:8px" src="' + escLive(m.creative.imageUrl) + '" alt="Your demo meme for Wicked Kitchen: “' + escLive(m.creative.caption) + '”" loading="lazy"/>' +
+          '<p class="m">“' + escLive(m.creative.caption) + '”</p>' +
+          (copy ? '<div class="postcopy" style="background:var(--accent);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:11.5px;line-height:1.65;white-space:pre-wrap">' + escLive(copy) + "</div>" : "") +
+          "</div>";
+      }
+      if (m.stage === "failed") {
+        return '<div class="app-item"><div class="t">Meme #' + escLive(m.seq) + ' didn’t finish</div><p class="m">' +
+          escLive(m.error || "The creative engine errored on that one.") +
+          " It still counts toward the demo’s 4 — a meme counts when its generation is queued.</p></div>";
+      }
+      anyWorking = true;
+      return '<div class="app-item"><div class="t">Meme #' + escLive(m.seq) + (m.stage === "working" ? " — being made" : " — in the queue") +
+        '</div><p class="m">The Factory’s executor is generating it on the house account. This screen updates itself — usually ready within the hour, and your session keeps it for 24 hours.</p></div>';
+    }).join("");
+    return anyWorking;
+  }
+
+  function renderLive(demo){
+    var left = demo.memesRemaining;
+    var allowance = liveEl("live-allowance-text");
+    if (allowance) {
+      allowance.textContent = demo.limitReached
+        ? "4 free memes on the house in this demo — all 4 are used."
+        : "4 free memes on the house in this demo — you have " + left + " left.";
+    }
+    var limit = liveEl("live-limit");
+    if (limit) limit.hidden = !demo.limitReached;
+    var make = liveEl("ft-make");
+    if (make) make.disabled = !!demo.limitReached;
+    var note = liveEl("live-session-note");
+    if (note && demo.expiresAt) {
+      note.textContent = "Demo session — good until " + new Date(demo.expiresAt).toLocaleString() + " in this browser.";
+    }
+    return renderLiveMemes(demo);
+  }
+
+  function liveStopPolling(){
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  }
+  function livePoll(){
+    if (!liveToken) return;
+    fetch("/api/food-truck/live/status?token=" + encodeURIComponent(liveToken))
+      .then(function(r){
+        if (r.status === 404) { liveSessionGone(); return null; }
+        return r.ok ? r.json() : null;
+      })
       .then(function(data){
         if (!data || !data.demo) return;
-        if (render(data.demo) && timer) { clearInterval(timer); timer = null; }
+        var working = renderLive(data.demo);
+        if (!working) liveStopPolling();
       })
       .catch(function(){ /* a missed poll is retried on the next tick */ });
   }
-  function startPolling(token){
-    if (timer) clearInterval(timer);
-    poll(token);
-    timer = setInterval(function(){ poll(token); }, 20000);
+  function liveStartPolling(){
+    liveStopPolling();
+    liveTimer = setInterval(livePoll, 15000);
   }
 
-  form.addEventListener("submit", function(ev){
-    ev.preventDefault();
-    showError("");
-    var btn = document.getElementById("ft-submit");
-    var payload = {
-      truckName: document.getElementById("ft-name").value,
-      city: document.getElementById("ft-city").value,
-      menuText: document.getElementById("ft-menu").value,
-      email: document.getElementById("ft-email").value
-    };
-    btn.disabled = true;
-    fetch("/api/food-truck/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    })
+  function liveSessionGone(){
+    liveStopPolling();
+    liveToken = null;
+    liveEntered = false;
+    try { localStorage.removeItem(LIVE_KEY); } catch (e) {}
+    var app = liveEl("live-app");
+    var entry = liveEl("live-entry");
+    if (app) app.hidden = true;
+    if (entry) entry.hidden = false;
+    var btn = liveEl("ft-enter");
+    if (btn) { btn.disabled = false; btn.firstChild.textContent = "Enter the live demo "; }
+    liveShowError("That demo session has expired — enter again for a fresh one, with another 4 memes on the house.");
+  }
+
+  function liveOpenApp(){
+    var entry = liveEl("live-entry");
+    var app = liveEl("live-app");
+    if (entry) entry.hidden = true;
+    if (app) {
+      app.hidden = false;
+      app.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    liveEntered = true;
+  }
+
+  function liveCreateSession(btn){
+    fetch("/api/food-truck/live/session", { method: "POST" })
       .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
       .then(function(res){
-        btn.disabled = false;
-        if (!res.ok || !res.j.demo || !res.j.demo.token) {
-          showError((res.j && res.j.error) || "That didn’t go through — check the form and try again.");
+        if (btn) btn.disabled = false;
+        if (!res.ok || !res.j.session || !res.j.session.token) {
+          liveShowError((res.j && res.j.error) || "The demo didn’t open — try again in a moment.");
           return;
         }
-        try { localStorage.setItem(TOKEN_KEY, res.j.demo.token); } catch (e) {}
-        statusBox.hidden = false;
-        statusBox.scrollIntoView({ behavior: "smooth", block: "start" });
-        startPolling(res.j.demo.token);
+        liveToken = res.j.session.token;
+        try { localStorage.setItem(LIVE_KEY, liveToken); } catch (e) {}
+        liveOpenApp();
+        livePoll();
       })
       .catch(function(){
-        btn.disabled = false;
-        showError("That didn’t go through — check your connection and try again.");
+        if (btn) btn.disabled = false;
+        liveShowError("The demo didn’t open — check your connection and try again.");
       });
-  });
+  }
 
-  document.getElementById("ft-reset").addEventListener("click", function(){
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    if (timer) { clearInterval(timer); timer = null; }
-    statusBox.hidden = true;
-    resultBox.hidden = true;
-    form.reset();
-    document.getElementById("ft-name").focus();
-  });
+  (function(){
+    var enterBtn = liveEl("ft-enter");
+    if (!enterBtn) return;
+    enterBtn.addEventListener("click", function(){
+      liveShowError("");
+      if (liveEntered && liveToken) { liveOpenApp(); return; }
+      enterBtn.disabled = true;
+      var saved = null;
+      try { saved = localStorage.getItem(LIVE_KEY); } catch (e) {}
+      if (!saved) { liveCreateSession(enterBtn); return; }
+      /* a saved credential: prove it is still live before opening */
+      liveToken = saved;
+      fetch("/api/food-truck/live/status?token=" + encodeURIComponent(saved))
+        .then(function(r){
+          if (r.status === 404) { liveCreateSession(enterBtn); return null; }
+          return r.ok ? r.json() : null;
+        })
+        .then(function(data){
+          enterBtn.disabled = false;
+          if (!data) return;
+          if (!data.demo) { liveCreateSession(enterBtn); return; }
+          liveOpenApp();
+          if (renderLive(data.demo)) liveStartPolling();
+        })
+        .catch(function(){
+          enterBtn.disabled = false;
+          liveShowError("The demo didn’t open — check your connection and try again.");
+        });
+    });
 
-  var saved = null;
-  try { saved = localStorage.getItem(TOKEN_KEY); } catch (e) {}
-  if (saved) startPolling(saved);
+    /* returning visitor with a live session: say so on the door */
+    var saved = null;
+    try { saved = localStorage.getItem(LIVE_KEY); } catch (e) {}
+    if (saved) {
+      fetch("/api/food-truck/live/status?token=" + encodeURIComponent(saved))
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          if (data && data.demo) {
+            enterBtn.firstChild.textContent = "Re-enter your live demo ";
+            liveShowError("");
+            var lede = document.querySelector(".live-lede");
+            if (lede) {
+              var p = document.createElement("p");
+              p.className = "run-note";
+              p.style.marginTop = "14px";
+              p.innerHTML = "<strong>Welcome back:</strong> your demo session is still live, with " +
+                escLive(data.demo.memesRemaining) + " of its 4 house memes left.";
+              lede.after(p);
+            }
+          }
+        })
+        .catch(function(){ /* no note — the door works as-is */ });
+    }
+  })();
+
+  (function(){
+    var make = liveEl("ft-make");
+    if (!make) return;
+    var buyLink = liveEl("live-buy");
+    if (buyLink && FOOD_TRUCK_FACTORY_CHECKOUT_URL) buyLink.setAttribute("href", FOOD_TRUCK_FACTORY_CHECKOUT_URL);
+    make.addEventListener("click", function(){
+      if (!liveToken) { liveShowError("Enter the demo first — the meme lane opens with your session."); liveShow("vault"); return; }
+      make.disabled = true;
+      liveMemeStatus("Queueing your meme with the Factory…");
+      fetch("/api/food-truck/live/meme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: liveToken })
+      })
+        .then(function(r){ return r.json().then(function(j){ return { status: r.status, j: j }; }); })
+        .then(function(res){
+          make.disabled = false;
+          if (res.status === 201 && res.j.meme) {
+            liveMemeStatus("Meme #" + res.j.meme.seq + " is queued — the Factory’s executor will generate it on the house account. This screen updates itself.");
+            livePoll();
+            liveStartPolling();
+            return;
+          }
+          if (res.status === 429) {
+            liveMemeStatus("");
+            var limit = liveEl("live-limit");
+            if (limit) limit.hidden = false;
+            make.disabled = true;
+            var allowance = liveEl("live-allowance-text");
+            if (allowance) allowance.textContent = "4 free memes on the house in this demo — all 4 are used.";
+            return;
+          }
+          if (res.status === 404) { liveSessionGone(); return; }
+          liveMemeStatus((res.j && res.j.error) || "That didn’t queue — try again in a moment.");
+        })
+        .catch(function(){
+          make.disabled = false;
+          liveMemeStatus("That didn’t queue — check your connection and try again.");
+        });
+    });
+  })();
+
+  (function(){
+    var leave = liveEl("ft-leave");
+    if (!leave) return;
+    leave.addEventListener("click", function(){
+      liveStopPolling();
+      liveToken = null;
+      liveEntered = false;
+      try { localStorage.removeItem(LIVE_KEY); } catch (e) {}
+      var app = liveEl("live-app");
+      var entry = liveEl("live-entry");
+      if (app) app.hidden = true;
+      if (entry) entry.hidden = false;
+      var btn = liveEl("ft-enter");
+      if (btn) { btn.disabled = false; btn.firstChild.textContent = "Enter the live demo "; }
+      liveShow("home");
+      entry.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  })();
 })();
 (function(){try{var p=new URLSearchParams(location.search);var c=p.get("ref")||p.get("a");if(c){localStorage.setItem("wa_ref",c);document.cookie="wa_ref="+encodeURIComponent(c)+";path=/;max-age=7776000;SameSite=Lax";}}catch(e){}})();
 </script>

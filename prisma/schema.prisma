@@ -713,6 +713,44 @@ model FoodTruckDemoRequest {
   @@index([createdAt])
 }
 
+// ─── Food Truck AI Factory — LIVE demo sessions (2026-12-04) ───────
+// Dave's second demo model: "Just let users in for a demo — with
+// loaded demo credentials — with 4 memes allowed on house account."
+// A visitor enters the Factory app on /foodtruck preloaded with the
+// house demo truck (Wicked Kitchen, Galveston TX) and can run it,
+// including up to 4 real P&R memes on the house account, counted
+// server-side (lib/food-truck-live-demo.ts). The session token is
+// the loaded credential: issued once at entry, kept by the browser,
+// dead 24h after creation. One FoodTruckDemoMeme row per queued
+// generation — the queue the executor drains through the
+// secret-gated /api/food-truck/live/handoff doors.
+model FoodTruckDemoSession {
+  id        String   @id @default(cuid())
+  token     String   @unique // session token, shown once at entry
+  memesUsed Int      @default(0) // memes queued on the house account — counted at queue time, limit 4
+  createdAt DateTime @default(now())
+  expiresAt DateTime // createdAt + 24h; an expired session reads as unknown
+
+  @@index([expiresAt])
+}
+
+model FoodTruckDemoMeme {
+  id          String    @id @default(cuid())
+  sessionId   String // FoodTruckDemoSession.id (plain field, like the other handoff rows)
+  token       String // the session token, carried so the executor's claim names its session
+  seq         Int // 1..4 — which of the session's house memes this is
+  status      String    @default("pending") // pending | claimed | completed | failed
+  resultJson  String? // validated creative JSON (lib/food-truck-live-demo.ts)
+  error       String?
+  claimedAt   DateTime? // executor lease stamp
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([status])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
 // ─── Static-page claim bridge (restored 2026-12-04) ────────────────
 // Win tokens minted by static-page games (lib/claims.ts) redeem here:
 // one redemption per token nonce — the unique nonce is the single-use
