@@ -931,6 +931,21 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     }
   })();
 
+  /* ── Checkout wiring ──────────────────────────────────────────
+     FOOD_TRUCK_FACTORY_CHECKOUT_URL is the full Factory's Whop
+     checkout link (mirrors FOOD_TRUCK_FACTORY_CHECKOUT_URL in
+     src/lib/food-truck-demo.ts). It stays EMPTY until the Whop
+     product exists — while empty, the buy button points at the
+     free demo and the note under it says checkout opens at
+     launch. Never put an invented checkout URL here. */
+  var FOOD_TRUCK_FACTORY_CHECKOUT_URL = "https://whop.com/checkout/plan_CxTjYSVNjPESq";
+  var buy = document.getElementById("ft-buy");
+  if (buy && FOOD_TRUCK_FACTORY_CHECKOUT_URL) {
+    buy.setAttribute("href", FOOD_TRUCK_FACTORY_CHECKOUT_URL);
+    var note = document.getElementById("ft-buy-note");
+    if (note) note.textContent = "One-time payment — no subscription.";
+  }
+
   /* ── Live demo — step inside the Factory ──────────────────────
      Dave, 2026-12-04: "Just let users in for a demo — with loaded
      demo credentials — with 4 memes allowed on house account."
