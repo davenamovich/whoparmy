@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { whopListMemberships, type WhopMembershipLite } from "@/lib/whop";
 import {
-  KIT_PRODUCTS, SPACE_CATALOG, giftInviteGrantsKit, membershipGrantsKit, membershipGrantsMonthPass, resolveFindLeadsAccess, resolveKitAccess,
+  KIT_PRODUCTS, SPACE_CATALOG, giftInviteGrantsKit, membershipGrantsKit, resolveFindLeadsAccess, resolveKitAccess,
   type FindLeadsAccessState, type KitAccessState, type KitProduct,
 } from "@/lib/kit-gate";
 import type { User } from "@prisma/client";
@@ -11,8 +11,6 @@ import type { User } from "@prisma/client";
  * the ones the house already trusts:
  *   - purchase: the member's live Whop memberships carry the Space's plan
  *     (the same list + plan-keying the webhook tier resolution uses);
- *   - month pass: the same live list carries an active Month Pass
- *     membership — opens cleared Spaces only, never Find Leads;
  *   - invited: an accepted gift invite for this Space under the member's
  *     email (the gift lane's own record).
  * A failed Whop read degrades to "no purchase entitlement" — the purchase
@@ -39,22 +37,16 @@ export async function resolveKitAccessForUser(
   const invited = invites.some((row) => giftInviteGrantsKit(row, user.email, slug));
 
   let hasPlan = false;
-  let hasMonthPass = false;
   if (!invited && user.whopId) {
     try {
       const memberships = await whopListMemberships();
       hasPlan = memberships.some((row) => membershipGrantsKit(row, user.whopId, product));
-      // Month Pass (Dave, 2026-12-03): an active pass membership from
-      // the same live list opens cleared Spaces it covers — the pure
-      // gate refuses Find Leads + Coming Soon slugs itself.
-      hasMonthPass = memberships.some((row) => membershipGrantsMonthPass(row, user.whopId));
     } catch {
       hasPlan = false;
-      hasMonthPass = false;
     }
   }
 
-  return { state: resolveKitAccess({ signedIn: true, invited, hasPlan, slug, hasMonthPass }), product };
+  return { state: resolveKitAccess({ signedIn: true, invited, hasPlan }), product };
 }
 
 /**
@@ -129,9 +121,6 @@ export async function resolveSpaceAccessStatesForUser(
   }
   const hasPlanFor = (product: KitProduct): boolean =>
     Boolean(user.whopId) && memberships.some((row) => membershipGrantsKit(row, user.whopId, product));
-  // Month Pass, read once for the batch from the same live list.
-  const hasMonthPass =
-    Boolean(user.whopId) && memberships.some((row) => membershipGrantsMonthPass(row, user.whopId));
 
   // The Find Leads key leg, read once for the whole batch (the same
   // two records resolveFindLeadsAccessForUser checks).
@@ -151,7 +140,7 @@ export async function resolveSpaceAccessStatesForUser(
       continue;
     }
     const invited = invites.some((row) => giftInviteGrantsKit(row, user.email, product.slug));
-    states[product.slug] = resolveKitAccess({ signedIn: true, invited, hasPlan: hasPlanFor(product), slug: product.slug, hasMonthPass });
+    states[product.slug] = resolveKitAccess({ signedIn: true, invited, hasPlan: hasPlanFor(product) });
   }
   return states;
 }

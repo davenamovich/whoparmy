@@ -3,7 +3,7 @@ import {
   Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { MONTH_PASS_CHECKOUT_URL, SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, isComingSoonSpace, type SpaceCatalogEntry } from "@/lib/kit-gate";
+import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, isComingSoonSpace, type SpaceCatalogEntry } from "@/lib/kit-gate";
 
 export const metadata: Metadata = {
   title: "Spaces — Plunder & Riffle",
@@ -155,25 +155,6 @@ export default function KitsStorePage() {
             <h2 id="free-h">Free — start here</h2>
             <div className="cards">
               {free.map((entry) => <StoreCard key={entry.slug} entry={entry} />)}
-            </div>
-          </section>
-
-          <section aria-labelledby="pass-h">
-            <h2 id="pass-h">Month Pass — $0 for 30 days</h2>
-            <div className="cards">
-              <article className="card">
-                <span className="badge amber">$0 · 30 days · no card</span>
-                <h3>Month Pass</h3>
-                <p>
-                  One free pass opens every cleared Space for 30 days — no $19 per Space.
-                  On day 31 it locks; unlock for good with the one-time $19 per Space, or
-                  refer 3 — unlock it for good, free. Engine credits are separate: they
-                  start once your own keys are saved (full BYOK). Find Leads keeps its
-                  own $19 + P&amp;R key unlock — the pass does not cover it.
-                </p>
-                <div className="spacer" />
-                <a className="btn" href={MONTH_PASS_CHECKOUT_URL}>Get the Month Pass — free</a>
-              </article>
             </div>
           </section>
 

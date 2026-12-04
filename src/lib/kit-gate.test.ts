@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  CLEARED_SLUGS, COMING_SOON_SLUGS, KIT_PRODUCTS, MONTH_PASS_CHECKOUT_URL, MONTH_PASS_PLAN_ID, MONTH_PASS_PRODUCT_ID,
+  CLEARED_SLUGS, COMING_SOON_SLUGS, KIT_PRODUCTS,
   REFERRAL_UNLOCK_REFERRALS, SPACE_BUNDLE_PLANS, SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice,
-  giftInviteGrantsKit, isClearedSpace, isComingSoonSpace, membershipGrantsKit, membershipGrantsMonthPass,
-  monthPassEntitlesSlug, resolveFindLeadsAccess, resolveKitAccess,
+  giftInviteGrantsKit, isClearedSpace, isComingSoonSpace, membershipGrantsKit,
+  resolveFindLeadsAccess, resolveKitAccess,
 } from "./kit-gate.ts";
 
 test("space catalog: uniform $19 paid, named free shelf, find-leads key-required", () => {
@@ -119,47 +119,6 @@ test("spaces clearing: cleared list is exact, every catalog Space is cleared or 
 
 test("referral unlock policy: 3 verified referrals, recorded as a constant only", () => {
   assert.equal(REFERRAL_UNLOCK_REFERRALS, 3);
-});
-
-test("month pass: Whop ids are the read-back production product + plan", () => {
-  assert.equal(MONTH_PASS_PRODUCT_ID, "prod_ymoAUCdkxOYFO");
-  assert.equal(MONTH_PASS_PLAN_ID, "plan_hpjHXFz1HSpfL");
-  assert.equal(MONTH_PASS_CHECKOUT_URL, "https://whop.com/checkout/plan_hpjHXFz1HSpfL");
-});
-
-test("month pass covers cleared Spaces only — never Find Leads, never Coming Soon", () => {
-  assert.equal(monthPassEntitlesSlug("thank-you-engine"), true);
-  assert.equal(monthPassEntitlesSlug("super-muse"), true);
-  // Find Leads is cleared but its $19 + bridge dual gate is unchanged.
-  assert.equal(monthPassEntitlesSlug("find-leads"), false);
-  for (const slug of COMING_SOON_SLUGS) assert.equal(monthPassEntitlesSlug(slug), false, slug);
-});
-
-test("month pass membership: own row, pass plan or product, live status only", () => {
-  const byPlan = { userId: "user_1", planId: "plan_hpjHXFz1HSpfL", productId: "prod_ymoAUCdkxOYFO", status: "active" };
-  assert.equal(membershipGrantsMonthPass(byPlan, "user_1"), true);
-  // The membership list's product keying proves the pass on its own.
-  assert.equal(membershipGrantsMonthPass({ ...byPlan, planId: "plan_other" }, "user_1"), true);
-  assert.equal(membershipGrantsMonthPass({ ...byPlan, productId: "prod_other" }, "user_1"), true);
-  assert.equal(membershipGrantsMonthPass({ ...byPlan, planId: "plan_other", productId: "prod_other" }, "user_1"), false);
-  assert.equal(membershipGrantsMonthPass(byPlan, "user_2"), false);
-  assert.equal(membershipGrantsMonthPass(byPlan, null), false);
-  // Expired / canceled = the day-31 lock: no access.
-  assert.equal(membershipGrantsMonthPass({ ...byPlan, status: "expired" }, "user_1"), false);
-  assert.equal(membershipGrantsMonthPass({ ...byPlan, status: "canceled" }, "user_1"), false);
-});
-
-test("month pass opens the kit door for cleared Spaces only", () => {
-  const base = { signedIn: true, hasPlan: false, invited: false, hasMonthPass: true };
-  assert.equal(resolveKitAccess({ ...base, slug: "thank-you-engine" }), "purchased");
-  assert.equal(resolveKitAccess({ ...base, slug: "super-muse" }), "purchased");
-  // Never Find Leads (dual gate), never a Coming Soon Space, never slug-less.
-  assert.equal(resolveKitAccess({ ...base, slug: "find-leads" }), "purchase");
-  assert.equal(resolveKitAccess({ ...base, slug: "git-search" }), "purchase");
-  assert.equal(resolveKitAccess({ ...base }), "purchase");
-  assert.equal(resolveKitAccess({ signedIn: false, hasPlan: false, invited: false, hasMonthPass: true, slug: "thank-you-engine" }), "signed-out");
-  // No pass → the old doors behave exactly as before.
-  assert.equal(resolveKitAccess({ signedIn: true, hasPlan: false, invited: false, hasMonthPass: false, slug: "thank-you-engine" }), "purchase");
 });
 
 test("gift invite grants only when accepted for this member + space", () => {
