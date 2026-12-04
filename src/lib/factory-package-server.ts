@@ -1,0 +1,165 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { db } from "@/lib/db";
+import {
+  MAX_PACKAGE_RESULT_JSON_CHARS,
+  PACKAGE_CLAIM_LEASE_MS,
+  validateFactoryPackageResult,
+  type NormalizedFactoryPackageInput,
+} from "@/lib/factory-package";
+
+/**
+ * ─── FACTORY PACKAGE — server half ─────────────────────────────────
+ *
+ * The factory-package executor works the package queue through the
+ * secret-gated routes in /api/factory/handoff (the closing-frame
+ * pattern, Dave 2026-12-04 — same shape as the food-truck demo
+ * doors):
+ *
+ *   claimNextPackageRequest() — atomically leases the oldest
+ *     pending row (or a "claimed" row whose lease expired) to one
+ *     executor run. The lease is long (30 min) because a package
+ *     run does real work — a Website Sniper deep-research pass
+ *     (crawl-first fetch, objective search passes, cross-verify).
+ *
+ *   completePackageRequest(rowId, result) — the finish: the result
+ *     is validated by the pure rules (validateFactoryPackageResult,
+ *     which enforces the Factory Template's Fixture 3 — every
+ *     config field sourced, the replica preview mirroring the
+ *     config), stored as JSON on the row, and the row is marked
+ *     completed. Idempotent — completing a completed row returns it
+ *     unchanged, the stored package never overwritten.
+ *
+ *   failPackageRequest(rowId, error) — a real failure marks the
+ *     row "failed" with the reason stored, where the page shows it
+ *     honestly. A failed row is never silently dropped or re-queued.
+ *
+ * Reads for the page go through findPackageByToken: the per-request
+ * token issued at submit is the only key — no token, no row. The
+ * package is viewed on the page by token and never emailed.
+ */
+
+export async function createPackageRequest(input: NormalizedFactoryPackageInput) {
+  const token = randomBytes(24).toString("hex");
+  const row = await db.factoryPackageRequest.create({
+    data: {
+      token,
+      website: input.website,
+      googleBusinessProfile: input.googleBusinessProfile,
+      status: "pending",
+    },
+    select: { id: true, token: true, status: true },
+  });
+  return row;
+}
+
+const VIEW_SELECT = {
+  id: true,
+  createdAt: true,
+  website: true,
+  status: true,
+  resultJson: true,
+  error: true,
+  completedAt: true,
+} as const;
+
+export async function findPackageByToken(token: string) {
+  if (!token) return null;
+  return db.factoryPackageRequest.findUnique({ where: { token }, select: VIEW_SELECT });
+}
+
+export interface ClaimedPackageRequest {
+  rowId: string;
+  website: string;
+  googleBusinessProfile: string | null;
+}
+
+export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest | null> {
+  const leaseCutoff = new Date(Date.now() - PACKAGE_CLAIM_LEASE_MS);
+  for (let scan = 0; scan < 5; scan++) {
+    const candidate = await db.factoryPackageRequest.findFirst({
+      where: {
+        OR: [
+          { status: "pending" },
+          { status: "claimed", claimedAt: { lt: leaseCutoff } },
+        ],
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, website: true, googleBusinessProfile: true, status: true, claimedAt: true },
+    });
+    if (!candidate) return null;
+
+    // Atomic flip: only the caller that still sees the row in the
+    // state it read owns the lease.
+    const flipped = await db.factoryPackageRequest.updateMany({
+      where: { id: candidate.id, status: candidate.status, claimedAt: candidate.claimedAt },
+      data: { status: "claimed", claimedAt: new Date() },
+    });
+    if (flipped.count !== 1) continue; // raced — rescan
+
+    return {
+      rowId: candidate.id,
+      website: candidate.website,
+      googleBusinessProfile: candidate.googleBusinessProfile,
+    };
+  }
+  return null;
+}
+
+export type CompletePackageResult =
+  | { ok: true; alreadyDone: boolean; status: string }
+  | { ok: false; reason: "not_found" | "bad_result"; error?: string };
+
+export async function completePackageRequest(rowId: string, result: unknown): Promise<CompletePackageResult> {
+  const row = await db.factoryPackageRequest.findUnique({
+    where: { id: rowId },
+    select: { id: true, status: true },
+  });
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.status === "completed") {
+    // A finished package never changes — duplicate completions
+    // return it as it stands, the stored result never overwritten.
+    return { ok: true, alreadyDone: true, status: "completed" };
+  }
+
+  const validated = validateFactoryPackageResult(result);
+  if (!validated.ok) return { ok: false, reason: "bad_result", error: validated.error };
+  const resultJson = JSON.stringify(validated.value);
+  if (resultJson.length > MAX_PACKAGE_RESULT_JSON_CHARS) {
+    return { ok: false, reason: "bad_result", error: "Result is too large to store." };
+  }
+
+  const updated = await db.factoryPackageRequest.updateMany({
+    where: { id: rowId, status: { not: "completed" } },
+    data: {
+      status: "completed",
+      resultJson,
+      error: null,
+      claimedAt: null,
+      completedAt: new Date(),
+    },
+  });
+  if (updated.count !== 1) return { ok: true, alreadyDone: true, status: "completed" };
+  return { ok: true, alreadyDone: false, status: "completed" };
+}
+
+export type FailPackageResult =
+  | { ok: true; alreadyDone: boolean; status: string }
+  | { ok: false; reason: "not_found" };
+
+export async function failPackageRequest(rowId: string, error: string): Promise<FailPackageResult> {
+  const row = await db.factoryPackageRequest.findUnique({
+    where: { id: rowId },
+    select: { id: true, status: true },
+  });
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.status === "completed") {
+    // A late failure report never un-completes a finished package.
+    return { ok: true, alreadyDone: true, status: "completed" };
+  }
+  await db.factoryPackageRequest.update({
+    where: { id: rowId },
+    data: { status: "failed", error: error.slice(0, 1000), claimedAt: null },
+  });
+  return { ok: true, alreadyDone: false, status: "failed" };
+}

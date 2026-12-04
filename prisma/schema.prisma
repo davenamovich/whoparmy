@@ -751,6 +751,34 @@ model FoodTruckDemoMeme {
   @@index([createdAt])
 }
 
+// ─── Factory Package requests (2026-12-04) ─────────────────────────
+// The public /factory page's one input: a business website (plus an
+// optional Google Business Profile link). A Website Sniper
+// deep-research pass over the site produces the visitor's Factory
+// package — Research Dossier, filled Factory config, takeover
+// steps, and a replica preview of the Space the package builds
+// (lib/factory-package.ts). The row is the queue AND the result
+// store: the factory-package executor claims rows through the
+// secret-gated /api/factory/handoff doors and writes the validated
+// package back onto the row. The per-request token is issued once,
+// at submit; the package is viewed on the page by token, never
+// emailed.
+model FactoryPackageRequest {
+  id                    String    @id @default(cuid())
+  token                 String    @unique // per-request browser token, shown once at submit
+  website               String // the business website the research pass runs on
+  googleBusinessProfile String? // optional Google Business Profile / Maps link
+  status                String    @default("pending") // pending | claimed | completed | failed
+  resultJson            String? // validated FactoryPackageResult JSON (lib/factory-package.ts)
+  error                 String?
+  claimedAt             DateTime? // executor lease stamp
+  createdAt             DateTime  @default(now())
+  completedAt           DateTime?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 // ─── Static-page claim bridge (restored 2026-12-04) ────────────────
 // Win tokens minted by static-page games (lib/claims.ts) redeem here:
 // one redemption per token nonce — the unique nonce is the single-use

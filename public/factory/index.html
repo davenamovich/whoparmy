@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Factory — enter your website, get a complete Space package</title>
+<meta name="author" content="Plunder &amp; Riffle"/>
+<meta name="description" content="Enter your business website and get a complete Factory package: a deep-research dossier on your business, a filled Factory config, a preview of the Space it builds, and the steps for your Muse to take over. Every fact sourced from your own site — what your site doesn't say stays a placeholder, never invented."/>
+<meta property="og:title" content="The Factory — enter your website, get a complete Space package"/>
+<meta property="og:description" content="One input — your website. Deep research over your own site builds your dossier, your Factory config, and a preview of your Space, ready for your Muse to take over."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"/>
+<style>
+:root{
+  --paper:#fbfaf7; --ink:#1e2b24; --green:#234434; --green-deep:#16281f;
+  --muted:#5f6d63; --border:#e3ded2; --accent:#e7efe4; --card:#ffffff;
+  --gold:#b98a1c;
+  --gold-deep:#7d5a0c;
+  --shadow:0 8px 25px rgba(30,43,36,.10);
+  --font-display:"Cormorant Garamond",Georgia,serif;
+  --font-sans:"DM Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent);color:var(--green)}
+.site-width{width:min(1240px,100% - 96px);margin-inline:auto}
+@media(max-width:640px){.site-width{width:calc(100% - 40px)}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+
+/* nav */
+.site-nav{display:flex;justify-content:space-between;align-items:center;height:88px}
+.wordmark{font-family:var(--font-display);color:var(--green);display:flex;align-items:center;gap:11px;font-size:28px;font-weight:600;text-decoration:none}
+.wordmark svg{stroke-width:1.25px;width:28px;height:28px}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{color:var(--ink);text-decoration:none;font-size:14px}
+.nav-links a:hover{text-decoration:underline}
+@media(max-width:760px){.nav-links a:not(.btn){display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s;background:var(--green);color:#fdfdfb;border:none;border-radius:8px;padding:0 26px;height:42px;text-decoration:none;box-shadow:0 1px 2px rgba(30,43,36,.18)}
+.btn:hover{background:var(--green-deep)}
+.btn svg{width:16px;height:16px}
+.nav-links a.btn{color:#fdfdfb}
+.btn.light{background:#fdfdfb;color:var(--green)}
+.btn.light:hover{background:var(--accent)}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+/* hero */
+.hero{background:var(--green-deep);color:#f4f2ec;border-radius:0 0 28px 28px}
+.hero-inner{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 84px}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:40px;padding:52px 0 60px}}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:500;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";background:currentColor;width:24px;height:1px;flex:0 0 auto}
+.hero h1{font-family:var(--font-display);font-weight:500;font-size:clamp(44px,6vw,74px);line-height:1.0;margin-top:26px}
+.hero h1 em{font-weight:400}
+.hero-copy{opacity:.87;max-width:460px;margin-top:26px;font-size:15px;line-height:1.8}
+.hero-note{margin-top:22px;font-size:13px;opacity:.75;display:flex;gap:8px;align-items:center}
+.hero-note svg{width:15px;height:15px;flex:0 0 auto}
+.hero-card{background:var(--card);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:26px 28px 28px}
+.hero-card h2{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--green)}
+.hero-card p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
+
+/* form */
+.field{display:grid;gap:7px;margin-top:16px}
+.field label{font-size:13px;font-weight:600}
+.field label span{color:var(--muted);font-weight:400}
+.field input{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:100%}
+.field input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.form-actions{margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.form-error{color:#9c2b2b;font-size:13.5px;font-weight:500;margin-top:14px}
+.form-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:14px}
+
+/* sections */
+.process{padding:84px 0}
+.process-inner{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px}
+@media(max-width:900px){.process-inner{grid-template-columns:1fr;gap:36px}}
+.process h2,.section-head h2,.faq h2{font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:18px}
+.process .eyebrow,.section-head .eyebrow{color:var(--green)}
+.steps{display:grid;gap:34px}
+.step-number{font:italic 400 35px var(--font-display);color:var(--muted);margin-bottom:10px;display:block}
+.steps h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.steps p{color:var(--muted);font-size:13.5px;line-height:1.8}
+.collection{padding:84px 0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+.section-head p{color:var(--muted);font-size:13.5px;line-height:1.7;max-width:520px}
+.part-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.part-grid{grid-template-columns:1fr}}
+.part{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:22px}
+.part h3{font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--green)}
+.part p{color:var(--muted);font-size:13px;line-height:1.7;margin-top:6px}
+.part .part-num{font:italic 400 26px var(--font-display);color:var(--gold-deep);display:block;margin-bottom:8px}
+
+/* package status + result */
+.pkg-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px)}
+.pkg-card h3{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
+.pkg-card>p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:8px}
+.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;margin-top:8px}
+@media(max-width:900px){.pkg-grid{grid-template-columns:1fr}}
+.fact-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.fact-list li{display:flex;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px}
+.fact-list .f-name{font-weight:600}
+.fact-list .f-val{color:var(--muted);text-align:right}
+.tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:var(--accent);color:var(--green);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.tag.warn{background:#f3ead2;color:var(--gold-deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:11.5px;font-weight:600;background:var(--accent);color:var(--green);border-radius:999px;padding:4px 10px}
+.quote{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin-top:12px}
+.quote p{font-size:13.5px;line-height:1.65;color:var(--ink);font-style:italic}
+.quote cite{font-size:12px;color:var(--muted);font-style:normal;display:block;margin-top:4px}
+.config-box{background:var(--green-deep);color:#e9e6da;border-radius:12px;padding:18px;margin-top:14px;overflow-x:auto}
+.config-box pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;white-space:pre}
+.config-actions{display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.link-btn{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+.link-btn:disabled{opacity:.4;cursor:default}
+.step-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;counter-reset:tstep}
+.step-list li{display:flex;gap:14px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.step-list .n{font:italic 400 24px var(--font-display);color:var(--gold-deep);flex:0 0 auto;line-height:1.2}
+.step-list strong{color:var(--ink)}
+
+/* replica phone */
+.phone{position:relative;width:min(300px,86vw);aspect-ratio:300/574;border-radius:40px;padding:11px;background:linear-gradient(145deg,#3d4742,#141a17 55%,#262e2a);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.6),inset 1px 0 1px rgba(255,255,255,.14),0 24px 48px -18px rgba(10,20,14,.55),0 6px 16px rgba(10,20,14,.28)}
+.phone:before{content:"";position:absolute;right:-2.5px;top:118px;width:3px;height:64px;border-radius:2px;background:linear-gradient(90deg,#39423d,#10140f)}
+.phone:after{content:"";position:absolute;left:-2.5px;top:104px;width:3px;height:38px;border-radius:2px;background:linear-gradient(90deg,#10140f,#39423d);box-shadow:0 52px 0 #2a332e}
+.phone-screen{position:relative;height:100%;border-radius:30px;overflow:hidden;background:#0b0f0d;color:#f4f2ec}
+.app-screen{position:absolute;inset:0;overflow-y:auto;background:#f7f4ec;color:var(--ink);padding:34px 14px 16px;-webkit-overflow-scrolling:touch}
+.app-screen[hidden]{display:none}
+.app-head{border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
+.app-head .app-truck{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--green);line-height:1.1}
+.app-head .app-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.app-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.app-chips span{font-size:9.5px;font-weight:600;letter-spacing:.04em;background:var(--accent);color:var(--green);border-radius:999px;padding:3px 8px}
+.app-h{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);margin:12px 0 8px}
+.app-cmds{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.app-cmd{font-size:11px;font-weight:600;line-height:1.35;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 10px;text-align:left}
+.app-item{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+.app-item .t{font-weight:600;font-size:12px;line-height:1.4}
+.app-item .m{color:var(--muted);font-size:10.5px;line-height:1.55;margin-top:2px}
+.app-note{font-size:10.5px;line-height:1.6;color:var(--muted);background:var(--accent);border-radius:10px;padding:9px 12px;margin-top:10px}
+.app-note strong{color:var(--green)}
+.demo-stage{display:flex;flex-direction:column;align-items:center}
+.demo-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px;max-width:100%}
+.demo-tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
+.demo-tab[aria-selected="true"]{background:var(--green);color:#fdfdfb;border-color:var(--green)}
+.tour-bar{border:1.5px solid var(--gold-deep);background:#fdf8ea;border-radius:12px;padding:12px 14px;margin:0 auto 16px;max-width:560px;width:100%}
+.tour-bar[hidden]{display:none}
+.tour-cap{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.tour-cap strong{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:3px}
+.tour-nav{display:flex;gap:18px;margin-top:9px;align-items:center}
+.tour-nav .spacer{flex:1}
+.tour-nav .link-btn:disabled{opacity:.4;cursor:default}
+
+/* worked example */
+.run-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px)}
+.run-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.run-head h3{font-family:var(--font-display);font-size:30px;font-weight:600;color:var(--green)}
+.run-head p{color:var(--muted);font-size:13px;margin-top:4px}
+.run-badge{background:var(--accent);color:var(--green);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.cmd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:760px){.cmd-grid{grid-template-columns:1fr}}
+.cmd{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:14px 16px}
+.cmd .cmd-name{font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--green)}
+.cmd p{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:3px}
+.run-note{color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:16px}
+.run-note strong{color:var(--ink)}
+
+/* faq */
+.faq{padding:84px 0}
+.faq details{border-bottom:1px solid var(--border);padding:20px 0}
+.faq summary{font-weight:600;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{width:20px;height:20px;color:var(--green);flex:0 0 auto}
+.faq details p{color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:12px;max-width:720px}
+
+/* footer */
+footer{border-top:1px solid var(--border);padding:40px 0}
+.footer-inner{display:grid;gap:12px}
+.footer-inner p{color:var(--muted);font-size:13px}
+.footer-inner a{color:var(--green);font-weight:600;text-decoration:none}
+.footer-inner a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="site-width site-nav">
+  <a class="wordmark" href="/factory" aria-label="The Factory home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>
+    The Factory
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#package">Your package</a>
+    <a href="#how">How it works</a>
+    <a href="#example">Example</a>
+    <a href="#faq">Questions</a>
+    <a href="#build" class="btn">Build my package</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero + the one input -->
+  <section class="hero" id="build">
+    <div class="site-width hero-inner">
+      <div>
+        <div class="eyebrow">The Factory — a Plunder &amp; Riffle build system</div>
+        <h1>Enter your website. <em>Get the whole package.</em></h1>
+        <p class="hero-copy">One input — your business website. A deep-research pass reads your site the way a good researcher would: services, hours, prices where you state them, reviews, competitors. It comes back as a complete package: your dossier, your Factory config filled in, a preview of the Space it builds — ready for your Muse to take over and run.</p>
+        <p class="hero-note">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Every fact in the package is sourced from your own site — what your site doesn’t say stays a bracketed placeholder, never invented.
+        </p>
+      </div>
+      <div class="hero-card">
+        <h2>Build my package</h2>
+        <p>Your website is the only required input. A Google Business Profile link helps the research cross-check hours and reviews.</p>
+        <form id="pkg-form" novalidate>
+          <div class="field">
+            <label for="pkg-website">Your business website</label>
+            <input id="pkg-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required/>
+          </div>
+          <div class="field">
+            <label for="pkg-gbp">Google Business Profile link <span>(optional)</span></label>
+            <input id="pkg-gbp" name="googleBusinessProfile" type="text" inputmode="url" autocomplete="off" placeholder="maps link, if you have one"/>
+          </div>
+          <p class="form-error" id="pkg-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn" id="pkg-submit">Build my package
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <p class="form-note">Research takes a little while — usually ready within the hour. This page keeps your request in this browser and checks for you. Nothing is emailed, and nothing is posted anywhere.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Package status / result -->
+  <section class="site-width collection" id="package" hidden>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Your package</div>
+        <h2 id="pkg-title">Research running</h2>
+      </div>
+      <p id="pkg-sub">Your package is being built from your own website.</p>
+    </div>
+
+    <div class="pkg-card" id="pkg-pending">
+      <h3 id="pkg-pending-title">Reading your site…</h3>
+      <p id="pkg-pending-copy" aria-live="polite">The research pass is fetching your website first, then cross-checking the facts it finds. This page checks automatically — you can leave it open, or come back to it in this browser.</p>
+    </div>
+
+    <div class="pkg-card" id="pkg-failed" hidden>
+      <h3>That one didn’t finish</h3>
+      <p id="pkg-failed-copy">The research hit a problem.</p>
+      <p style="margin-top:14px"><button type="button" class="link-btn" id="pkg-retry">Start over with a different website</button></p>
+    </div>
+
+    <div id="pkg-result" hidden>
+      <div class="pkg-grid">
+        <div class="pkg-card">
+          <h3>1 · Your dossier</h3>
+          <p id="dossier-summary"></p>
+          <div class="chips" id="dossier-services"></div>
+          <ul class="fact-list" id="dossier-facts"></ul>
+          <div id="dossier-evidence"></div>
+          <p id="dossier-notes" style="margin-top:14px"></p>
+        </div>
+        <div>
+          <div class="pkg-card">
+            <h3>2 · Your Factory config</h3>
+            <p>The filled config your Space is built from — every fact carries its source, and anything your site didn’t state is a bracketed placeholder for you to clear.</p>
+            <div class="config-box"><pre id="config-yaml" tabindex="0"></pre></div>
+            <div class="config-actions">
+              <button type="button" class="btn" id="config-copy">Copy the config</button>
+              <span id="config-copied" style="color:var(--muted);font-size:13px" hidden>Copied.</span>
+            </div>
+          </div>
+          <div class="pkg-card" style="margin-top:24px">
+            <h3>3 · Taking it over</h3>
+            <ol class="step-list" id="takeover-steps"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="pkg-card" style="margin-top:24px">
+        <h3>Preview — the Space your package builds</h3>
+        <p>This is a walkthrough of the Space your package builds, loaded with your own researched facts. It is a preview, not a live Space — your Muse builds the real one from the config above.</p>
+        <div class="demo-stage" style="margin-top:26px">
+          <div class="tour-bar" id="pv-tour-bar" hidden>
+            <div class="tour-cap"><strong id="pv-tour-step">Tour your Space</strong><span id="pv-tour-text"></span></div>
+            <div class="tour-nav">
+              <button type="button" class="link-btn" id="pv-tour-back">‹ Back</button>
+              <button type="button" class="link-btn" id="pv-tour-next">Next ›</button>
+              <span class="spacer"></span>
+              <button type="button" class="link-btn" id="pv-tour-end">End tour</button>
+            </div>
+          </div>
+          <div class="demo-tabs" role="tablist" aria-label="Preview screens">
+            <button type="button" class="demo-tab" role="tab" id="pv-tab-home" aria-controls="pv-screen-home" aria-selected="true" data-pv="home">Home</button>
+            <button type="button" class="demo-tab" role="tab" id="pv-tab-crew" aria-controls="pv-screen-crew" aria-selected="false" data-pv="crew">Crew</button>
+            <button type="button" class="demo-tab" role="tab" id="pv-tab-local" aria-controls="pv-screen-local" aria-selected="false" data-pv="local">Local</button>
+            <button type="button" class="demo-tab" role="tab" id="pv-tab-vault" aria-controls="pv-screen-vault" aria-selected="false" data-pv="vault">Vault</button>
+            <button type="button" class="demo-tab" role="tab" id="pv-tab-takeover" aria-controls="pv-screen-takeover" aria-selected="false" data-pv="takeover">Takeover</button>
+          </div>
+          <div class="phone" role="img" aria-label="A phone showing a preview of the Space this package builds, loaded with the business’s own researched facts" id="pv-phone">
+            <div class="phone-screen">
+              <div class="app-screen" role="tabpanel" id="pv-screen-home" aria-labelledby="pv-tab-home" tabindex="0"></div>
+              <div class="app-screen" role="tabpanel" id="pv-screen-crew" aria-labelledby="pv-tab-crew" tabindex="0" hidden></div>
+              <div class="app-screen" role="tabpanel" id="pv-screen-local" aria-labelledby="pv-tab-local" tabindex="0" hidden></div>
+              <div class="app-screen" role="tabpanel" id="pv-screen-vault" aria-labelledby="pv-tab-vault" tabindex="0" hidden></div>
+              <div class="app-screen" role="tabpanel" id="pv-screen-takeover" aria-labelledby="pv-tab-takeover" tabindex="0" hidden></div>
+            </div>
+          </div>
+          <p style="margin-top:16px"><button type="button" class="link-btn" id="pv-tour-start">Tour your Space</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What you get -->
+  <section class="site-width collection" style="padding-top:0">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">The package</div>
+        <h2>What you get</h2>
+      </div>
+      <p>Three parts, all built from your own website — nothing generic, nothing invented.</p>
+    </div>
+    <div class="part-grid">
+      <div class="part">
+        <span class="part-num">1</span>
+        <h3>Your research dossier</h3>
+        <p>Your business as your site states it: services, hours, phone, review evidence, and the competitors in your city — every fact with its source, and anything the sources couldn’t confirm marked not verified.</p>
+      </div>
+      <div class="part">
+        <span class="part-num">2</span>
+        <h3>Your Factory config</h3>
+        <p>The filled-in blueprint your Space is built from: your profile, your items (priced only where your site prices them), your ten one-tap commands, and your crew. What your site doesn’t say stays a bracketed placeholder.</p>
+      </div>
+      <div class="part">
+        <span class="part-num">3</span>
+        <h3>The preview + takeover</h3>
+        <p>A tourable preview of the Space your package builds, loaded with your researched facts — plus the plain steps for handing the package to your Muse, which builds the real Space and runs it with you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="site-width process" id="how" style="padding-top:0">
+    <div class="process-inner">
+      <div>
+        <div class="eyebrow">How it works</div>
+        <h2>Your website does the talking</h2>
+      </div>
+      <div class="steps">
+        <div>
+          <span class="step-number">01</span>
+          <h3>Enter your website</h3>
+          <p>One input. Add your Google Business Profile link too if you have one — it helps the research cross-check your hours and reviews.</p>
+        </div>
+        <div>
+          <span class="step-number">02</span>
+          <h3>Deep research runs</h3>
+          <p>Your site is fetched first, then six focused passes check services, hours, phone, reviews, your story, and your photos — with public sources for your city and competitors. One final pass cross-checks everything before it lands.</p>
+        </div>
+        <div>
+          <span class="step-number">03</span>
+          <h3>Your package is built</h3>
+          <p>Verified facts fill your config, each with its source. Prices appear only where your site states them. Anything missing becomes a bracketed placeholder — the package says “not stated” instead of guessing.</p>
+        </div>
+        <div>
+          <span class="step-number">04</span>
+          <h3>Muse takes over</h3>
+          <p>Hand the package to your Muse. It builds your Space from the config, walks you through clearing the placeholders in one sitting, and from then on your crew of one-tap commands runs your marketing with you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Worked example (real data, labeled) -->
+  <section class="site-width collection" id="example" style="padding-top:0">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">A real one</div>
+        <h2>The Food Truck package</h2>
+      </div>
+      <p>An example of a finished Factory, built for a real truck — the same package shape your website produces.</p>
+    </div>
+    <div class="run-card">
+      <div class="run-head">
+        <div>
+          <h3>Wicked Kitchen — Galveston, TX</h3>
+          <p>Smash burgers, loaded fries, elote cups · #WickedKitchen</p>
+        </div>
+        <span class="run-badge">Example — a real Factory</span>
+      </div>
+      <div class="cmd-grid">
+        <div class="cmd"><span class="cmd-name">FILL MY TRUCK</span><p>The daily lunch-rush pack, built from the truck’s profile and today’s hit areas.</p></div>
+        <div class="cmd"><span class="cmd-name">FIND CATERING CLIENTS</span><p>Researched local leads with sources — breweries, event centers, festivals — drafts written, nothing sent without the owner’s yes.</p></div>
+        <div class="cmd"><span class="cmd-name">MAKE A VIRAL MEME</span><p>A real creative from the engine, made for this truck, in its Vault.</p></div>
+        <div class="cmd"><span class="cmd-name">FIND NEW LOCATIONS</span><p>A heat map of where the crowds are — estimates from public signals, labeled as estimates.</p></div>
+      </div>
+      <p class="run-note">Wicked Kitchen’s crew — <strong>Daily Lunch Rush, Menu Money Machine, Catering Hunter, Viral Food Factory, Hungry Customer Club, Truck Boss</strong> — runs from the same kind of config your package produces. Its owner onboarded before the website plug existed, so his facts came from him directly; yours come from your site, with him-equivalent placeholders wherever the site is silent. You can tour his Factory, loaded with his real data, on the <a href="/foodtruck" style="color:var(--green);font-weight:600">Food Truck AI Factory page</a>.</p>
+    </div>
+  </section>
+
+  <!-- FAQ — honest limits -->
+  <section class="site-width faq" id="faq" style="padding-top:0">
+    <div class="eyebrow" style="color:var(--green)">Straight answers</div>
+    <h2>Before you ask</h2>
+    <details>
+      <summary>Where do the facts in my package come from?
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>From your own website first, cross-checked against public sources for your business and city. Every fact in the dossier and the config carries its source. If two sources disagree, the fact is marked not verified rather than quietly resolved — you’ll see the disagreement in the research notes.</p>
+    </details>
+    <details>
+      <summary>What if my website doesn’t say something?
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>Then the package says so. The field becomes a bracketed placeholder — “[not stated on the site — owner to supply]” — and your Muse walks you through clearing placeholders in one sitting when you take over. Prices work the same way: an item is priced only where your site states a price.</p>
+    </details>
+    <details>
+      <summary>Is the preview a live Space?
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>No — it’s an honest preview of the Space your package builds, loaded with your researched facts so you can see exactly what you’re getting. The real Space is built by your Muse from the config when you take over. Nothing about the preview pretends otherwise.</p>
+    </details>
+    <details>
+      <summary>How long does the research take?
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>Usually ready within the hour. The pass fetches your whole site and runs several cross-checks, so it isn’t instant — this page keeps your request in this browser and shows the package here when it lands. It is never emailed to you, and we never contact your business about it.</p>
+    </details>
+    <details>
+      <summary>What happens after I get the package?
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <p>The package includes its own takeover steps: hand it to your Muse, it builds your Space from the config, you clear the placeholders together, and your crew starts running your marketing. The package is the complete input for that build — nothing else to prepare.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="site-width footer-inner">
+    <p><strong style="color:var(--green)">The Factory</strong> — a Plunder &amp; Riffle build system. Enter your website, get a complete package, and let your Muse take over.</p>
+    <p>See a finished Factory: <a href="/foodtruck">Food Truck AI Factory</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "factory_pkg_token";
+  var token = null;
+  var pollTimer = null;
+  try { token = localStorage.getItem(KEY); } catch (e) { token = null; }
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function isPlaceholder(s){ return typeof s === "string" && s.charAt(0) === "["; }
+
+  /* ── submit ─────────────────────────────────────────────── */
+  var form = el("pkg-form");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var err = el("pkg-error");
+    err.hidden = true;
+    var website = el("pkg-website").value.trim();
+    var gbp = el("pkg-gbp").value.trim();
+    if (!website) { err.textContent = "Add your business website — the research starts there."; err.hidden = false; return; }
+    var btn = el("pkg-submit");
+    btn.disabled = true;
+    fetch("/api/factory/package", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ website: website, googleBusinessProfile: gbp || undefined })
+    }).then(function(res){
+      return res.json().then(function(data){ return { status: res.status, data: data }; });
+    }).then(function(out){
+      btn.disabled = false;
+      if (out.status !== 201 || !out.data.package) {
+        err.textContent = (out.data && out.data.error) || "That request didn’t go through — check the website and try again.";
+        err.hidden = false;
+        return;
+      }
+      token = out.data.package.token;
+      try { localStorage.setItem(KEY, token); } catch (e) {}
+      showPending("queued");
+      el("package").scrollIntoView({ behavior: "smooth", block: "start" });
+      startPolling();
+    }).catch(function(){
+      btn.disabled = false;
+      err.textContent = "That request didn’t go through — check your connection and try again.";
+      err.hidden = false;
+    });
+  });
+
+  el("pkg-retry").addEventListener("click", function(){
+    stopPolling();
+    token = null;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    el("package").hidden = true;
+    el("build").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ── polling ────────────────────────────────────────────── */
+  function startPolling(){
+    stopPolling();
+    poll();
+    pollTimer = setInterval(poll, 20000);
+  }
+  function stopPolling(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+  function poll(){
+    if (!token) { stopPolling(); return; }
+    fetch("/api/factory/package/status?token=" + encodeURIComponent(token))
+      .then(function(res){ return res.json().then(function(data){ return { status: res.status, data: data }; }); })
+      .then(function(out){
+        if (out.status === 404) {
+          stopPolling();
+          showFailed("We couldn’t find that package request in this browser anymore. Start a new one above — it only takes the one input.");
+          return;
+        }
+        var pkg = out.data && out.data.package;
+        if (!pkg) return;
+        if (pkg.stage === "done") { stopPolling(); showResult(pkg); }
+        else if (pkg.stage === "failed") { stopPolling(); showFailed(pkg.error || "The research hit a problem."); }
+        else showPending(pkg.stage);
+      })
+      .catch(function(){ /* a missed check is not a failure — the next one retries */ });
+  }
+
+  /* ── states ─────────────────────────────────────────────── */
+  function showPending(stage){
+    el("package").hidden = false;
+    el("pkg-pending").hidden = false;
+    el("pkg-failed").hidden = true;
+    el("pkg-result").hidden = true;
+    el("pkg-title").textContent = stage === "working" ? "Research running" : "Your package is queued";
+    el("pkg-sub").textContent = "Your package is being built from your own website.";
+    el("pkg-pending-title").textContent = stage === "working" ? "Cross-checking the facts…" : "Reading your site…";
+  }
+
+  function showFailed(message){
+    el("package").hidden = false;
+    el("pkg-pending").hidden = true;
+    el("pkg-result").hidden = true;
+    el("pkg-failed").hidden = false;
+    el("pkg-title").textContent = "That one didn’t finish";
+    el("pkg-sub").textContent = "Nothing was emailed or posted — the request simply didn’t complete.";
+    el("pkg-failed-copy").textContent = message;
+  }
+
+  /* ── result ─────────────────────────────────────────────── */
+  function showResult(pkg){
+    el("package").hidden = false;
+    el("pkg-pending").hidden = true;
+    el("pkg-failed").hidden = true;
+    el("pkg-result").hidden = false;
+    var d = pkg.dossier || {};
+    el("pkg-title").textContent = "Your package is ready";
+    el("pkg-sub").textContent = (d.businessName || "Your business") + (d.city ? " — " + d.city : "") + ". Built from your own website, every fact sourced.";
+    el("dossier-summary").textContent = d.summary || "";
+
+    var svc = el("dossier-services");
+    svc.innerHTML = "";
+    (d.services || []).forEach(function(s){
+      var span = document.createElement("span");
+      span.textContent = s;
+      svc.appendChild(span);
+    });
+
+    var facts = el("dossier-facts");
+    facts.innerHTML = "";
+    function addFact(name, value, tagText, warn){
+      if (!value) return;
+      var li = document.createElement("li");
+      var left = document.createElement("span");
+      left.className = "f-name";
+      left.textContent = name;
+      if (tagText) {
+        var tag = document.createElement("span");
+        tag.className = "tag" + (warn ? " warn" : "");
+        tag.textContent = tagText;
+        left.appendChild(tag);
+      }
+      var right = document.createElement("span");
+      right.className = "f-val";
+      right.textContent = value;
+      li.appendChild(left); li.appendChild(right);
+      facts.appendChild(li);
+    }
+    addFact("Phone", d.phone, d.phone ? "from the research" : "");
+    addFact("Hours", d.hours, d.hours ? "from the research" : "");
+    if (d.rating) addFact("Rating", d.rating.value + " · " + d.rating.reviewCount + " reviews", d.rating.source);
+    (d.facts || []).forEach(function(f){
+      addFact(f.field, f.value, f.status === "verified" ? "verified" : "not verified", f.status !== "verified");
+    });
+    (d.competitors || []).forEach(function(c){
+      addFact("Competitor", c.name + (c.note ? " — " + c.note : ""), "researched");
+    });
+
+    var ev = el("dossier-evidence");
+    ev.innerHTML = "";
+    (d.reviewEvidence || []).forEach(function(r){
+      var box = document.createElement("div");
+      box.className = "quote";
+      var q = document.createElement("p");
+      q.textContent = "“" + r.quote + "”";
+      var cite = document.createElement("cite");
+      cite.textContent = r.source;
+      box.appendChild(q); box.appendChild(cite);
+      ev.appendChild(box);
+    });
+
+    el("dossier-notes").textContent = d.researchNotes || "";
+    el("config-yaml").textContent = pkg.configYaml || "";
+
+    var steps = el("takeover-steps");
+    steps.innerHTML = "";
+    (pkg.takeoverSteps || []).forEach(function(s, i){
+      var li = document.createElement("li");
+      var n = document.createElement("span");
+      n.className = "n";
+      n.textContent = (i + 1) + ".";
+      var body = document.createElement("span");
+      body.textContent = s;
+      li.appendChild(n); li.appendChild(body);
+      steps.appendChild(li);
+    });
+
+    renderPreview(pkg);
+  }
+
+  el("config-copy").addEventListener("click", function(){
+    var text = el("config-yaml").textContent || "";
+    function done(){ var c = el("config-copied"); c.hidden = false; setTimeout(function(){ c.hidden = true; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* ── replica preview ────────────────────────────────────── */
+  var PV_TABS = ["home", "crew", "local", "vault", "takeover"];
+  var tourIdx = -1;
+  var currentPkg = null;
+
+  function pvShow(name){
+    PV_TABS.forEach(function(t){
+      el("pv-screen-" + t).hidden = t !== name;
+      var tab = el("pv-tab-" + t);
+      tab.setAttribute("aria-selected", t === name ? "true" : "false");
+    });
+  }
+  PV_TABS.forEach(function(t){
+    el("pv-tab-" + t).addEventListener("click", function(){ tourEnd(); pvShow(t); });
+  });
+
+  var TOUR = [
+    { screen: "home", step: "Stop 1 of 5 — Home", text: "Your Space’s home screen: your business up top, and your ten one-tap commands below. Everything runs from here." },
+    { screen: "crew", step: "Stop 2 of 5 — Crew", text: "Your crew — the seats that do the work behind the commands, each owning its lane." },
+    { screen: "local", step: "Stop 3 of 5 — Local", text: "The local facts the research actually found for your business, each with its source. Nothing here is guessed." },
+    { screen: "vault", step: "Stop 4 of 5 — Vault", text: "Where finished work lands. Your first asset is already here: this package." },
+    { screen: "takeover", step: "Stop 5 of 5 — Takeover", text: "The handoff: the steps that turn this package into your live Space, run by your Muse." }
+  ];
+  function tourRender(){
+    var stop = TOUR[tourIdx];
+    el("pv-tour-step").textContent = stop.step;
+    el("pv-tour-text").textContent = stop.text;
+    el("pv-tour-back").disabled = tourIdx === 0;
+    el("pv-tour-next").textContent = tourIdx === TOUR.length - 1 ? "Finish" : "Next ›";
+    pvShow(stop.screen);
+  }
+  function tourStart(){ tourIdx = 0; el("pv-tour-bar").hidden = false; tourRender(); }
+  function tourEnd(){ tourIdx = -1; el("pv-tour-bar").hidden = true; }
+  el("pv-tour-start").addEventListener("click", tourStart);
+  el("pv-tour-end").addEventListener("click", tourEnd);
+  el("pv-tour-back").addEventListener("click", function(){ if (tourIdx > 0) { tourIdx--; tourRender(); } });
+  el("pv-tour-next").addEventListener("click", function(){
+    if (tourIdx >= TOUR.length - 1) { tourEnd(); pvShow("home"); return; }
+    tourIdx++; tourRender();
+  });
+
+  function appHead(pv){
+    var chips = "";
+    if (pv.brandHashtag && !isPlaceholder(pv.brandHashtag)) chips += "<span>" + esc(pv.brandHashtag) + "</span>";
+    return "<div class=\"app-head\"><div class=\"app-truck\">" + esc(pv.businessName) + "</div>" +
+      "<div class=\"app-sub\">" + esc(pv.city) + "</div>" +
+      (chips ? "<div class=\"app-chips\">" + chips + "</div>" : "") + "</div>";
+  }
+
+  function renderPreview(pkg){
+    currentPkg = pkg;
+    var pv = pkg.spacePreview;
+    if (!pv) return;
+    tourEnd();
+
+    /* Home */
+    var home = "<div>" + appHead(pv) +
+      "<p style=\"font-size:11.5px;line-height:1.6;color:var(--muted)\">" + esc(pv.offeringLine) + "</p>" +
+      "<div class=\"app-h\">Your commands</div><div class=\"app-cmds\">";
+    (pv.commands || []).forEach(function(label){
+      home += "<div class=\"app-cmd\">" + esc(label) + "</div>";
+    });
+    home += "</div><div class=\"app-note\"><strong>Preview:</strong> these are your ten commands, from your package’s config. Your Muse wires each one to its crew seat when it builds the real Space.</div></div>";
+    el("pv-screen-home").innerHTML = home;
+
+    /* Crew */
+    var crew = "<div>" + appHead(pv) + "<div class=\"app-h\">Your crew</div>";
+    (pv.crew || []).forEach(function(seat){
+      crew += "<div class=\"app-item\"><div class=\"t\">" + esc(seat.name) + "</div><p class=\"m\">" + esc(seat.owns) + "</p></div>";
+    });
+    crew += "</div>";
+    el("pv-screen-crew").innerHTML = crew;
+
+    /* Local */
+    var local = "<div>" + appHead(pv) + "<div class=\"app-h\">Local facts — researched</div>";
+    if ((pv.localFacts || []).length) {
+      pv.localFacts.forEach(function(f){
+        local += "<div class=\"app-item\"><div class=\"t\">" + esc(f.label) + "</div><p class=\"m\">" + esc(f.value) + "<br/>Source: " + esc(f.source) + "</p></div>";
+      });
+      local += "<div class=\"app-note\">Every fact here came out of the research pass with its source attached. Estimates, where your Space uses them, are labeled estimates.</div>";
+    } else {
+      local += "<div class=\"app-item\"><div class=\"t\">Nothing local filed yet</div><p class=\"m\">The research didn’t surface local facts worth filing for this business. Your Muse builds this screen from your first week — your regular spots, your best areas, your first leads — from real work, not filler.</p></div>";
+    }
+    local += "</div>";
+    el("pv-screen-local").innerHTML = local;
+
+    /* Vault */
+    var vault = "<div>" + appHead(pv) + "<div class=\"app-h\">Vault</div>" +
+      "<div class=\"app-item\"><div class=\"t\">Your Factory package</div><p class=\"m\">Dossier + filled config + these takeover steps — the first asset in your Vault, and the input your Muse builds from.</p></div>";
+    (pv.items || []).forEach(function(item){
+      vault += "<div class=\"app-item\"><div class=\"t\">" + esc(item.name) + "</div><p class=\"m\">" +
+        (item.price ? "Priced on your site: " + esc(item.price) : "No price stated on your site — a placeholder until you supply it.") + "</p></div>";
+    });
+    vault += "</div>";
+    el("pv-screen-vault").innerHTML = vault;
+
+    /* Takeover */
+    var take = "<div>" + appHead(pv) + "<div class=\"app-h\">Takeover steps</div>";
+    (pkg.takeoverSteps || []).forEach(function(s, i){
+      take += "<div class=\"app-item\"><div class=\"t\">Step " + (i + 1) + "</div><p class=\"m\">" + esc(s) + "</p></div>";
+    });
+    take += "</div>";
+    el("pv-screen-takeover").innerHTML = take;
+
+    pvShow("home");
+  }
+
+  /* ── resume ─────────────────────────────────────────────── */
+  if (token) { showPending("queued"); startPolling(); }
+})();
+</script>
+<script>
+(function(){try{var p=new URLSearchParams(location.search);var c=p.get("ref")||p.get("a");if(c){localStorage.setItem("wa_ref",c);document.cookie="wa_ref="+encodeURIComponent(c)+";path=/;max-age=7776000;SameSite=Lax";}}catch(e){}})();
+</script>
+</body>
+</html>

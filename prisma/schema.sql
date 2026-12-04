@@ -765,3 +765,26 @@ CREATE INDEX "FoodTruckDemoMeme_sessionId_idx" ON "FoodTruckDemoMeme"("sessionId
 
 -- CreateIndex
 CREATE INDEX "FoodTruckDemoMeme_createdAt_idx" ON "FoodTruckDemoMeme"("createdAt");
+
+-- CreateTable
+CREATE TABLE "FactoryPackageRequest" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "token" TEXT NOT NULL,
+    "website" TEXT NOT NULL,
+    "googleBusinessProfile" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "resultJson" TEXT,
+    "error" TEXT,
+    "claimedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completedAt" DATETIME
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "FactoryPackageRequest_token_key" ON "FactoryPackageRequest"("token");
+
+-- CreateIndex
+CREATE INDEX "FactoryPackageRequest_status_idx" ON "FactoryPackageRequest"("status");
+
+-- CreateIndex
+CREATE INDEX "FactoryPackageRequest_createdAt_idx" ON "FactoryPackageRequest"("createdAt");

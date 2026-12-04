@@ -172,6 +172,23 @@ const PUBLIC_API_PREFIXES = [
   // Without the secret they serve nothing. No member data exists
   // anywhere under this prefix — only the house demo truck's rows.
   "/api/food-truck/live",
+  // Factory Package (2026-12-04): POST /api/factory/package is the
+  // logged-out package intake on /factory — anonymous by design,
+  // same class as /api/food-truck/demo; it validates the website
+  // URL itself and serves no member data. The prefix also covers
+  // GET /api/factory/package/status, whose only key is the
+  // per-request token issued at submit (checked inside the handler;
+  // no token, 404 — the route does not confirm a package exists).
+  "/api/factory/package",
+  // Factory Package handoff (2026-12-04): POST
+  // /api/factory/handoff/claim + /complete + /fail are the
+  // factory-package executor's doors into the package queue —
+  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
+  // timingSafeEqual), same class as the food-truck handoff above.
+  // Without the secret they serve nothing.
+  "/api/factory/handoff/claim",
+  "/api/factory/handoff/complete",
+  "/api/factory/handoff/fail",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
