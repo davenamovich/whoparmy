@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
       { source: "/thankyouengine", destination: "/thankyouengine/index.html" },
       { source: "/gitsearch", destination: "/gitsearch/index.html" },
       { source: "/calldesk", destination: "/calldesk/index.html" },
+      { source: "/foodtruck", destination: "/foodtruck/index.html" },
       { source: "/spaces", destination: "/spaces/index.html" },
     ];
   },

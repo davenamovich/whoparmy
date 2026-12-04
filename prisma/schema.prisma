@@ -688,6 +688,31 @@ model ClosingFrameCreation {
   @@index([email])
 }
 
+// ─── Food Truck AI Factory — public demo requests (2026-12-04) ─────
+// A visitor on the public /foodtruck page asks for a free demo:
+// one real P&R creative for their truck + its top hit areas + a
+// ready-to-post caption, produced by the Factory's executor through
+// the secret-gated handoff doors (lib/food-truck-demo.ts). The row
+// is the queue AND the result store; the per-request token is the
+// only read key (issued once, at submit).
+model FoodTruckDemoRequest {
+  id          String    @id @default(cuid())
+  token       String    @unique // per-request browser token, shown once at submit
+  truckName   String
+  city        String
+  menuText    String // cuisine, or 2–3 menu items, in the visitor's own words
+  email       String? // optional — the demo works without one
+  status      String    @default("pending") // pending | claimed | completed | failed
+  resultJson  String? // validated DemoResult JSON (lib/food-truck-demo.ts)
+  error       String?
+  claimedAt   DateTime? // executor lease stamp
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
 // ─── Static-page claim bridge (restored 2026-12-04) ────────────────
 // Win tokens minted by static-page games (lib/claims.ts) redeem here:
 // one redemption per token nonce — the unique nonce is the single-use

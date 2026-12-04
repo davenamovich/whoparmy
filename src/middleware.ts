@@ -141,6 +141,23 @@ const PUBLIC_API_PREFIXES = [
   // Without the secret they serve nothing.
   "/api/closing-frame/handoff/email-claim",
   "/api/closing-frame/handoff/email-complete",
+  // Food Truck AI Factory demo (2026-12-04): POST /api/food-truck/demo
+  // is the logged-out free-demo intake on /foodtruck — anonymous by
+  // design, same class as /api/closing-frame/render; it validates
+  // every field itself and serves no member data. The prefix also
+  // covers GET /api/food-truck/demo/status, whose only key is the
+  // per-request token issued at submit (checked inside the handler;
+  // no token, 404 — the route does not confirm a demo exists).
+  "/api/food-truck/demo",
+  // Food Truck handoff (2026-12-04): POST
+  // /api/food-truck/handoff/claim + /complete + /fail are the Food
+  // Truck AI Factory executor's doors into the demo queue —
+  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
+  // timingSafeEqual), same class as the closing-frame handoff above.
+  // Without the secret they serve nothing.
+  "/api/food-truck/handoff/claim",
+  "/api/food-truck/handoff/complete",
+  "/api/food-truck/handoff/fail",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the

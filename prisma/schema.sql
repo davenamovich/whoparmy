@@ -702,3 +702,28 @@ CREATE INDEX "BtcgameEvent_sessionId_idx" ON "BtcgameEvent"("sessionId");
 
 -- CreateIndex
 CREATE INDEX "BtcgameEvent_type_idx" ON "BtcgameEvent"("type");
+
+-- CreateTable
+CREATE TABLE "FoodTruckDemoRequest" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "token" TEXT NOT NULL,
+    "truckName" TEXT NOT NULL,
+    "city" TEXT NOT NULL,
+    "menuText" TEXT NOT NULL,
+    "email" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "resultJson" TEXT,
+    "error" TEXT,
+    "claimedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completedAt" DATETIME
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "FoodTruckDemoRequest_token_key" ON "FoodTruckDemoRequest"("token");
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoRequest_status_idx" ON "FoodTruckDemoRequest"("status");
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoRequest_createdAt_idx" ON "FoodTruckDemoRequest"("createdAt");
