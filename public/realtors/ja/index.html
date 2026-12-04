@@ -110,6 +110,12 @@ a{-webkit-tap-highlight-color:transparent}
 @media(max-width:1000px){.cards{grid-template-columns:1fr}}
 .offer-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .offer-card>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+/* localized sample (Closing Gift card header) */
+.sample-wrap{position:relative}
+.sample-wrap img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.sample-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--green-deep);font-weight:700;font-size:12.5px;letter-spacing:.08em;padding:6px 13px;border-radius:999px;box-shadow:0 1px 3px rgba(30,43,36,.3)}
+.sample-note{padding:12px 24px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
 .offer-body{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1}
 .offer-body .eyebrow{color:var(--green)}
 .offer-line{font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1.25;color:var(--ink)}
@@ -251,7 +257,11 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     <div class="cards">
 
       <article class="offer-card">
-        <img src="framed.jpg" alt="完成したClosing Gift：シンシナティ、876 Old Course Laneの家を描いたポートレート。マットと額装が施され、下部に家族名がレタリングされている" loading="lazy"/>
+        <div class="sample-wrap">
+          <img src="framed-sample-ja.jpg" alt="サンプル：京都の日本の家を描いた額装ポートレート。下部に『田中家』『京都市』とレタリングされている" loading="lazy"/>
+          <span class="sample-badge">サンプル</span>
+        </div>
+        <p class="sample-note">サンプル — 日本の家・田中家の例です。実際に納品した実績は、下の「実績」にあります。</p>
         <div class="offer-body">
           <div class="eyebrow">01 · Closing Gift</div>
           <p class="offer-line">彼らの新居を、絵画にして額装。</p>
