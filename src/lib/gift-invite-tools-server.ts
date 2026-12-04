@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { isDesignatedOperator } from "@/lib/auth";
 import { getMemberInviteQuotaState } from "@/lib/gift-invite-server";
 import {
+  attachGiftInviteVideoWithDeps,
   createGiftInviteWithDeps,
   listGiftInvitesWithDeps,
   type GiftInviteToolDeps,
@@ -26,6 +27,8 @@ const realDeps: GiftInviteToolDeps = {
   createInvite: (data) => db.giftInvite.create({ data }),
   listInvites: (userId) =>
     db.giftInvite.findMany({ where: { createdById: userId }, orderBy: { createdAt: "desc" }, take: 300 }),
+  findInviteByCode: (code) => db.giftInvite.findUnique({ where: { code } }),
+  updateInvitePersonalVideo: (id, url) => db.giftInvite.update({ where: { id }, data: { personalVideoUrl: url } }),
 };
 
 function text(value: string, isError = false): ToolResult {
@@ -37,6 +40,8 @@ export async function callGiftInviteTool(user: User, name: string, args: Record<
     switch (name) {
       case "create_gift_invite":
         return await createGiftInviteWithDeps(realDeps, user, args);
+      case "attach_gift_invite_video":
+        return await attachGiftInviteVideoWithDeps(realDeps, user, args);
       case "list_my_gift_invites":
         return await listGiftInvitesWithDeps(realDeps, user);
       default:

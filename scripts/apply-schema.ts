@@ -39,6 +39,10 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "GiftInvite", column: "expiresAt", ddl: '"expiresAt" DATETIME' },
   // Gift invites can point to any P&R page (Dave, 2026-12-03 00:35).
   { table: "GiftInvite", column: "destinationPath", ddl: '"destinationPath" TEXT' },
+  // Gift invites can carry the recipient's personalized Demo Creator
+  // film (Dave, 2026-12-03): set via the bridge attach tool, played on
+  // the /gift page itself instead of the Space catalog film.
+  { table: "GiftInvite", column: "personalVideoUrl", ddl: '"personalVideoUrl" TEXT' },
   // Vendor Quote intake → Space handoff fields (Dave's pick A, 2026-12-03):
   // the drain executor claims received rows and writes the Space request
   // id back; these columns carry that bookkeeping on the existing table.

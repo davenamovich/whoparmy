@@ -12,7 +12,7 @@ function assertDoingPrompt(prompt: string) {
   assert.match(prompt, /secure connector entry/);
   assert.match(prompt, /never print/i);
   // Verify step: tools list (25) + list_my_spaces, report what answered.
-  assert.match(prompt, /31 tools/);
+  assert.match(prompt, /32 tools/);
   assert.ok(prompt.includes("list_my_spaces"), "verify via list_my_spaces");
   assert.match(prompt, /[Vv]erify/);
   // The git kit: full commit-pinned URL + read MANIFEST/README + follow the kit's skill.

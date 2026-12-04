@@ -133,6 +133,42 @@ export function validateDestinationPath(
   return { ok: true, value: `${url.pathname}${url.search}` || "/" };
 }
 
+/**
+ * Personalized-video validation (Dave, 2026-12-03): a Demo Creator
+ * film made for THIS invite's recipient plays on the invite page
+ * itself. The film must be an https MP4 hosted on our own site
+ * (plunderandriffle.com, apex or www) or on a here.now temp page (the
+ * house video-delivery route) — anything else (http, a foreign host,
+ * a non-MP4 path, junk) is rejected, so an invite can never be pointed
+ * at someone else's media.
+ */
+export function validatePersonalVideoUrl(
+  raw: unknown,
+): { ok: true; value: string } | { ok: false; error: string } {
+  if (typeof raw !== "string" || !raw.trim()) {
+    return { ok: false, error: "Video URL is required." };
+  }
+  const value = raw.trim();
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, error: "Video URL must be a valid https URL." };
+  }
+  if (url.protocol !== "https:") {
+    return { ok: false, error: "Video URL must be https." };
+  }
+  const host = url.hostname.toLowerCase();
+  const ownHost = host === "www.plunderandriffle.com" || host === "plunderandriffle.com";
+  if (!ownHost && !host.endsWith(".here.now")) {
+    return { ok: false, error: "Video must be hosted on plunderandriffle.com or a here.now temp page." };
+  }
+  if (!url.pathname.toLowerCase().endsWith(".mp4")) {
+    return { ok: false, error: "Video URL must point to an .mp4 file." };
+  }
+  return { ok: true, value };
+}
+
 /** A plausible Space slug: lowercase letters/numbers joined by hyphens. */
 const SPACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -314,6 +350,11 @@ export interface GiftInviteRow {
   /** Destination P&R page (Dave, 2026-12-03 00:35). Optional on the
    *  row shape for the same reason as spaceSlug. */
   destinationPath?: string | null;
+  /** The recipient's personalized Demo Creator film (Dave,
+   *  2026-12-03), set via the bridge attach tool. Optional on the row
+   *  shape for the same reason as spaceSlug; null = the /gift page
+   *  uses the Space catalog film. */
+  personalVideoUrl?: string | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -340,6 +381,7 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     destinationPath: row.destinationPath ?? null,
+    personalVideoUrl: row.personalVideoUrl ?? null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

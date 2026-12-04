@@ -18,7 +18,8 @@ export const maxDuration = 300;
  *
  * The Support Desk tool family is also handled HERE, not forwarded (see
  * lib/support/tools.ts). The Gift Invite family (create_gift_invite,
- * list_my_gift_invites — lib/gift-invite-tools.ts) is handled here too:
+ * attach_gift_invite_video, list_my_gift_invites —
+ * lib/gift-invite-tools.ts) is handled here too:
  * it serves the session-gated member gift-invite lane to the member's
  * own Muse on its bridge token, reusing the member core. The
  * Clipper's local `clip_*` family was retired

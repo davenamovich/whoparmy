@@ -508,6 +508,7 @@ model GiftInvite {
   acceptedAt     DateTime? // When the recipient accepted via the public /gift/<code> page (first accept only)
   expiresAt      DateTime? // Temp-page expiry (Dave, 2026-12-03): createdAt + 24h; null = legacy row, non-expiring
   destinationPath String? // Any P&R page the invite points to (Dave, 2026-12-03 00:35): site-relative path only, validated in gift-invite-core; separate from the included-Space grant
+  personalVideoUrl String? // The recipient's personalized Demo Creator film, set via the bridge attach tool; null = page uses the Space catalog film
   createdById    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

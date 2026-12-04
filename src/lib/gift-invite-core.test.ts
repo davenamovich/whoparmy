@@ -21,6 +21,7 @@ import {
   spaceOutcome,
   TEMP_PAGE_TTL_MS,
   validateDestinationPath,
+  validatePersonalVideoUrl,
   validateGiftInviteInput,
   validateGiftInviteStatus,
   validateMemberGiftInviteInput,
@@ -504,5 +505,49 @@ describe("invite quota math (10 per purchase)", () => {
     assert.equal(quotaRemaining(1, 25), 0);
     assert.equal(quotaRemaining(2, 7), 13);
     assert.equal(quotaRemaining(0, 0), 0);
+  });
+});
+
+describe("validatePersonalVideoUrl", () => {
+  it("accepts an MP4 on www.plunderandriffle.com and on the apex host", () => {
+    assert.deepEqual(validatePersonalVideoUrl("https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4"), {
+      ok: true,
+      value: "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4",
+    });
+    assert.equal(validatePersonalVideoUrl("https://plunderandriffle.com/gift/film.mp4").ok, true);
+  });
+
+  it("accepts an MP4 on a here.now temp page (extension case-insensitive)", () => {
+    assert.equal(validatePersonalVideoUrl("https://whimsy-lantern-p5x5.here.now/film.mp4").ok, true);
+    assert.equal(validatePersonalVideoUrl("https://whimsy-lantern-p5x5.here.now/FILM.MP4").ok, true);
+  });
+
+  it("rejects http, foreign hosts, non-MP4 paths, and garbage", () => {
+    for (const bad of [
+      "http://www.plunderandriffle.com/gift/film.mp4",
+      "https://evil.example.com/film.mp4",
+      "https://www.plunderandriffle.com.evil.com/film.mp4",
+      "https://sub.plunderandriffle.com/film.mp4",
+      "https://here.now.evil.com/film.mp4",
+      "https://www.plunderandriffle.com/gift/film.mov",
+      "https://whimsy-lantern-p5x5.here.now/",
+      "not a url",
+      "",
+      "   ",
+      42,
+      null,
+      undefined,
+    ]) {
+      assert.equal(validatePersonalVideoUrl(bad).ok, false, String(bad));
+    }
+  });
+
+  it("serializes personalVideoUrl (null when unset)", () => {
+    assert.equal(serializeGiftInvite(row).personalVideoUrl, null);
+    assert.equal(
+      serializeGiftInvite({ ...row, personalVideoUrl: "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4" })
+        .personalVideoUrl,
+      "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4",
+    );
   });
 });
