@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Food Truck AI Factory — a marketing crew for your truck, on tap</title>
 <meta name="author" content="Food Truck AI Factory"/>
-<meta name="description" content="Onboard your truck once, then run its marketing with one-tap commands: real Plunder & Riffle creatives, catering leads, a heat map of where to park, and menu-profit math. Enter the live demo — the real app on a loaded demo truck, with 4 memes on the house, no login."/>
+<meta name="description" content="Onboard your truck once, then run its marketing with one-tap commands: real Plunder & Riffle creatives, catering leads, a heat map of where to park, and menu-profit math. Live demo: tour a working replica of the app on a loaded demo truck — real leads, real hit areas, every screen tappable, no login."/>
 <meta property="og:title" content="Food Truck AI Factory — a marketing crew for your truck, on tap"/>
-<meta property="og:description" content="One-tap commands for your truck's marketing: fill the truck, promote today, find catering clients, and a heat map of where the crowds are. Live demo: step into the app on a loaded demo truck — real leads, real hit areas, 4 memes on the house."/>
+<meta property="og:description" content="One-tap commands for your truck's marketing: fill the truck, promote today, find catering clients, and a heat map of where the crowds are. Live demo: tour a working replica of the Space on a loaded demo truck — real leads, real hit areas, every screen live."/>
 <meta property="og:image" content="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg"/>
 <meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -217,6 +217,16 @@ a{-webkit-tap-highlight-color:transparent}
 .demo-status h3{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--green)}
 .demo-status p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:8px}
 .demo-stage{display:flex;flex-direction:column;align-items:center;margin-top:20px}
+.tour-bar{border:1.5px solid var(--gold-deep);background:#fdf8ea;border-radius:12px;padding:12px 14px;margin:0 auto 16px;max-width:560px}
+.tour-bar[hidden]{display:none}
+.tour-cap{font-size:13.5px;line-height:1.6;color:var(--ink)}
+.tour-cap strong{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:3px}
+.tour-nav{display:flex;gap:18px;margin-top:9px;align-items:center}
+.tour-nav .spacer{flex:1}
+.tour-nav .link-btn:disabled{opacity:.4;cursor:default}
+.app-item.hl{outline:2px solid var(--gold-deep);outline-offset:2px}
+.soc-state{float:right;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:2px 8px;background:var(--accent);color:var(--green)}
+.soc-state.manual{background:#f3ead2;color:var(--gold-deep)}
 .demo-result .postcopy{background:var(--accent);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:11.5px;line-height:1.65;color:var(--ink);white-space:pre-wrap;text-align:left}
 .demo-result .vault-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--border)}
 .demo-result .vault-caption{font-size:12.5px;font-weight:600;line-height:1.5;color:var(--ink);margin-top:9px}
@@ -428,7 +438,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         <div class="eyebrow">See the app</div>
         <h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:18px">Wicked Kitchen’s real data,<br/>live from the Factory.</h2>
         <p>This is a <strong>walkthrough</strong> — a rendition of the Food Truck AI Factory app’s real screens, populated with Wicked Kitchen’s actual production data: its profile, its catering leads, its heat map and its creative Vault. Tap through the screens the way the truck’s owner does.</p>
-        <p>Then scroll down and <strong>step into the live demo</strong> — the same Factory, running live on this truck, with the meme lane open: 4 memes on the house.</p>
+        <p>Then scroll down and <strong>tour the live demo</strong> — a working replica of this same Space, running live on this truck: walk it stop by stop, or tap around on your own.</p>
       </div>
       <div class="tour-stage">
         <div class="tour-tabs" role="tablist" aria-label="App walkthrough screens">
@@ -530,13 +540,16 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
   <!-- Live demo -->
   <section class="site-width collection" id="demo" style="padding-top:0">
     <div class="section-head">
-      <div><div class="eyebrow">Live demo</div><h2>Step inside<br/>the Factory.</h2></div>
-      <p>No form, no login, no card. The app is loaded<br/>with a real truck — walk in and run it.</p>
+      <div><div class="eyebrow">Live demo — a working replica</div><h2>Tour the<br/>Factory.</h2></div>
+      <p>No form, no login, no card. A working replica of<br/>the Space, loaded with a real truck — tour it.</p>
     </div>
     <div class="demo-card">
       <div id="live-entry">
-        <p class="live-lede">Demo mode: you’re stepping into the Food Truck AI Factory as <strong>Wicked Kitchen, Galveston TX</strong> — the house demo truck. Its profile, its <strong>12 real catering leads</strong>, its <strong>7 researched hit areas</strong> and its creative Vault inside are the real records, and the commands work on them. One lane is fully live in here: <strong>Make a Viral Meme</strong> — the Plunder &amp; Riffle engine generates real memes for the demo truck on the house account, <strong>4 free in demo mode</strong>, counted by the Factory itself.</p>
+        <p class="live-lede">Demo mode: you’re stepping into the Food Truck AI Factory as <strong>Wicked Kitchen, Galveston TX</strong> — the house demo truck. Its profile, its <strong>12 real catering leads</strong>, its <strong>7 researched hit areas</strong> and its creative Vault inside are the real records, and the commands work on them. Every screen is the app as its owner sees it: <strong>take the guided tour</strong> — nine stops, screen by screen — or tap around freely. One lane is fully live in here: the meme command runs the real Plunder &amp; Riffle engine on the house account, <strong>4 memes free in demo mode</strong>, counted by the Factory itself.</p>
         <div class="demo-actions">
+          <button class="btn" type="button" id="ft-tour-start">Tour the Factory
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
           <button class="btn" type="button" id="ft-enter">Enter the live demo
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
@@ -545,13 +558,23 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         <p class="run-note" style="margin-top:22px"><strong>How it works:</strong> entering loads your demo credentials — a session that lives in this browser for 24 hours, so you can leave and come back to the memes you made. <strong>What the demo never does:</strong> send catering outreach or post to socials. In the full Factory, those go out only when the owner approves the exact message — the demo shows you the drafts and the data, and sends nothing.</p>
       </div>
       <div id="live-app" hidden>
+        <div class="tour-bar" id="live-tour-bar" hidden>
+          <div class="tour-cap"><strong id="live-tour-step">Tour the Factory</strong><span id="live-tour-text"></span></div>
+          <div class="tour-nav">
+            <button type="button" class="link-btn" id="live-tour-back">‹ Back</button>
+            <button type="button" class="link-btn" id="live-tour-next">Next ›</button>
+            <span class="spacer"></span>
+            <button type="button" class="link-btn" id="live-tour-end">End tour</button>
+          </div>
+        </div>
         <div class="demo-stage" style="margin-top:4px">
           <div class="demo-tabs" role="tablist" aria-label="Live demo screens">
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-home" aria-controls="live-screen-home" aria-selected="true" data-live="home">Home</button>
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-rush" aria-controls="live-screen-rush" aria-selected="false" data-live="rush">Lunch Rush</button>
-            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-leads" aria-controls="live-screen-leads" aria-selected="false" data-live="leads">Leads</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-leads" aria-controls="live-screen-leads" aria-selected="false" data-live="leads">Catering</button>
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-heat" aria-controls="live-screen-heat" aria-selected="false" data-live="heat">Hit Areas</button>
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-vault" aria-controls="live-screen-vault" aria-selected="false" data-live="vault">Vault</button>
+            <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-socials" aria-controls="live-screen-socials" aria-selected="false" data-live="socials">Socials</button>
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-plan" aria-controls="live-screen-plan" aria-selected="false" data-live="plan">Week Plan</button>
             <button type="button" class="demo-tab live-tab" role="tab" id="live-tab-menu" aria-controls="live-screen-menu" aria-selected="false" data-live="menu">Menu Money</button>
           </div>
@@ -608,6 +631,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
                 <div class="app-item"><div class="t">Yaga’s Chili Quest &amp; Beer Fest</div><p class="m">Festivals · downtown</p></div>
                 <div class="app-item"><div class="t">Mardi Gras! Galveston</div><p class="m">Festivals</p></div>
                 <div class="app-item"><div class="t">Galveston Art Week</div><p class="m">Festivals · Postoffice Street</p></div>
+                <div class="app-h">Outreach drafts — waiting on the owner</div>
+                <div class="app-item"><div class="t">Drafts on every lead<span class="app-tag">Awaiting approval</span></div><p class="m">Each lead above carries a drafted outreach email and a follow-up, written in the truck’s voice. Nothing sends until the owner approves that exact message — and any reply lands back on the lead’s own thread, with a draft answer waiting.</p></div>
+                <div class="app-item" id="live-radius-block"><div class="t">Radius Special — the last blast<span class="app-tag">3 drafts ready</span></div><p class="m">5 miles around Galveston, TX: 8 businesses found. The 3 with public emails — Beauty Bar Galveston, Ryson Vacation Rentals and the Port of Galveston — each has a draft offering this special, awaiting approval: “Lunch special for Galveston business crews from Wicked Kitchen: reply to this email and we’ll send today’s menu and set up a group lunch order for your team. Hosting an event or feeding a crowd at work? Ask us about catering for your business.” The other 5 were saved as leads only — no public email, no draft.</p></div>
                 <p class="app-note"><strong>Approval first:</strong> every lead has a drafted outreach email — and nothing sends until the owner approves that exact message. Replies land back on the lead’s thread.</p>
               </div>
               <div class="app-screen" role="tabpanel" id="live-screen-heat" aria-labelledby="live-tab-heat" tabindex="0" hidden>
@@ -652,6 +678,18 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
                 </div>
                 <p class="app-note">Commercials and promotions ride this same creative lane — in the full Factory they’re built from your menu, and <strong>you approve every creative before it posts anywhere</strong>.</p>
               </div>
+              <div class="app-screen" role="tabpanel" id="live-screen-socials" aria-labelledby="live-tab-socials" tabindex="0" hidden>
+                <button type="button" class="app-back" data-goto="home">‹ All commands</button>
+                <div class="app-head">
+                  <div class="app-truck">Socials</div>
+                  <div class="app-sub">Wicked Kitchen · where approved posts go</div>
+                </div>
+                <div class="app-item"><span class="soc-state">Meta</span><div class="t">Facebook Page</div><p class="m">Connects through the owner’s Meta account. An approved post goes out from the app — and the ordering link rides in the first comment, never in the post body.</p></div>
+                <div class="app-item"><span class="soc-state">Meta</span><div class="t">Instagram</div><p class="m">The same Meta connection. The caption comes pre-written from the creative’s post copy, plus today’s spot and hours.</p></div>
+                <div class="app-item"><span class="soc-state manual">Manual</span><div class="t">TikTok · YouTube · X</div><p class="m">Manual lanes: the Factory writes the post and the caption, the owner pastes it in. These never show as connected — the app says so plainly.</p></div>
+                <div class="app-item"><div class="t">Push to socials</div><p class="m">Pick a Vault creative, approve the exact post job, and it goes out on the connected lanes. This demo screen shows the wiring — the demo posts nothing.</p></div>
+                <p class="app-note"><strong>Approval first:</strong> a post goes out only after the owner approves its exact caption — the same rule as outreach.</p>
+              </div>
               <div class="app-screen" role="tabpanel" id="live-screen-plan" aria-labelledby="live-tab-plan" tabindex="0" hidden>
                 <button type="button" class="app-back" data-goto="home">‹ All commands</button>
                 <div class="app-head">
@@ -677,9 +715,9 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
               </div>
             </div>
           </div>
-          <p class="phone-caption">Demo mode — Wicked Kitchen’s real data; memes run on the house account (4 free in the demo).</p>
+          <p class="phone-caption">Demo mode — a working replica of the Space, on Wicked Kitchen’s real data.</p>
         </div>
-        <p style="margin-top:16px"><span id="live-session-note" style="color:var(--muted);font-size:13px">Demo session — good for 24 hours in this browser.</span> <button type="button" class="link-btn" id="ft-leave">End this demo session</button></p>
+        <p style="margin-top:16px"><span id="live-session-note" style="color:var(--muted);font-size:13px">Demo session — good for 24 hours in this browser.</span> <button type="button" class="link-btn" id="ft-leave">End this demo session</button> · <button type="button" class="link-btn" id="ft-tour-again">Tour the Factory</button></p>
       </div>
     </div>
   </section>
@@ -962,6 +1000,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
   var liveToken = null;
   var liveTimer = null;
   var liveEntered = false;
+  var tourPending = false;
 
   function escLive(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -1096,6 +1135,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
       app.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     liveEntered = true;
+    if (tourPending) { tourPending = false; tourStart(); }
   }
 
   function liveCreateSession(btn){
@@ -1215,10 +1255,89 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     });
   })();
 
+  /* ── Guided tour — nine stops through the replica ─────────────
+     Dave, 2026-12-04: "I don't want users just getting memes —
+     can they tour a replica of the space?" The tour is the demo's
+     headline: it walks the visitor screen by screen through the
+     replica — where leads land, how approvals work, the heat map,
+     the Vault, Radius Special — one plain line per stop. Free
+     exploration keeps working; tapping any tab ends the tour. */
+  var TOUR_STOPS = [
+    { screen: "home", line: "Home — the truck’s profile and the ten one-tap commands that run its week. Everything in this replica is Wicked Kitchen’s real data." },
+    { screen: "rush", line: "Fill My Truck — today’s lunch-rush pack: the best spot, a creative ready to post, and the catering queue waiting on the owner." },
+    { screen: "leads", line: "Catering — where Catering Hunter’s leads land: real Galveston businesses with sources, and contacts enriched from public listings." },
+    { screen: "leads", hl: "live-radius-block", line: "Radius Special — the owner picks a radius and a special; Muse drafts the offer to every business inside it. Drafts only: nothing sends until the owner approves the exact text." },
+    { screen: "heat", line: "Hit Areas — where the crowds are, ranked hottest first. Heat scores are estimates from public signals — the app labels them that way, never as measured foot traffic." },
+    { screen: "vault", line: "The Vault — every creative the Plunder & Riffle engine makes lands here. Making a meme is one command of the ten; in this demo the house covers 4 of them." },
+    { screen: "socials", line: "Socials — where approved posts go out: Facebook and Instagram through Meta; TikTok, YouTube and X stay manual, with captions written for the owner." },
+    { screen: "plan", line: "Week Plan — the week assembled from the truck’s own hit areas, catering leads and best days." },
+    { screen: "menu", line: "Menu Money — margin math that runs only on the owner’s real prices and costs. No numbers in, no margins claimed." }
+  ];
+  var tourIdx = -1;
+  function tourClearHl(){
+    var old = document.querySelector(".app-item.hl");
+    if (old) old.classList.remove("hl");
+  }
+  function tourGo(i){
+    if (i < 0 || i >= TOUR_STOPS.length) { tourEnd(); return; }
+    tourIdx = i;
+    var stop = TOUR_STOPS[i];
+    liveShow(stop.screen);
+    tourClearHl();
+    if (stop.hl) {
+      var block = document.getElementById(stop.hl);
+      if (block) {
+        block.classList.add("hl");
+        if (block.scrollIntoView) block.scrollIntoView({ block: "center" });
+      }
+    }
+    var step = liveEl("live-tour-step");
+    if (step) step.textContent = "Tour the Factory — stop " + (i + 1) + " of " + TOUR_STOPS.length;
+    var text = liveEl("live-tour-text");
+    if (text) text.textContent = stop.line;
+    var back = liveEl("live-tour-back");
+    if (back) back.disabled = i === 0;
+    var next = liveEl("live-tour-next");
+    if (next) next.textContent = i === TOUR_STOPS.length - 1 ? "Finish" : "Next ›";
+    var bar = liveEl("live-tour-bar");
+    if (bar) bar.hidden = false;
+  }
+  function tourStart(){
+    tourGo(0);
+    var bar = liveEl("live-tour-bar");
+    if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function tourEnd(){
+    tourIdx = -1;
+    tourClearHl();
+    var bar = liveEl("live-tour-bar");
+    if (bar) bar.hidden = true;
+  }
+  (function(){
+    var next = liveEl("live-tour-next");
+    if (next) next.addEventListener("click", function(){ tourGo(tourIdx + 1); });
+    var back = liveEl("live-tour-back");
+    if (back) back.addEventListener("click", function(){ if (tourIdx > 0) tourGo(tourIdx - 1); });
+    var end = liveEl("live-tour-end");
+    if (end) end.addEventListener("click", tourEnd);
+    var again = liveEl("ft-tour-again");
+    if (again) again.addEventListener("click", tourStart);
+    var start = liveEl("ft-tour-start");
+    if (start) start.addEventListener("click", function(){
+      tourPending = true;
+      var enterBtn = liveEl("ft-enter");
+      if (enterBtn) enterBtn.click();
+    });
+    /* a manual tab tap ends the guided tour — free exploration wins */
+    var tabs = document.querySelectorAll(".live-tab");
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener("click", tourEnd);
+  })();
+
   (function(){
     var leave = liveEl("ft-leave");
     if (!leave) return;
     leave.addEventListener("click", function(){
+      tourEnd();
       liveStopPolling();
       liveToken = null;
       liveEntered = false;
