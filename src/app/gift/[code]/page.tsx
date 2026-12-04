@@ -244,14 +244,22 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   // segments baked in, hosted on this site). Thank You Engine carries
   // one; a Space without a film on its record renders the complete
   // page with the still hero (no empty/broken player ever renders).
-  const heroVideoUrl: string | null = space?.inviteVideoUrl ?? null;
+  // PERSONAL FILM (Dave, 2026-12-03): when this invite carries a
+  // personalized Demo Creator film (personalVideoUrl, set via the
+  // bridge attach tool), THAT film is the hero instead — it contains
+  // the explainer, made for this recipient by name. Its captions are
+  // burned in, so the catalog WebVTT track (which matches the catalog
+  // film's words, not the personal film's) is NOT attached, and the
+  // poster falls back to the Space's hero still.
+  const personalVideoUrl: string | null = invite.personalVideoUrl ?? null;
+  const heroVideoUrl: string | null = personalVideoUrl ?? space?.inviteVideoUrl ?? null;
   // WEBINAR SLOT (Dave, 2026-12-03 17:21 ET): the Space's webinar
   // film, from the same catalog record — Thank You Engine carries
   // the Gratitude Webinar; a record without one renders no webinar
   // section at all (Studios invites are unchanged).
   const webinarUrl: string | null = space?.webinarUrl ?? null;
-  const heroCaptionsUrl = space ? SPACE_VIDEO_CAPTIONS[space.slug] : undefined;
-  const heroPosterUrl = space ? SPACE_VIDEO_POSTERS[space.slug] : undefined;
+  const heroCaptionsUrl = !personalVideoUrl && space ? SPACE_VIDEO_CAPTIONS[space.slug] : undefined;
+  const heroPosterUrl = !personalVideoUrl && space ? SPACE_VIDEO_POSTERS[space.slug] : undefined;
 
   const hero = space ? SPACE_HERO[space.slug] : undefined;
   // ONE line under the headline: the Space's outcome where one is
@@ -323,7 +331,13 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
               preload="metadata"
               src={heroVideoUrl}
               poster={heroPosterUrl ?? hero?.src}
-              aria-label={spaceName ? `${spaceName} — watch the short film` : "Watch the short film"}
+              aria-label={
+                personalVideoUrl
+                  ? "Your personal video — watch the short film"
+                  : spaceName
+                    ? `${spaceName} — watch the short film`
+                    : "Watch the short film"
+              }
             >
               {heroCaptionsUrl && <track kind="captions" src={heroCaptionsUrl} srcLang="en" label="English" />}
               Your browser does not support the video tag.

@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  attachGiftInviteVideoWithDeps,
   createGiftInviteWithDeps,
   GIFT_INVITE_TOOLS,
   isGiftInviteTool,
@@ -47,6 +48,10 @@ function makeDeps(overrides: Partial<GiftInviteToolDeps> = {}) {
       } as GiftInviteRow;
     },
     listInvites: async () => [],
+    findInviteByCode: async () => null,
+    updateInvitePersonalVideo: async (id, url) => {
+      throw new Error(`updateInvitePersonalVideo not stubbed (id ${id}, url ${url})`);
+    },
     now: () => new Date("2026-12-03T06:00:00.000Z"),
     newCode: () => "gift_testcode123",
     ...overrides,
@@ -59,12 +64,13 @@ function textOf(result: { content: Array<{ text: string }> }): string {
 }
 
 describe("bridge gift invite tools — surface", () => {
-  it("exposes exactly create_gift_invite + list_my_gift_invites", () => {
+  it("exposes exactly create_gift_invite + attach_gift_invite_video + list_my_gift_invites", () => {
     assert.deepEqual(
       GIFT_INVITE_TOOLS.map((t) => t.name),
-      ["create_gift_invite", "list_my_gift_invites"],
+      ["create_gift_invite", "attach_gift_invite_video", "list_my_gift_invites"],
     );
     assert.equal(isGiftInviteTool("create_gift_invite"), true);
+    assert.equal(isGiftInviteTool("attach_gift_invite_video"), true);
     assert.equal(isGiftInviteTool("list_my_gift_invites"), true);
     assert.equal(isGiftInviteTool("support_report"), false);
     assert.equal(isGiftInviteTool("check_my_unlock"), false);
@@ -217,5 +223,111 @@ describe("list_my_gift_invites", () => {
     assert.match(out, /https:\/\/www\.plunderandriffle\.com\/gift\/gift_abc/);
     assert.match(out, /3 used of 20/);
     assert.match(out, /thank-you-engine/);
+  });
+});
+
+describe("attach_gift_invite_video", () => {
+  const ownInvite = {
+    id: "inv-9",
+    code: "gift_pat123",
+    recipientName: "Pat Luck",
+    recipientEmail: null,
+    tier: "member",
+    tokenCap: 0,
+    keyName: "",
+    accountLabel: "member-invite",
+    status: "draft",
+    notes: null,
+    spaceSlug: "thank-you-engine",
+    destinationPath: null,
+    personalVideoUrl: null,
+    acceptedAt: null,
+    expiresAt: new Date("2026-12-04T06:00:00.000Z"),
+    createdById: "member-1",
+    createdAt: new Date("2026-12-03T06:00:00.000Z"),
+    updatedAt: new Date("2026-12-03T06:00:00.000Z"),
+  } as GiftInviteRow;
+  const film = "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4";
+
+  function attachDeps(overrides: Partial<GiftInviteToolDeps> = {}) {
+    const updates: Array<{ id: string; url: string }> = [];
+    const { deps } = makeDeps({
+      findInviteByCode: async (code) => (code === ownInvite.code ? ownInvite : null),
+      updateInvitePersonalVideo: async (id, url) => {
+        updates.push({ id, url });
+        return { ...ownInvite, personalVideoUrl: url } as GiftInviteRow;
+      },
+      ...overrides,
+    });
+    return { deps, updates };
+  }
+
+  it("happy path: attaches to the caller's own invite and returns gift URL + video URL + expiry", async () => {
+    const { deps, updates } = attachDeps();
+    const res = await attachGiftInviteVideoWithDeps(deps, user, { code: "gift_pat123", videoUrl: film });
+    assert.notEqual(res.isError, true);
+    assert.deepEqual(updates, [{ id: "inv-9", url: film }]);
+    const out = textOf(res);
+    assert.match(out, /Personalized video attached/);
+    assert.match(out, /https:\/\/www\.plunderandriffle\.com\/gift\/gift_pat123/);
+    assert.match(out, /personal-tye-pat-luck\.mp4/);
+    assert.match(out, /Expires: 2026-12-04T06:00:00\.000Z/);
+  });
+
+  it("accepts a here.now temp-page film", async () => {
+    const { deps, updates } = attachDeps();
+    const res = await attachGiftInviteVideoWithDeps(deps, user, {
+      code: "gift_pat123",
+      videoUrl: "https://whimsy-lantern-p5x5.here.now/film.mp4",
+    });
+    assert.notEqual(res.isError, true);
+    assert.equal(updates.length, 1);
+  });
+
+  it("refuses an invite owned by someone else (operator may attach)", async () => {
+    const { deps, updates } = attachDeps();
+    const stranger = { id: "member-2" } as never;
+    const res = await attachGiftInviteVideoWithDeps(deps, stranger, { code: "gift_pat123", videoUrl: film });
+    assert.equal(res.isError, true);
+    assert.match(textOf(res), /isn't yours/);
+    assert.equal(updates.length, 0);
+    const { deps: opDeps, updates: opUpdates } = attachDeps({ isOperator: () => true });
+    const opRes = await attachGiftInviteVideoWithDeps(opDeps, stranger, { code: "gift_pat123", videoUrl: film });
+    assert.notEqual(opRes.isError, true);
+    assert.equal(opUpdates.length, 1);
+  });
+
+  it("refuses an expired invite and a revoked invite", async () => {
+    const expired = { ...ownInvite, expiresAt: new Date("2026-12-01T06:00:00.000Z") } as GiftInviteRow;
+    const { deps: d1, updates: u1 } = attachDeps({ findInviteByCode: async () => expired });
+    const r1 = await attachGiftInviteVideoWithDeps(d1, user, { code: "gift_pat123", videoUrl: film });
+    assert.equal(r1.isError, true);
+    assert.match(textOf(r1), /expired/);
+    assert.equal(u1.length, 0);
+    const revoked = { ...ownInvite, status: "revoked" } as GiftInviteRow;
+    const { deps: d2, updates: u2 } = attachDeps({ findInviteByCode: async () => revoked });
+    const r2 = await attachGiftInviteVideoWithDeps(d2, user, { code: "gift_pat123", videoUrl: film });
+    assert.equal(r2.isError, true);
+    assert.match(textOf(r2), /revoked/);
+    assert.equal(u2.length, 0);
+  });
+
+  it("refuses a bad URL before any lookup, and an unknown code", async () => {
+    let lookups = 0;
+    const { deps, updates } = attachDeps({
+      findInviteByCode: async (code) => {
+        lookups += 1;
+        return code === ownInvite.code ? ownInvite : null;
+      },
+    });
+    for (const bad of ["http://www.plunderandriffle.com/film.mp4", "https://evil.example.com/film.mp4", "https://www.plunderandriffle.com/film.mov", "junk"]) {
+      const res = await attachGiftInviteVideoWithDeps(deps, user, { code: "gift_pat123", videoUrl: bad });
+      assert.equal(res.isError, true, bad);
+    }
+    assert.equal(lookups, 0);
+    assert.equal(updates.length, 0);
+    const missing = await attachGiftInviteVideoWithDeps(deps, user, { code: "gift_nope", videoUrl: film });
+    assert.equal(missing.isError, true);
+    assert.match(textOf(missing), /No gift invite found/);
   });
 });

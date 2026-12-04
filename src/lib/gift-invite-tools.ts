@@ -4,12 +4,14 @@ import {
   giftInviteUrl,
   inviteExpiresAt,
   INVITE_READY_SPACES,
+  isGiftInviteExpired,
   MEMBER_INVITE_ACCOUNT_LABEL,
   MEMBER_INVITE_KEY_NAME,
   MEMBER_INVITE_TIER,
   resolveGiftSpace,
   serializeGiftInvite,
   validateMemberGiftInviteInput,
+  validatePersonalVideoUrl,
   type GiftInviteRow,
 } from "./gift-invite-core.ts";
 import type { MemberInviteQuotaState } from "./gift-invite-server.ts";
@@ -62,6 +64,19 @@ export const GIFT_INVITE_TOOLS: McpToolDef[] = [
     },
   },
   {
+    name: "attach_gift_invite_video",
+    description:
+      "Attach the recipient's personalized video (an https MP4 — hosted on plunderandriffle.com or a here.now temp page) to one of the member's own gift invites so it plays on the invite page itself, as the hero film, instead of the Space's standard film. Replaces any video previously attached. Only the member who created the invite (or the operator) can attach to it, and an expired, revoked, or exhausted invite refuses. Free.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        code: { type: "string", description: "The gift invite's code (required)." },
+        videoUrl: { type: "string", description: "The personalized film's https MP4 URL (required)." },
+      },
+      required: ["code", "videoUrl"],
+    },
+  },
+  {
     name: "list_my_gift_invites",
     description:
       "List the gift invites this member has created (newest first) with each invite's code, gift URL, status, Space, destination, and expiry — plus the member's invite quota state (purchases, quota, used, remaining) and the invite-ready Spaces. Free.",
@@ -107,6 +122,10 @@ export interface GiftInviteToolDeps {
   }) => Promise<GiftInviteRow>;
   /** The member's own invites, newest first. */
   listInvites: (userId: string) => Promise<GiftInviteRow[]>;
+  /** One invite by its public code, or null when no such invite exists. */
+  findInviteByCode: (code: string) => Promise<GiftInviteRow | null>;
+  /** Set (or replace) the invite's personalized video URL. */
+  updateInvitePersonalVideo: (id: string, url: string) => Promise<GiftInviteRow>;
   /** Clock + code generation, injectable for tests. */
   now?: () => Date;
   newCode?: () => string;
@@ -173,6 +192,49 @@ export async function createGiftInviteWithDeps(
   if (quota) lines.push(quotaLine({ ...quota, used: quota.used + 1, remaining: Math.max(0, quota.remaining - 1) }, false));
   else lines.push("Quota: operator account — eligibility and quota bypassed.");
   lines.push("Hand the gift URL to the recipient — it carries your Muse invite code and walks them in. The invite sends nothing by itself.");
+  return text(lines.join("\n"));
+}
+
+/**
+ * Attach a recipient's personalized Demo Creator film to their invite
+ * (Dave, 2026-12-03): the film plays ON the /gift page itself as the
+ * hero, replacing the Space catalog film. Ownership is the gate — the
+ * invite must be the caller's own (the designated operator may attach
+ * to any invite) — and a dead invite (expired temp page, revoked, or
+ * exhausted) refuses, since its page no longer renders.
+ */
+export async function attachGiftInviteVideoWithDeps(
+  deps: GiftInviteToolDeps,
+  user: User,
+  args: Args = {},
+): Promise<ToolResult> {
+  const code = typeof args.code === "string" ? args.code.trim() : "";
+  if (!code) return text("Invite code is required.", true);
+
+  const checked = validatePersonalVideoUrl(args.videoUrl);
+  if (!checked.ok) return text(checked.error, true);
+
+  const invite = await deps.findInviteByCode(code);
+  if (!invite) return text(`No gift invite found with code ${code}.`, true);
+
+  if (invite.createdById !== user.id && !deps.isOperator(user)) {
+    return text("That invite isn't yours — a personalized video can only be attached to an invite you created.", true);
+  }
+  if (isGiftInviteExpired(invite.expiresAt)) {
+    return text("That invite has expired — its page is gone, so there's nothing to attach a video to. Create a fresh invite instead.", true);
+  }
+  if (invite.status === "revoked" || invite.status === "exhausted") {
+    return text(`That invite is ${invite.status} — its page no longer renders, so a video can't be attached.`, true);
+  }
+
+  const updated = await deps.updateInvitePersonalVideo(invite.id, checked.value);
+  const view = serializeGiftInvite(updated);
+  const lines = [
+    `Personalized video attached to the gift invite for ${view.recipientName} — it now plays on the invite page itself.`,
+    `Gift URL: ${giftInviteUrl(view.code)}`,
+    `Video: ${view.personalVideoUrl}`,
+    `Expires: ${view.expiresAt ?? "never (legacy)"}`,
+  ];
   return text(lines.join("\n"));
 }
 

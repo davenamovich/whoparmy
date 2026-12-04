@@ -341,6 +341,7 @@ CREATE TABLE "GiftInvite" (
     "acceptedAt" DATETIME,
     "expiresAt" DATETIME,
     "destinationPath" TEXT,
+    "personalVideoUrl" TEXT,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL
