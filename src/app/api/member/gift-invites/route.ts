@@ -5,7 +5,7 @@ import { getWhopUser, statusForAuthError } from "@/lib/auth";
 import { getSessionOperator } from "@/lib/site-gate";
 import {
   inviteExpiresAt,
-  INVITE_READY_SPACES,
+  MEMBER_INVITE_READY_SPACES,
   MEMBER_INVITE_ACCOUNT_LABEL,
   MEMBER_INVITE_KEY_NAME,
   MEMBER_INVITE_TIER,
@@ -62,7 +62,10 @@ export async function GET() {
       quota,
       // The Space picker's ONLY source (Dave, 2026-12-03 00:31 ET):
       // the invite-ready allowlist, resolved to catalog name + pitch.
-      inviteReadySpaces: INVITE_READY_SPACES.map((slug) => resolveGiftSpace(slug)),
+      // MEMBER view (Dave, 2026-12-04): the operator-only tier
+      // (realtor-muse-factory) is never serialized to members — they
+      // see only the Spaces a member invite may actually include.
+      inviteReadySpaces: MEMBER_INVITE_READY_SPACES.map((slug) => resolveGiftSpace(slug)),
     },
     { headers: { "Cache-Control": "no-store" } },
   );

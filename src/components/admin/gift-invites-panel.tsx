@@ -211,6 +211,9 @@ export function GiftInvitesPanel() {
         <p className="text-sm text-muted-foreground">
           The free Space is recorded on the invite and named in the handover note; the entitlement itself is
           granted at handover (Muse runs grant_space_access for the recipient) — this panel grants nothing.
+          Operator comp: <span className="font-mono">realtor-muse-factory</span> (the $999 Realtor Muse Factory)
+          may be included here — this panel is the ONLY invite lane that can include it; member-created invites
+          refuse it, and it never appears in the member Space picker.
         </p>
         <Button onClick={create} disabled={busy}>{busy ? "Creating…" : "Create draft invite"}</Button>
         {error && <p className="text-sm text-destructive">{error}</p>}

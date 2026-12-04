@@ -10,6 +10,9 @@ import {
   isGiftInviteExpired,
   INVITE_READY_SPACES,
   isInviteReadySpace,
+  isOperatorOnlyInviteSpace,
+  MEMBER_INVITE_READY_SPACES,
+  OPERATOR_ONLY_INVITE_SPACES,
   isOfferableSpaceSlug,
   resolveGiftSpace,
   isGiftInviteShowable,
@@ -426,9 +429,11 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
   });
 
   it("the MEMBER picker is the INVITE-READY allowlist only (Dave, 2026-12-03 00:31 ET, keyless re-audit 00:39 ET) — catalog Spaces that are not invite-ready are rejected too", () => {
-    assert.deepEqual([...INVITE_READY_SPACES], ["thank-you-engine", "super-muse-studios"]);
+    assert.deepEqual([...INVITE_READY_SPACES], ["thank-you-engine", "super-muse-studios", "realtor-muse-factory"]);
     assert.equal(isInviteReadySpace("thank-you-engine"), true);
     assert.equal(isInviteReadySpace("super-muse-studios"), true);
+    // Invite-ready since 2026-12-04 — but operator-only, see the tier test below.
+    assert.equal(isInviteReadySpace("realtor-muse-factory"), true);
     // Catalog-real but NOT invite-ready (find-leads requires a key by
     // catalog; the paid Spaces run on the recipient's saved keys):
     // rejected for members, fine for admin.
@@ -442,6 +447,58 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     const ok = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "super-muse-studios" });
     assert.equal(ok.ok, true);
     if (ok.ok) assert.equal(ok.value.spaceSlug, "super-muse-studios");
+  });
+});
+
+describe("operator-only invite tier — realtor-muse-factory (Dave, 2026-12-04)", () => {
+  it("the Factory is in the ready set AND in the operator-only set — and in no other slug's tier", () => {
+    assert.deepEqual([...OPERATOR_ONLY_INVITE_SPACES], ["realtor-muse-factory"]);
+    assert.equal(isOperatorOnlyInviteSpace("realtor-muse-factory"), true);
+    assert.equal(isOperatorOnlyInviteSpace("thank-you-engine"), false);
+    assert.equal(isOperatorOnlyInviteSpace("super-muse-studios"), false);
+    assert.equal(isOperatorOnlyInviteSpace("find-leads"), false);
+  });
+
+  it("the member-facing ready list NEVER contains the Factory (picker serialization source)", () => {
+    assert.deepEqual([...MEMBER_INVITE_READY_SPACES], ["thank-you-engine", "super-muse-studios"]);
+    assert.equal(MEMBER_INVITE_READY_SPACES.includes("realtor-muse-factory" as never), false);
+  });
+
+  it("ADMIN creation including realtor-muse-factory validates and carries the slug", () => {
+    const admin = validateGiftInviteInput({ ...base, spaceSlug: "realtor-muse-factory" });
+    assert.equal(admin.ok, true);
+    if (admin.ok) assert.equal(admin.value.spaceSlug, "realtor-muse-factory");
+  });
+
+  it("MEMBER creation including realtor-muse-factory is refused with the operator-only reason — never the generic not-ready error", () => {
+    const member = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: "realtor-muse-factory" });
+    assert.equal(member.ok, false);
+    if (!member.ok) {
+      assert.match(member.error, /only be gifted by an operator invite/);
+      assert.match(member.error, /\$999/);
+      assert.doesNotMatch(member.error, /not open for invites yet/);
+    }
+  });
+
+  it("member invites for the existing ready slugs still work, and the default stays Thank You Engine", () => {
+    for (const slug of ["thank-you-engine", "super-muse-studios"]) {
+      const r = validateMemberGiftInviteInput({ recipientName: "Sam", spaceSlug: slug });
+      assert.equal(r.ok, true, slug);
+      if (r.ok) assert.equal(r.value.spaceSlug, slug);
+    }
+    const dflt = validateMemberGiftInviteInput({ recipientName: "Sam" });
+    assert.equal(dflt.ok, true);
+    if (dflt.ok) assert.equal(dflt.value.spaceSlug, "thank-you-engine");
+  });
+
+  it("the Factory's gift-page view resolves honestly: display name from the slug, uncatalogued (no invented pitch/outcome/film)", () => {
+    const view = resolveGiftSpace("realtor-muse-factory");
+    assert.equal(view.slug, "realtor-muse-factory");
+    assert.equal(view.name, "Realtor Muse Factory");
+    assert.equal(view.catalogued, false);
+    assert.equal(view.pitch, null);
+    assert.equal(view.outcome, null);
+    assert.equal(view.inviteVideoUrl, null);
   });
 });
 

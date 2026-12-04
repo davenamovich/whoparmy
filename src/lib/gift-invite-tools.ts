@@ -3,7 +3,7 @@ import type { User } from "@prisma/client";
 import {
   giftInviteUrl,
   inviteExpiresAt,
-  INVITE_READY_SPACES,
+  MEMBER_INVITE_READY_SPACES,
   isGiftInviteExpired,
   MEMBER_INVITE_ACCOUNT_LABEL,
   MEMBER_INVITE_KEY_NAME,
@@ -36,7 +36,9 @@ import type { McpToolDef, ToolResult } from "./support/tools.ts";
  * ET): a member invite carries NO tokens/credits and NO key assignment
  * (tokenCap 0, tier "member", marker key columns only); any payload
  * attempting tier/tokenCap/key fields is rejected by the shared
- * validator. Spaces are limited to INVITE_READY_SPACES, the temp page
+ * validator. Spaces are limited to the member invite-ready set
+ * (INVITE_READY_SPACES minus the operator-only tier — a member can
+ * never comp the $999 Realtor Muse Factory; Dave, 2026-12-04), the temp page
  * expires 24h after creation, quota is 10 invites per purchase, and
  * the designated operator bypasses eligibility + quota. Eligibility
  * fails closed with the leg-specific reason from the quota state.
@@ -262,6 +264,8 @@ export async function listGiftInvitesWithDeps(deps: GiftInviteToolDeps, user: Us
   }
   lines.push("");
   lines.push(shownQuota.eligible ? quotaLine(shownQuota, isOperator) : `Invites not unlocked: ${shownQuota.reason}`);
-  lines.push(`Invite-ready Spaces: ${INVITE_READY_SPACES.map((slug) => resolveGiftSpace(slug).name + ` (${slug})`).join(", ")}`);
+  // Member-facing listing (Dave, 2026-12-04): the operator-only tier
+  // (realtor-muse-factory) is never shown to members.
+  lines.push(`Invite-ready Spaces: ${MEMBER_INVITE_READY_SPACES.map((slug) => resolveGiftSpace(slug).name + ` (${slug})`).join(", ")}`);
   return text(lines.join("\n"));
 }

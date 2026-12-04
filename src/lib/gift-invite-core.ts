@@ -306,8 +306,13 @@ export function validateMemberGiftInviteInput(body: unknown): MemberValidationRe
       spaceSlug = null;
     } else if (spaceRaw.length > 60 || !SPACE_SLUG_RE.test(spaceRaw)) {
       return { ok: false, error: "Space slug must be lowercase letters, numbers, and hyphens (max 60)." };
+    } else if (isOperatorOnlyInviteSpace(spaceRaw)) {
+      // Operator-only tier (Dave, 2026-12-04): invite-ready for an
+      // admin/operator invite, never for a member — a member invite
+      // must not comp a $999 Space. The reason names the rule plainly.
+      return { ok: false, error: `${spaceDisplayName(spaceRaw)} can only be gifted by an operator invite — it is a $999 Space, and member invites can't comp it. Ask the operator to send this invite instead.` };
     } else if (!isInviteReadySpace(spaceRaw)) {
-      return { ok: false, error: `"${spaceRaw}" is not open for invites yet — invites can only select a Space that has been built for invites (${INVITE_READY_SPACES.join(", ")}).` };
+      return { ok: false, error: `"${spaceRaw}" is not open for invites yet — invites can only select a Space that has been built for invites (${MEMBER_INVITE_READY_SPACES.join(", ")}).` };
     } else {
       spaceSlug = spaceRaw;
     }
@@ -435,9 +440,48 @@ export function isOfferableSpaceSlug(slug: string): boolean {
  * requiresKey: true in the catalog; the remaining paid Spaces run
  * their recipient flow on the member's own saved keys/BYOK, so they
  * fail the keyless criterion until a keyless path exists.
+ *
+ *  - realtor-muse-factory — added 2026-12-04 (Dave: "I want realtor
+ *    muse factory to be able to invite"), as the OPERATOR-ONLY tier
+ *    (OPERATOR_ONLY_INVITE_SPACES below), NOT under the keyless
+ *    criterion: it is the $999 flagship and its first win is
+ *    connected-lane, so an invite including it is an operator comp
+ *    of a paid product, never a member gift and never a Day-0 door.
+ *    It is not in SPACE_CATALOG (the catalog asserts the $19 shelf),
+ *    so resolveGiftSpace falls back to the slug's display name for
+ *    it — the invite page renders from that, honestly uncatalogued.
  */
-export const INVITE_READY_SPACES = ["thank-you-engine", "super-muse-studios"] as const;
+export const INVITE_READY_SPACES = ["thank-you-engine", "super-muse-studios", "realtor-muse-factory"] as const;
 export type InviteReadySpace = (typeof INVITE_READY_SPACES)[number];
+
+/**
+ * OPERATOR-ONLY INVITE SPACES (Dave, 2026-12-04): a tier INSIDE the
+ * invite-ready set. `realtor-muse-factory` is invite-ready so an
+ * ADMIN/OPERATOR invite can include it and comp it at handover (the
+ * engine's grant_space_access rail — the slug is registered in the
+ * Spaces gateway manifest, so the grant validates). It is the one
+ * deliberate exception to the keyless criterion above: the Factory is
+ * a $999 flagship whose first win is connected-lane, so this is an
+ * OPERATOR COMP, not a Day-0 door — and a member-created invite must
+ * never be able to give a $999 Space away. Slugs in this set are:
+ *  - includable on the admin/operator path (validateGiftInviteInput
+ *    keeps its flexibility, unchanged);
+ *  - REFUSED on the member path with the operator-only reason
+ *    (validateMemberGiftInviteInput, below);
+ *  - NEVER serialized into member-facing picker lists — members see
+ *    MEMBER_INVITE_READY_SPACES, not the full ready set.
+ */
+export const OPERATOR_ONLY_INVITE_SPACES = ["realtor-muse-factory"] as const;
+export type OperatorOnlyInviteSpace = (typeof OPERATOR_ONLY_INVITE_SPACES)[number];
+
+export function isOperatorOnlyInviteSpace(slug: string): boolean {
+  return (OPERATOR_ONLY_INVITE_SPACES as readonly string[]).includes(slug);
+}
+
+/** The invite-ready set a MEMBER may see and select: the ready set
+ *  minus the operator-only tier. Every member-facing serialization
+ *  (member API picker, bridge tool listing) uses THIS list. */
+export const MEMBER_INVITE_READY_SPACES = INVITE_READY_SPACES.filter((s) => !isOperatorOnlyInviteSpace(s));
 
 /**
  * Invite-ready v2 gate (Dave, 2026-12-03): on top of the allowlist
