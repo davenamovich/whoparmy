@@ -92,3 +92,31 @@ export function revokeSpaceAccess(operator: User, grantId: string): Promise<Reco
 export function adminUserDetail(operator: User, target: SpaceAdminTarget): Promise<Record<string, unknown>> {
   return callAdminTool(operator, "admin_user_detail", targetArgs(target));
 }
+
+/**
+ * Referral-unlock thresholds live on the ENGINE — the gateway's own
+ * threshold store, written by its hidden operator tools
+ * (set_space_referral_threshold / list_space_referral_thresholds).
+ * This is only the call path, same as the grants above: there is no
+ * second threshold copy in whoparmy. Eligibility (Whop-gated Spaces
+ * only, never Find Leads, never free Spaces) is enforced by the
+ * caller (the /admin Spaces route) AND by the engine itself; an
+ * engine refusal surfaces verbatim.
+ */
+export function listSpaceReferralThresholds(operator: User): Promise<Record<string, unknown>> {
+  return callAdminTool(operator, "list_space_referral_thresholds", {});
+}
+
+export function setSpaceReferralThreshold(
+  operator: User,
+  input: { spaceSlug: string; referralsRequired: number },
+): Promise<Record<string, unknown>> {
+  if (!input.spaceSlug?.trim()) throw new SpaceAdminError(400, "A Space slug is required.");
+  if (!Number.isInteger(input.referralsRequired) || input.referralsRequired < 1) {
+    throw new SpaceAdminError(400, "Referrals required must be a whole number of at least 1.");
+  }
+  return callAdminTool(operator, "set_space_referral_threshold", {
+    spaceSlug: input.spaceSlug.trim(),
+    referralsRequired: input.referralsRequired,
+  });
+}

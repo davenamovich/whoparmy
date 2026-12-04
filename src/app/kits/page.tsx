@@ -3,7 +3,8 @@ import {
   Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, isComingSoonSpace, type SpaceCatalogEntry } from "@/lib/kit-gate";
+import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, type SpaceCatalogEntry } from "@/lib/kit-gate";
+import { resolveAllSpaceStatuses } from "@/lib/space-status-server";
 
 export const metadata: Metadata = {
   title: "Spaces — Plunder & Riffle",
@@ -69,14 +70,15 @@ const CSS = `
 @media (max-width:640px){.kits-store header.hero h1{font-size:32px}.kits-store h2{font-size:24px}.kits-store .strip .arrow{display:none}}
 `;
 
-function StoreCard({ entry }: { entry: SpaceCatalogEntry }) {
+function StoreCard({ entry, comingSoon }: { entry: SpaceCatalogEntry; comingSoon: boolean }) {
   const Icon = ICONS[entry.icon] ?? Sparkles;
   const credits = bundleCreditsForPrice(entry.priceUsd);
   // Spaces clearing (Dave, 2026-12-03): a Space that is not cleared
   // for a new Muse shows as Coming Soon — card visible, no buy /
   // Get / kit-page action. Members who already hold the Space keep
-  // their access; this only closes the storefront door.
-  const comingSoon = isComingSoonSpace(entry.slug);
+  // their access; this only closes the storefront door. The status
+  // comes from the admin-writable resolver (lib/space-status-server):
+  // an operator override from /admin wins over the kit-gate default.
   return (
     <article className="card">
       <div className="mark" aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></div>
@@ -121,7 +123,9 @@ function StoreCard({ entry }: { entry: SpaceCatalogEntry }) {
   );
 }
 
-export default function KitsStorePage() {
+export default async function KitsStorePage() {
+  const statusRows = await resolveAllSpaceStatuses();
+  const statusBySlug = new Map(statusRows.map((row) => [row.slug, row.status]));
   const entries = STOREFRONT_ORDER.map((slug) => SPACE_CATALOG[slug]);
   const free = entries.filter((e) => !e.paid);
   const paid = entries.filter((e) => e.paid);
@@ -154,14 +158,14 @@ export default function KitsStorePage() {
           <section aria-labelledby="free-h">
             <h2 id="free-h">Free — start here</h2>
             <div className="cards">
-              {free.map((entry) => <StoreCard key={entry.slug} entry={entry} />)}
+              {free.map((entry) => <StoreCard key={entry.slug} entry={entry} comingSoon={statusBySlug.get(entry.slug) === "coming-soon"} />)}
             </div>
           </section>
 
           <section aria-labelledby="paid-h">
             <h2 id="paid-h">Spaces — $19 one-time</h2>
             <div className="cards">
-              {paid.map((entry) => <StoreCard key={entry.slug} entry={entry} />)}
+              {paid.map((entry) => <StoreCard key={entry.slug} entry={entry} comingSoon={statusBySlug.get(entry.slug) === "coming-soon"} />)}
             </div>
           </section>
 
