@@ -45,7 +45,7 @@ export const FOOD_TRUCK_FACTORY_PRICE_USD = 99;
  * Never invent a checkout URL here; wiring the real Whop checkout
  * link is the one open item on the /foodtruck launch.
  */
-export const FOOD_TRUCK_FACTORY_CHECKOUT_URL = "";
+export const FOOD_TRUCK_FACTORY_CHECKOUT_URL = "https://whop.com/checkout/plan_CxTjYSVNjPESq";
 
 /** A claimed demo row becomes claimable again once its lease is this old. */
 export const DEMO_CLAIM_LEASE_MS = 30 * 60 * 1000;
