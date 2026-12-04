@@ -94,12 +94,12 @@ export default function HomePage() {
                 <h1 id="hero-heading" className="font-display text-[34px] leading-[1.05] font-extrabold tracking-tight md:text-[52px]">
                   Your own AI agent finishes the job you keep putting off.
                 </h1>
-                <p className="mt-4 max-w-[52ch] text-lg text-[var(--de-steel-on-dark)]">
-                  Your Muse does the work; you keep the yes. Sign in with Whop, answer three questions, and{" "}
+                <p className="mt-3 max-w-[52ch] text-lg text-[var(--de-steel-on-dark)]">
+                  Sign in with Whop, answer three questions, and{" "}
                   <strong className="text-[var(--de-ink-on-dark)]">one real job gets done tonight</strong> — thank-yous
                   written, quotes chased, reminders sent. You approve every item before it leaves.
                 </p>
-                <div className="mt-6">
+                <div className="mt-5">
                   <StartButton />
                 </div>
                 <p className="mt-4 font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">
