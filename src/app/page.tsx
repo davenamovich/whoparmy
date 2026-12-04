@@ -87,15 +87,15 @@ export default function HomePage() {
         <section aria-labelledby="hero-heading" className="bg-[var(--de-ink)] text-[var(--de-ink-on-dark)]">
           <div className="mx-auto w-full max-w-[1180px] px-5 pt-10 pb-14 md:pt-14 md:pb-16">
             <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">
-              Day 0 · the win is a job finished
+              Day 0 · the win is a finished job
             </p>
             <div className="mt-5 grid items-start gap-10 lg:grid-cols-[1.15fr_1fr]">
               <div>
                 <h1 id="hero-heading" className="font-display text-[34px] leading-[1.05] font-extrabold tracking-tight md:text-[52px]">
-                  Your Muse finishes the job you keep putting off.
+                  Your own AI agent finishes the job you keep putting off.
                 </h1>
                 <p className="mt-4 max-w-[52ch] text-lg text-[var(--de-steel-on-dark)]">
-                  Sign in with Whop, answer three questions, and{" "}
+                  Your Muse does the work; you keep the yes. Sign in with Whop, answer three questions, and{" "}
                   <strong className="text-[var(--de-ink-on-dark)]">one real job gets done tonight</strong> — thank-yous
                   written, quotes chased, reminders sent. You approve every item before it leaves.
                 </p>
