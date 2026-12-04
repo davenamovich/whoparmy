@@ -2,9 +2,11 @@
 // logic. Whop manages real subscriptions/entitlements; these constants
 // only drive usage limits and UI display.
 //
-// Pricing model (Dave, 2026-11-23): all members get 100 free monthly
-// generations. Additional generation credits cost $0.01 each. Listing
-// a marketplace agent is the only monthly charge ($20/month).
+// Pricing model (Dave, 2026-11-23; free monthly credits removed by
+// Dave, 2026-12-04): no free monthly credits — generations draw on the
+// member's credit balance. Credits are bought in packs at $0.01 each
+// or earned via referrals and the ladder. Listing a marketplace agent
+// is the only monthly charge ($20/month).
 
 export interface PlanDef {
   key: string;
@@ -31,7 +33,7 @@ export const PLANS: PlanDef[] = [
     maxFormatsPerCampaign: 2,
     maxLanguagesPerCampaign: 3,
     maxBrands: 1,
-    features: ["100 free generations every month", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
+    features: ["Generations run on your credit balance — buy packs or earn credits", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
   },
   {
     key: "CREATOR",
@@ -43,7 +45,7 @@ export const PLANS: PlanDef[] = [
     maxFormatsPerCampaign: 6,
     maxLanguagesPerCampaign: 23,
     maxBrands: 1,
-    features: ["100 free generations every month", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
+    features: ["Generations run on your credit balance — buy packs or earn credits", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
     highlight: true,
   },
   {
@@ -56,7 +58,7 @@ export const PLANS: PlanDef[] = [
     maxFormatsPerCampaign: 12,
     maxLanguagesPerCampaign: 23,
     maxBrands: 5,
-    features: ["100 free generations every month", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
+    features: ["Generations run on your credit balance — buy packs or earn credits", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
   },
   {
     key: "AGENCY",
@@ -68,7 +70,7 @@ export const PLANS: PlanDef[] = [
     maxFormatsPerCampaign: 25,
     maxLanguagesPerCampaign: 23,
     maxBrands: 25,
-    features: ["100 free generations every month", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
+    features: ["Generations run on your credit balance — buy packs or earn credits", "No subscription needed to connect your Muse", "Credit packs: $0.01 per credit", "$20/month to list an agent and unlock the rotator"],
   },
 ];
 

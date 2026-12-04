@@ -3,7 +3,7 @@
   "info": {
     "title": "Plunder & Riffle agent API",
     "version": "1.0.0",
-    "description": "Pitch pages, audioscript pages and MP4s for agents. Prices are in USD (GET /api/agent/services); credits are the list price rounded up at $0.01/credit, so a page is 10 credits and an audioscript or MP4 is 25. Failed jobs are refunded. Pay with x-api-key credits or x402 USDC on Base via Bankr. 1 credit = $0.01. BYOK (a Plunder & Riffle API key plus the member's own provider keys, saved in /hub): every API call is 1 credit ($0.01), the first 100 each month free; an MP4 is 1 credit ($0.01) when your own Railway render worker is saved, otherwise the full 25 credits ($0.25) on our servers. Without BYOK a key pays the list credits; x402 pays the list USD price (both run on our provider keys). Two kinds of call: one on your own keys (BYOK) is $0.01 and runs on them, plain HTTP or MCP (one tool call is one call); one on our keys pays its list price. What a BYOK key makes is the owner's to resell — the assets, API access wrapped for their own clients, or a branded bot on the engine."
+    "description": "Pitch pages, audioscript pages and MP4s for agents. Prices are in USD (GET /api/agent/services); credits are the list price rounded up at $0.01/credit, so a page is 10 credits and an audioscript or MP4 is 25. Failed jobs are refunded. Pay with x-api-key credits or x402 USDC on Base via Bankr. 1 credit = $0.01. BYOK (a Plunder & Riffle API key plus the member's own provider keys, saved in /hub): every API call is 1 credit ($0.01); an MP4 is 1 credit ($0.01) when your own Railway render worker is saved, otherwise the full 25 credits ($0.25) on our servers. Without BYOK a key pays the list credits; x402 pays the list USD price (both run on our provider keys). Two kinds of call: one on your own keys (BYOK) is $0.01 and runs on them, plain HTTP or MCP (one tool call is one call); one on our keys pays its list price. What a BYOK key makes is the owner's to resell — the assets, API access wrapped for their own clients, or a branded bot on the engine."
   },
   "servers": [
     {
@@ -83,7 +83,7 @@
             "description": "Invalid request"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01); or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
           },
           "429": {
             "description": "Renderer busy"
@@ -173,7 +173,7 @@
             "description": "Invalid request"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01); or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
           },
           "429": {
             "description": "Renderer busy"
@@ -259,7 +259,7 @@
             "description": "Invalid variant"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call, first 100 each month free)."
+            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call)."
           },
           "404": {
             "description": "Unknown jobId"
@@ -323,7 +323,7 @@
             "description": "Invalid request"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01); or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
           },
           "429": {
             "description": "Renderer busy"
@@ -559,7 +559,7 @@
             "description": "OK: { code, inviteUrl, beforeUrl, who, freeGenerations, message, expiresInDays }"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call, first 100 each month free)."
+            "description": "Out of credits — retrying fails the same way. Top up at POST /api/agent/credits/checkout, or have the key's owner save their own provider keys in /hub (BYOK: 1 credit/$0.01 per call)."
           },
           "429": {
             "description": "3 new invites per day / 10 unclaimed per key"
@@ -618,7 +618,7 @@
             "description": "Invalid language, or the source job has no transcript"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01); or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
           },
           "404": {
             "description": "Unknown source job"
@@ -726,7 +726,7 @@
             "description": "Invalid request"
           },
           "402": {
-            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01), the first 100 each month free; or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
+            "description": "Out of credits — retrying fails the same way. Three ways forward: top up at POST /api/agent/credits/checkout; or have the key's owner save their own provider keys in /hub (BYOK) — then each call is 1 credit ($0.01); or send an X-PAYMENT header (base64 JSON) to pay the USD list price per call in USDC on Base — verify → render → settle, a failed render is never charged, and the 202 body carries {paid:\"x402-usdc\", priceUsd} instead of creditCost."
           },
           "403": {
             "description": "This key cannot publish — it needs the mcp:publish scope, which the key's owner turns on in /hub"

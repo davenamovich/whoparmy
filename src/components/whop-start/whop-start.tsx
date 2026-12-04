@@ -31,7 +31,7 @@ const STEPS = [
   {
     num: "2",
     title: "Check your credits",
-    body: "Type /credits to see your balance. You started with 10 free credits — each page generation uses 1.",
+    body: "Type /credits to see your balance — each page generation uses 1 credit.",
     command: "/credits",
   },
   {
