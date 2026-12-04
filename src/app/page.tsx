@@ -83,7 +83,7 @@ const offers = [
   {
     name: "Thank You Engine",
     href: "/thankyouengine",
-    img: "/previews/thankyouengine.jpg",
+    img: "/previews/v2/thankyouengine.jpg",
     alt: "Preview of the Thank You Engine page",
     chip: "Free",
     free: true,
@@ -93,7 +93,7 @@ const offers = [
   {
     name: "For Realtors",
     href: "/realtors",
-    img: "/previews/realtors.jpg",
+    img: "/previews/v2/realtors.jpg",
     alt: "Preview of the For Realtors page",
     chip: "Frames $49–$119",
     free: false,
@@ -103,7 +103,7 @@ const offers = [
   {
     name: "Closing Frame",
     href: "/closinggift",
-    img: "/previews/closinggift.jpg",
+    img: "/previews/v2/closinggift.jpg",
     alt: "Preview of the Closing Frame page",
     chip: "From $49",
     free: false,
@@ -113,7 +113,7 @@ const offers = [
   {
     name: "Homeowner Quotes",
     href: "/vendorquotesaver",
-    img: "/previews/vendorquotesaver.jpg",
+    img: "/previews/v2/vendorquotesaver.jpg",
     alt: "Preview of the Homeowner Quotes page",
     chip: "Free to ask",
     free: true,
@@ -123,7 +123,7 @@ const offers = [
   {
     name: "Git Search",
     href: "/gitsearch",
-    img: "/previews/gitsearch.jpg",
+    img: "/previews/v2/gitsearch.jpg",
     alt: "Preview of the Git Search page",
     chip: "$19 one-time",
     free: false,
@@ -133,7 +133,7 @@ const offers = [
   {
     name: "Super Muse Studios",
     href: "/kits/super-muse-studios/",
-    img: "/previews/studios.jpg",
+    img: "/previews/v2/studios.jpg",
     alt: "Preview of the Super Muse Studios kit page",
     chip: "$19 one-time",
     free: false,
@@ -143,7 +143,7 @@ const offers = [
   {
     name: "Every Space",
     href: "/spaces",
-    img: "/previews/kits.jpg",
+    img: "/previews/v2/kits.jpg",
     alt: "Preview of the Spaces storefront",
     chip: "Free to start",
     free: true,
