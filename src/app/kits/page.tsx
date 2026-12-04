@@ -3,7 +3,7 @@ import {
   Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, type SpaceCatalogEntry } from "@/lib/kit-gate";
+import { MONTH_PASS_CHECKOUT_URL, SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, isComingSoonSpace, type SpaceCatalogEntry } from "@/lib/kit-gate";
 
 export const metadata: Metadata = {
   title: "Spaces — Plunder & Riffle",
@@ -72,37 +72,49 @@ const CSS = `
 function StoreCard({ entry }: { entry: SpaceCatalogEntry }) {
   const Icon = ICONS[entry.icon] ?? Sparkles;
   const credits = bundleCreditsForPrice(entry.priceUsd);
+  // Spaces clearing (Dave, 2026-12-03): a Space that is not cleared
+  // for a new Muse shows as Coming Soon — card visible, no buy /
+  // Get / kit-page action. Members who already hold the Space keep
+  // their access; this only closes the storefront door.
+  const comingSoon = isComingSoonSpace(entry.slug);
   return (
     <article className="card">
       <div className="mark" aria-hidden="true"><Icon size={22} strokeWidth={1.8} /></div>
-      {entry.paid ? (
+      {comingSoon ? (
+        <span className="badge">Coming Soon</span>
+      ) : entry.paid ? (
         <span className="badge amber">${entry.priceUsd} one-time — includes {credits} API credits</span>
       ) : (
         <span className="badge amber">FREE</span>
       )}
-      {entry.requiresKey && <span className="badge key">Requires P&amp;R key</span>}
+      {!comingSoon && entry.requiresKey && <span className="badge key">Requires P&amp;R key</span>}
       <h3>{entry.name}</h3>
       <p>{entry.pitch}</p>
       <div className="spacer" />
-      {!entry.paid && entry.getHref && (
+      {comingSoon && (
+        <p className="note">
+          This Space opens when its kit is proven for a new Muse — it is being readied now.
+        </p>
+      )}
+      {!comingSoon && !entry.paid && entry.getHref && (
         <a className="btn" href={entry.getHref}>Get — free</a>
       )}
-      {!entry.paid && !entry.getHref && (
+      {!comingSoon && !entry.paid && !entry.getHref && (
         <p className="note">
           Free with your invite — this one travels with your referrer: they hand you the setup
           prompt and your Muse runs it from there. No P&amp;R account needed to send.
         </p>
       )}
-      {entry.paid && entry.checkoutUrl && (
+      {!comingSoon && entry.paid && entry.checkoutUrl && (
         <a className="btn" href={entry.checkoutUrl}>Buy — ${entry.priceUsd}</a>
       )}
-      {entry.requiresKey && (
+      {!comingSoon && entry.requiresKey && (
         <p className="note">
           Key-first: connect your P&amp;R key first — your Muse walks you through it — then
           this unlock opens the Grow side inside the Thank You Engine.
         </p>
       )}
-      {entry.detailHref && (
+      {!comingSoon && entry.detailHref && (
         <p className="detail"><a href={entry.detailHref}>See the kit page →</a></p>
       )}
     </article>
@@ -143,6 +155,25 @@ export default function KitsStorePage() {
             <h2 id="free-h">Free — start here</h2>
             <div className="cards">
               {free.map((entry) => <StoreCard key={entry.slug} entry={entry} />)}
+            </div>
+          </section>
+
+          <section aria-labelledby="pass-h">
+            <h2 id="pass-h">Month Pass — $0 for 30 days</h2>
+            <div className="cards">
+              <article className="card">
+                <span className="badge amber">$0 · 30 days · no card</span>
+                <h3>Month Pass</h3>
+                <p>
+                  One free pass opens every cleared Space for 30 days — no $19 per Space.
+                  On day 31 it locks; unlock for good with the one-time $19 per Space, or
+                  refer 3 — unlock it for good, free. Engine credits are separate: they
+                  start once your own keys are saved (full BYOK). Find Leads keeps its
+                  own $19 + P&amp;R key unlock — the pass does not cover it.
+                </p>
+                <div className="spacer" />
+                <a className="btn" href={MONTH_PASS_CHECKOUT_URL}>Get the Month Pass — free</a>
+              </article>
             </div>
           </section>
 

@@ -75,8 +75,10 @@ a{-webkit-tap-highlight-color:transparent}
 .cell p{color:var(--muted);font-size:13.5px;line-height:1.6}
 .chip{flex:0 0 auto;background:var(--accent);color:var(--green);font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:6px 11px;border-radius:999px;white-space:nowrap}
 .chip.free{background:var(--green);color:#fdfdfb}
+.chip.soon{background:#efe9db;color:var(--muted)}
 .cell .go{margin-top:auto;padding-top:8px;font-size:13.5px;font-weight:600;color:var(--green)}
 .bands{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bands.one{grid-template-columns:1fr}
 @media(max-width:820px){.bands{grid-template-columns:1fr}}
 .band{background:var(--green-deep);color:#f4f2ec;border-radius:16px;padding:clamp(22px,3vw,36px)}
 .band h3{font-family:var(--font-display);font-size:28px;font-weight:600;line-height:1.1}
@@ -152,36 +154,36 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body"><div class="cell-top"><h3>Super Muse</h3><span class="chip free">Free</span></div>
         <p>Your Muse, upgraded — the free shell every Space plugs into.</p><span class="go">Enter →</span></div>
       </a>
-      <a class="cell" data-cat="day0" href="/kits/mission-control-2/">
+      <div class="cell" data-cat="day0">
         <img src="/previews/mission-control.jpg" alt="Preview of the Mission Control 2 kit page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Mission Control 2</h3><span class="chip free">Free</span></div>
-        <p>Your agent army, approvals and unlocks — one panel in your Muse.</p><span class="go">See it →</span></div>
-      </a>
-      <a class="cell" data-cat="paid" href="/kits/super-muse-studios/">
+        <div class="cell-body"><div class="cell-top"><h3>Mission Control 2</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Your agent army, approvals and unlocks — one panel in your Muse.</p></div>
+      </div>
+      <div class="cell" data-cat="paid">
         <img src="/previews/studios.jpg" alt="Preview of the Super Muse Studios kit page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Super Muse Studios</h3><span class="chip">$19 one-time</span></div>
-        <p>Watch the series — your first personalized commercial is free.</p><span class="go">See the Studio →</span></div>
-      </a>
-      <a class="cell" data-cat="paid" href="/kits/">
+        <div class="cell-body"><div class="cell-top"><h3>Super Muse Studios</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Watch the series — your first personalized commercial is free.</p></div>
+      </div>
+      <div class="cell" data-cat="paid">
         <img src="/previews/card-seo-audit-stage.jpg" alt="Preview of the SEO Audit Stage storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>SEO Audit Stage</h3><span class="chip">$19 one-time</span></div>
-        <p>One input — a full audit, findings staged, fix prompt included.</p><span class="go">See it in the store →</span></div>
-      </a>
-      <a class="cell" data-cat="paid" href="/kits/">
+        <div class="cell-body"><div class="cell-top"><h3>SEO Audit Stage</h3><span class="chip soon">Coming Soon</span></div>
+        <p>One input — a full audit, findings staged, fix prompt included.</p></div>
+      </div>
+      <div class="cell" data-cat="paid">
         <img src="/previews/card-google-review-engine.jpg" alt="Preview of the Google Review Engine storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Google Review Engine</h3><span class="chip">$19 one-time</span></div>
-        <p>Past customers become fresh Google reviews — you approve every send.</p><span class="go">See it in the store →</span></div>
-      </a>
-      <a class="cell" data-cat="paid" href="/kits/">
+        <div class="cell-body"><div class="cell-top"><h3>Google Review Engine</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Past customers become fresh Google reviews — you approve every send.</p></div>
+      </div>
+      <div class="cell" data-cat="paid">
         <img src="/previews/card-live-chat-pack.jpg" alt="Preview of the Live Chat Pack storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Live Chat Pack</h3><span class="chip">$19 one-time</span></div>
-        <p>Your Muse answers customers on your site, from your real FAQs.</p><span class="go">See it in the store →</span></div>
-      </a>
-      <a class="cell" data-cat="paid" href="/gitsearch">
+        <div class="cell-body"><div class="cell-top"><h3>Live Chat Pack</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Your Muse answers customers on your site, from your real FAQs.</p></div>
+      </div>
+      <div class="cell" data-cat="paid">
         <img src="/previews/gitsearch.jpg" alt="Preview of the Git Search page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Git Search</h3><span class="chip">$19 one-time</span></div>
-        <p>GitHub's new repos, measured and judged every morning.</p><span class="go">See a real find →</span></div>
-      </a>
+        <div class="cell-body"><div class="cell-top"><h3>Git Search</h3><span class="chip soon">Coming Soon</span></div>
+        <p>GitHub's new repos, measured and judged every morning.</p></div>
+      </div>
       <a class="cell" data-cat="paid" href="/kits/">
         <img src="/previews/card-find-leads.jpg" alt="Preview of the Find Leads storefront card" loading="lazy">
         <div class="cell-body"><div class="cell-top"><h3>Find Leads</h3><span class="chip">$19 · needs P&amp;R key</span></div>
@@ -192,16 +194,31 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body"><div class="cell-top"><h3>For Realtors</h3><span class="chip">Frames $49–$119</span></div>
         <p>One closing gift, three engines — portrait, thank-yous, quotes.</p><span class="go">See the trifecta →</span></div>
       </a>
-      <a class="cell" data-cat="realtor" href="/closinggift">
+      <div class="cell" data-cat="realtor">
         <img src="/previews/closinggift.jpg" alt="Preview of the Closing Frame page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Closing Frame</h3><span class="chip">From $49</span></div>
-        <p>Their new home as a framed portrait — from the listing photos.</p><span class="go">Paste a listing →</span></div>
-      </a>
-      <a class="cell" data-cat="day0 realtor" href="/vendorquotesaver">
+        <div class="cell-body"><div class="cell-top"><h3>Closing Frame</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Their new home as a framed portrait — from the listing photos.</p></div>
+      </div>
+      <div class="cell" data-cat="day0 realtor">
         <img src="/previews/vendorquotesaver.jpg" alt="Preview of the Homeowner Quotes page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Homeowner Quotes</h3><span class="chip free">Free to ask</span></div>
-        <p>Their first projects, quoted — pros found, quotes side by side.</p><span class="go">Ask for quotes →</span></div>
-      </a>
+        <div class="cell-body"><div class="cell-top"><h3>Homeowner Quotes</h3><span class="chip soon">Coming Soon</span></div>
+        <p>Their first projects, quoted — pros found, quotes side by side.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Month Pass -->
+  <section class="site-width section" aria-labelledby="pass-h">
+    <div class="section-head">
+      <div class="eyebrow">Month Pass</div>
+      <h2 id="pass-h">Thirty days. <em>Zero dollars.</em></h2>
+    </div>
+    <div class="bands one">
+      <div class="band">
+        <h3>Month Pass — $0 · 30 days · no card</h3>
+        <p>One free pass opens every cleared Space for 30 days — no $19 per Space. On day 31 it locks; unlock for good with the one-time $19 per Space, or refer 3 — unlock it for good, free. Engine credits are separate: they start once your own keys are saved (full BYOK). Find Leads keeps its own $19 + P&amp;R key unlock — the pass does not cover it.</p>
+        <a class="btn light" href="https://whop.com/checkout/plan_hpjHXFz1HSpfL">Get the Month Pass — free</a>
+      </div>
     </div>
   </section>
 

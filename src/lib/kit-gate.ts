@@ -137,6 +137,70 @@ export const STOREFRONT_ORDER: readonly string[] = [
   "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "find-leads",
 ];
 
+/**
+ * ─── SPACES CLEARING (Dave, 2026-12-03) ─────────────────────────
+ * Only a CLEARED Space — one whose kit a new member's Muse can
+ * build from alone, pinned + manifest-verified + cold-build proven —
+ * shows as live on the storefronts. Everything else is locked
+ * "Coming Soon": the card stays visible, with no buy / Get /
+ * checkout / demo action. Clearing a Space later = add its slug
+ * here (and, when it is Whop-gated, set its referral threshold in
+ * the same change — see REFERRAL_UNLOCK_REFERRALS below).
+ *
+ * Cleared at launch: Thank You Engine (kit v1.1.3, build proven),
+ * Super Muse (the free shell / access layer itself), Find Leads
+ * (inside the Thank You Engine kit; its dual gate below is
+ * unchanged). Closing Frame + Homeowner Quotes are /spaces-page
+ * cards with no catalog entry yet — they sit in COMING_SOON_SLUGS
+ * so every surface resolves them the same way.
+ */
+export const CLEARED_SLUGS: readonly string[] = ["thank-you-engine", "super-muse", "find-leads"];
+
+export const COMING_SOON_SLUGS: readonly string[] = [
+  "mission-control-2", "super-muse-studios", "seo-audit-stage", "google-review-engine",
+  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes",
+];
+
+export function isClearedSpace(slug: string): boolean {
+  return CLEARED_SLUGS.includes(slug);
+}
+
+export function isComingSoonSpace(slug: string): boolean {
+  return COMING_SOON_SLUGS.includes(slug);
+}
+
+/**
+ * Referral unlock (Dave, 2026-12-03): 3 verified referrals
+ * permanently unlock a Space, through the Spaces gateway's referral
+ * mechanism (thresholds admin-set via `set_space_referral_threshold`).
+ * POLICY CONSTANT — no threshold is set by this module. When a
+ * Whop-gated Space joins CLEARED_SLUGS, set its gateway threshold
+ * to REFERRAL_UNLOCK_REFERRALS in the same change. Never set a
+ * threshold for a Space that is not cleared.
+ */
+export const REFERRAL_UNLOCK_REFERRALS = 3;
+
+/**
+ * ─── MONTH PASS (Dave, 2026-12-03) ─────────────────────────────
+ * A FREE $0 30-day membership on Whop (product + plan created and
+ * read back on Whop production 2026-12-03; the plan carries
+ * expiration_days: 30, so the day-31 lock is Whop-native). An active
+ * Month Pass membership entitles the member to every CLEARED Space
+ * without the $19 purchase — EXCEPT Find Leads, whose $19 + bridge
+ * dual gate is unchanged and which the pass never promises.
+ * Access ≠ credits: the pass grants no engine credits; credits
+ * start only after full BYOK.
+ */
+export const MONTH_PASS_PRODUCT_ID = "prod_ymoAUCdkxOYFO";
+export const MONTH_PASS_PLAN_ID = "plan_hpjHXFz1HSpfL";
+export const MONTH_PASS_CHECKOUT_URL = `https://whop.com/checkout/${MONTH_PASS_PLAN_ID}`;
+
+/** Does the Month Pass open this Space? Cleared Spaces only, and
+ *  never Find Leads (its dual gate stands on its own). */
+export function monthPassEntitlesSlug(slug: string): boolean {
+  return slug !== "find-leads" && CLEARED_SLUGS.includes(slug);
+}
+
 /** Kit-gated Spaces: the paid catalog entries whose Whop product exists. */
 export const KIT_PRODUCTS: Readonly<Record<string, KitProduct>> = Object.fromEntries(
   Object.values(SPACE_CATALOG)
@@ -157,14 +221,24 @@ export interface KitAccessInput {
   hasPlan: boolean;
   /** A gift invite for this Space was accepted under the member's email. */
   invited: boolean;
+  /** The Space this door is for — the Month Pass leg keys on it. */
+  slug?: string;
+  /** The member holds an active Month Pass membership. Opens the
+   *  door only when `slug` is a cleared Space the pass covers
+   *  (monthPassEntitlesSlug) — never Find Leads, never a
+   *  Coming Soon Space. */
+  hasMonthPass?: boolean;
 }
 
-/** Door resolution: an entitlement of either kind opens the downloads;
- *  invited wins the label when both hold (no purchase button either way). */
+/** Door resolution: an entitlement of any kind opens the downloads;
+ *  invited wins the label when both hold (no purchase button either way).
+ *  An active Month Pass resolves to "purchased" for the cleared Spaces
+ *  it covers — the same open door, no second state for renderers. */
 export function resolveKitAccess(input: KitAccessInput): KitAccessState {
   if (!input.signedIn) return "signed-out";
   if (input.invited) return "invited";
   if (input.hasPlan) return "purchased";
+  if (input.hasMonthPass && input.slug && monthPassEntitlesSlug(input.slug)) return "purchased";
   return "purchase";
 }
 
@@ -180,6 +254,25 @@ export function membershipGrantsKit(
   return (
     membership.userId === whopUserId &&
     membership.planId === product.whopPlanId &&
+    ENTITLED_STATUSES.has(membership.status)
+  );
+}
+
+/**
+ * Does this membership row prove the member holds an active Month
+ * Pass? Keyed on the pass's plan OR its product (the membership list
+ * carries both; the plan belongs to the product, read back on Whop
+ * production 2026-12-03) with a live status — an expired or canceled
+ * pass (Whop ends it 30 days after joining) grants nothing.
+ */
+export function membershipGrantsMonthPass(
+  membership: { userId: string | null; planId: string | null; productId: string | null; status: string },
+  whopUserId: string | null,
+): boolean {
+  if (!whopUserId) return false;
+  return (
+    membership.userId === whopUserId &&
+    (membership.planId === MONTH_PASS_PLAN_ID || membership.productId === MONTH_PASS_PRODUCT_ID) &&
     ENTITLED_STATUSES.has(membership.status)
   );
 }
