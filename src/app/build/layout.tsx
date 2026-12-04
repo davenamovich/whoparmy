@@ -16,6 +16,14 @@ export const metadata: Metadata = {
       "Sign in with Whop, get your bridge code, paste one prompt — your Muse connects to the engine and verifies itself.",
     url: "/build",
     type: "website",
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle",
+      },
+    ],
   },
 };
 

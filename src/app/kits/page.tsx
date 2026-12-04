@@ -17,6 +17,14 @@ export const metadata: Metadata = {
       "Free Spaces to start and $19 one-time Spaces — every purchase bundles 50% of its price back as API credits.",
     url: "/kits",
     type: "website",
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle",
+      },
+    ],
   },
 };
 

@@ -22,6 +22,14 @@ export const metadata: Metadata = {
       "The agent reference: connect flow, MCP endpoint, onboarding kit pin, Spaces, pricing, offers, and house rules — quotable verbatim.",
     url: "/for-agents",
     type: "website",
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle",
+      },
+    ],
   },
 };
 

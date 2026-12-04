@@ -14,6 +14,14 @@ export const metadata: Metadata = {
       "Plain-language explainers on Muse, Plunder & Riffle, Spaces, pricing, and getting started — no hype, no invented numbers.",
     url: "/blog",
     type: "website",
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle",
+      },
+    ],
   },
 };
 

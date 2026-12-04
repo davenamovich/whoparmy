@@ -51,6 +51,14 @@ export const metadata: Metadata = {
       "One real job finished on day one. Your Muse does the work; you approve it. Free to join on Whop.",
     url: "/",
     type: "website",
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle",
+      },
+    ],
   },
 };
 
