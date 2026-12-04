@@ -366,6 +366,7 @@ model BridgeCode {
   codeHash      String    @unique
   budgetCredits Int // the budget this code will approve on exchange
   scope         String    @default("week") // week (the /muse-week offer) | clips (Clip Factory, any plan on own credits)
+  inviteId      String? // GiftInvite this code was minted FOR (agent-to-agent teeth, 2026-12-03): carried code → token → session; exchange refuses when the bound invite is dead
   expiresAt     DateTime
   usedAt        DateTime?
   createdAt     DateTime  @default(now())
@@ -389,6 +390,7 @@ model BridgeToken {
   spentCredits   Int       @default(0)
   pendingCredits Int       @default(0) // budget reserved by in-flight proxied calls; settled or released exactly once per call
   pendingSince   DateTime? // when the oldest live reservation was placed (stale-reservation sweep)
+  inviteId       String? // GiftInvite carried from the exchanged code (agent-to-agent teeth, 2026-12-03)
   expiresAt      DateTime
   revokedAt      DateTime?
   lastUsedAt     DateTime?
@@ -514,4 +516,54 @@ model GiftInvite {
 
   @@index([status])
   @@index([createdAt])
+}
+
+// ─── AGENT-TO-AGENT TEETH — server-tracked Day-0 onboarding (2026-12-03) ───
+// The generic agent-to-agent handoff used to end at "has an MCP
+// connection": attribution, entitlements and the Day-0 checklist lived
+// in prompts and the receiving agent's chat notes. These two models
+// make the handoff STATE instead (spec: AGENT-TO-AGENT-TEETH-SPEC.md).
+// A session is pre-staged at gift-invite creation (userId null until
+// the recipient exists), keyed to the invite — NEVER to a bridge
+// token (tokens rotate/revoke; the session must outlive them) — and
+// activated at the invite-bound exchange, which snapshots attribution
+// server-side in the same flow. Steps advance ONLY through
+// complete_onboarding_step, which re-verifies the evidence server-side
+// before flipping a step (lib/onboarding.ts).
+model OnboardingSession {
+  id                 String    @id @default(cuid())
+  userId             String? // recipient; null while staged (pre-arrival)
+  inviteId           String?   @unique // the GiftInvite this session rides on
+  inviterId          String? // expected referrer, snapshotted at invite creation (= invite.createdById)
+  spaceSlug          String    @default("thank-you-engine")
+  templateVersion    Int       @default(1)
+  status             String    @default("staged") // staged | active | goal_reached | abandoned
+  museMailAddress    String? // member-confirmed Muse Mail address (step muse_mail evidence)
+  attributionOutcome String? // bound | already_bound_other | no_referrer | self_invite — the exchange snapshot, reported honestly
+  attributionAt      DateTime?
+  findLeadsReadback  String? // JSON: last record_find_leads_entitlement read-back { purchaseLeg, bridgeRecordLeg, state, at }
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  steps OnboardingStep[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OnboardingStep {
+  id          String    @id @default(cuid())
+  sessionId   String
+  stepKey     String // connected | attribution_readback | muse_mail | vendor_signup | own_code_saved | first_batch_approved | links_saved | free_gens_granted | byok_giphy | byok_agent37 | byok_starimg
+  state       String    @default("pending") // pending | awaiting_human | done | blocked
+  evidence    String? // JSON: the server-verified read-back that proved the step — never free text alone
+  blockedReason String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  session OnboardingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, stepKey])
+  @@index([sessionId])
 }

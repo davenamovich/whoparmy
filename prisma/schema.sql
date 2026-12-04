@@ -249,6 +249,7 @@ CREATE TABLE "BridgeCode" (
     "codeHash" TEXT NOT NULL,
     "budgetCredits" INTEGER NOT NULL,
     "scope" TEXT NOT NULL DEFAULT 'week',
+    "inviteId" TEXT,
     "expiresAt" DATETIME NOT NULL,
     "usedAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -267,6 +268,7 @@ CREATE TABLE "BridgeToken" (
     "spentCredits" INTEGER NOT NULL DEFAULT 0,
     "pendingCredits" INTEGER NOT NULL DEFAULT 0,
     "pendingSince" DATETIME,
+    "inviteId" TEXT,
     "expiresAt" DATETIME NOT NULL,
     "revokedAt" DATETIME,
     "lastUsedAt" DATETIME,
@@ -486,3 +488,49 @@ CREATE INDEX "GiftInvite_status_idx" ON "GiftInvite"("status");
 -- CreateIndex
 CREATE INDEX "GiftInvite_createdAt_idx" ON "GiftInvite"("createdAt");
 
+
+-- CreateTable
+CREATE TABLE "OnboardingSession" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT,
+    "inviteId" TEXT,
+    "inviterId" TEXT,
+    "spaceSlug" TEXT NOT NULL DEFAULT 'thank-you-engine',
+    "templateVersion" INTEGER NOT NULL DEFAULT 1,
+    "status" TEXT NOT NULL DEFAULT 'staged',
+    "museMailAddress" TEXT,
+    "attributionOutcome" TEXT,
+    "attributionAt" DATETIME,
+    "findLeadsReadback" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+-- CreateTable
+CREATE TABLE "OnboardingStep" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "sessionId" TEXT NOT NULL,
+    "stepKey" TEXT NOT NULL,
+    "state" TEXT NOT NULL DEFAULT 'pending',
+    "evidence" TEXT,
+    "blockedReason" TEXT,
+    "completedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "OnboardingStep_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "OnboardingSession" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OnboardingSession_inviteId_key" ON "OnboardingSession"("inviteId");
+
+-- CreateIndex
+CREATE INDEX "OnboardingSession_userId_idx" ON "OnboardingSession"("userId");
+
+-- CreateIndex
+CREATE INDEX "OnboardingSession_status_idx" ON "OnboardingSession"("status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OnboardingStep_sessionId_stepKey_key" ON "OnboardingStep"("sessionId", "stepKey");
+
+-- CreateIndex
+CREATE INDEX "OnboardingStep_sessionId_idx" ON "OnboardingStep"("sessionId");

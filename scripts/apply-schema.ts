@@ -36,6 +36,10 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "GiftInvite", column: "expiresAt", ddl: '"expiresAt" DATETIME' },
   // Gift invites can point to any P&R page (Dave, 2026-12-03 00:35).
   { table: "GiftInvite", column: "destinationPath", ddl: '"destinationPath" TEXT' },
+  // Agent-to-agent teeth (Dave, 2026-12-03): a bridge code minted for
+  // a gift invite carries the invite id code → token → session.
+  { table: "BridgeCode", column: "inviteId", ddl: '"inviteId" TEXT' },
+  { table: "BridgeToken", column: "inviteId", ddl: '"inviteId" TEXT' },
 ];
 
 const db = new Database(path, { create: true });
