@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       { source: "/closinggift", destination: "/closinggift/index.html" },
       { source: "/vendorquotesaver", destination: "/vendorquotesaver/index.html" },
       { source: "/realtors", destination: "/realtors/index.html" },
+      { source: "/realtors/ja", destination: "/realtors/ja/index.html" },
+      { source: "/realtors/es", destination: "/realtors/es/index.html" },
       { source: "/thankyouengine", destination: "/thankyouengine/index.html" },
       { source: "/gitsearch", destination: "/gitsearch/index.html" },
       { source: "/spaces", destination: "/spaces/index.html" },
