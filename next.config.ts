@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       { source: "/realtors/es", destination: "/realtors/es/index.html" },
       { source: "/thankyouengine", destination: "/thankyouengine/index.html" },
       { source: "/gitsearch", destination: "/gitsearch/index.html" },
+      { source: "/calldesk", destination: "/calldesk/index.html" },
       { source: "/spaces", destination: "/spaces/index.html" },
     ];
   },
