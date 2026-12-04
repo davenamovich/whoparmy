@@ -333,6 +333,25 @@
   .grid {
     grid-template-columns: 1fr;
   }
+  /* 320px nav: logo + Log in + Start free must fit one row —
+     gate catch 2026-12-03 (320 shot showed horizontal overflow). */
+  .bar {
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .logo {
+    font-size: 19px;
+  }
+  .nav {
+    gap: 8px;
+  }
+  .btn,
+  .btnGhost {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
 }
 .cell {
   display: flex;
