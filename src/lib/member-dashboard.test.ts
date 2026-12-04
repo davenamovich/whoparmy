@@ -39,6 +39,7 @@ function goodDeps(overrides: Partial<MemberDashboardDeps> = {}): MemberDashboard
       "google-review-engine": "purchase",
       "live-chat-pack": "purchase",
       "git-search": "purchase",
+      "call-desk": "purchase",
       "find-leads": "purchase",
     }),
     spaceCatalog: () => ({ entries: SPACE_CATALOG, order: STOREFRONT_ORDER }),
@@ -215,7 +216,7 @@ test("spaces: rows are the full catalog in storefront order, with catalog names,
     dash.spaces.map((r) => r.slug),
     [
       "super-muse", "mission-control-2", "thank-you-engine",
-      "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "find-leads",
+      "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "call-desk", "find-leads",
     ],
   );
   for (const row of dash.spaces) {
@@ -228,6 +229,7 @@ test("spaces: rows are the full catalog in storefront order, with catalog names,
   assert.equal(bySlug["mission-control-2"].href, "/kits/mission-control-2/");
   assert.equal(bySlug["super-muse-studios"].href, "/kits/super-muse-studios/");
   assert.equal(bySlug["git-search"].href, "/kits/git-search/");
+  assert.equal(bySlug["call-desk"].href, "/calldesk/");
   assert.equal(bySlug["thank-you-engine"].href, "/kits");
 });
 
@@ -255,6 +257,7 @@ test("spaces: a member who owns nothing paid reads the price on every paid row",
       "google-review-engine": "purchase",
       "live-chat-pack": "purchase",
       "git-search": "purchase",
+      "call-desk": "purchase",
       "find-leads": "purchase",
     }),
   });

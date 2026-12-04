@@ -129,12 +129,18 @@ export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
     pitch: "Your Muse scouts GitHub and X for projects worth stealing ideas from: paste any repo link for a measured verdict — stars, license, a real read of the README and docs — then a stack-fit ruling, with the winning ideas banked as written standards. Ideas adopted; code never blindly installed.",
     icon: "git-fork", getHref: null, detailHref: "/kits/git-search/",
   },
+  "call-desk": {
+    slug: "call-desk", name: "Call Desk", paid: true, priceUsd: 19, requiresKey: true,
+    whopPlanId: "plan_s0nqjk9MKAXjg", checkoutUrl: "https://whop.com/checkout/plan_s0nqjk9MKAXjg",
+    pitch: "Joe, the AI caller, welcomes every fresh lead by phone — on your own Fish number, with your own keys: thanks them, confirms what they need, and asks what time suits for your callback. Your Muse maps your lead sources free, then three secure saves (Fish, LLM, your Joe on Agent37) open the dialling gate.",
+    icon: "phone-call", getHref: null, detailHref: "/calldesk/",
+  },
 };
 
 /** Storefront display order — free shelf first, then the $19 Spaces. */
 export const STOREFRONT_ORDER: readonly string[] = [
   "super-muse", "mission-control-2", "thank-you-engine",
-  "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "find-leads",
+  "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "call-desk", "find-leads",
 ];
 
 /**
@@ -158,7 +164,7 @@ export const CLEARED_SLUGS: readonly string[] = ["thank-you-engine", "super-muse
 
 export const COMING_SOON_SLUGS: readonly string[] = [
   "mission-control-2", "super-muse-studios", "seo-audit-stage", "google-review-engine",
-  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes",
+  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes", "call-desk",
 ];
 
 export function isClearedSpace(slug: string): boolean {
