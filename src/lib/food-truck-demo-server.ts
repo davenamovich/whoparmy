@@ -55,6 +55,7 @@ const VIEW_SELECT = {
   createdAt: true,
   truckName: true,
   city: true,
+  menuText: true,
   status: true,
   resultJson: true,
   error: true,

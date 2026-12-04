@@ -201,6 +201,7 @@ export interface DemoRowShape {
   createdAt: Date;
   truckName: string;
   city: string;
+  menuText: string;
   status: string;
   resultJson: string | null;
   error: string | null;
@@ -215,6 +216,7 @@ export interface PublicDemo {
   status: string;
   truckName: string;
   city: string;
+  menuText: string;
   createdAt: string;
   completedAt: string | null;
   creative: DemoCreative | null;
@@ -255,6 +257,7 @@ export function publicDemoView(row: DemoRowShape): PublicDemo {
     status: row.status,
     truckName: row.truckName,
     city: row.city,
+    menuText: row.menuText,
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt ? row.completedAt.toISOString() : null,
     creative,

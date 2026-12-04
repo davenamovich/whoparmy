@@ -727,3 +727,41 @@ CREATE INDEX "FoodTruckDemoRequest_status_idx" ON "FoodTruckDemoRequest"("status
 
 -- CreateIndex
 CREATE INDEX "FoodTruckDemoRequest_createdAt_idx" ON "FoodTruckDemoRequest"("createdAt");
+
+-- CreateTable
+CREATE TABLE "FoodTruckDemoSession" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "token" TEXT NOT NULL,
+    "memesUsed" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expiresAt" DATETIME NOT NULL
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "FoodTruckDemoSession_token_key" ON "FoodTruckDemoSession"("token");
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoSession_expiresAt_idx" ON "FoodTruckDemoSession"("expiresAt");
+
+-- CreateTable
+CREATE TABLE "FoodTruckDemoMeme" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "sessionId" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "seq" INTEGER NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "resultJson" TEXT,
+    "error" TEXT,
+    "claimedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completedAt" DATETIME
+);
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoMeme_status_idx" ON "FoodTruckDemoMeme"("status");
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoMeme_sessionId_idx" ON "FoodTruckDemoMeme"("sessionId");
+
+-- CreateIndex
+CREATE INDEX "FoodTruckDemoMeme_createdAt_idx" ON "FoodTruckDemoMeme"("createdAt");
