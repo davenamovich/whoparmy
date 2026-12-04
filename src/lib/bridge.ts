@@ -220,6 +220,74 @@ export type SaveBridgeResult =
   | { ok: false; error: string };
 
 /**
+ * THE first-save flip — the single idempotency anchor for the
+ * free-generation reward (LINK_SAVE_FREE_GENS to the saver AND to
+ * their referrer, once per member ever). Claim the flip
+ * CONDITIONALLY, in one transaction with both balance grants: two
+ * concurrent saves used to both read linksSavedAt as null and pay out
+ * twice. Only the save whose claim lands pays anyone.
+ *
+ * Every save surface routes through here (agent-to-agent teeth,
+ * 2026-12-03): the bridge links page (saveBridgeLinks), the
+ * offers sync, and engine-side saves observed by the bridge proxy
+ * (noteEngineLinkSave). One anchor, every surface — before this, an
+ * MCP save_affiliate_link landed in the ENGINE's store only and
+ * silently never paid anyone.
+ */
+export async function claimFirstLinkSave(
+  userId: string,
+  referredById: string | null,
+): Promise<{ firstSave: boolean; saverPaid: boolean; referrerPaid: boolean; referrerBotGranted: boolean }> {
+  const claimed = await db.$transaction(async (tx) => {
+    const flip = await tx.user.updateMany({
+      where: { id: userId, linksSavedAt: null },
+      data: { linksSavedAt: new Date(), freeGenBalance: { increment: LINK_SAVE_FREE_GENS } },
+    });
+    if (flip.count !== 1) return false;
+    if (referredById) {
+      await tx.user.update({
+        where: { id: referredById },
+        data: { freeGenBalance: { increment: LINK_SAVE_FREE_GENS } },
+      });
+    }
+    return true;
+  });
+  if (!claimed) return { firstSave: false, saverPaid: false, referrerPaid: false, referrerBotGranted: false };
+  let referrerBotGranted = false;
+  if (referredById) {
+    // Dave, 2026-11-17: the referrer also gets a bot for 24 hours,
+    // with real action behind it — the +25 generations above are
+    // its fuel. A grant failure must never fail the link save.
+    try {
+      referrerBotGranted = Boolean(await grantReferralBot(referredById));
+    } catch {
+      referrerBotGranted = false;
+    }
+  }
+  return { firstSave: true, saverPaid: true, referrerPaid: Boolean(referredById), referrerBotGranted };
+}
+
+/**
+ * An ENGINE-side link save (save_affiliate_link / save_my_offer
+ * through the bridge proxy, or the offers sync) is a real first save:
+ * the engine's reply is the read-back. Flip the same linksSavedAt
+ * anchor the web path flips, so agent-driven saves pay the saver and
+ * their referrer exactly like page saves do. No-op when the anchor
+ * already flipped.
+ */
+export async function noteEngineLinkSave(
+  userId: string,
+): Promise<{ firstSave: boolean; saverPaid: boolean; referrerPaid: boolean }> {
+  const me = await db.user.findUnique({
+    where: { id: userId },
+    select: { linksSavedAt: true, referredById: true },
+  });
+  if (!me || me.linksSavedAt) return { firstSave: false, saverPaid: false, referrerPaid: false };
+  const paid = await claimFirstLinkSave(userId, me.referredById);
+  return { firstSave: paid.firstSave, saverPaid: paid.saverPaid, referrerPaid: paid.referrerPaid };
+}
+
+/**
  * Upsert the member's partner links. Empty string clears a link.
  * The first save that leaves at least one link in place flips
  * linksSavedAt and pays the referrer's free generations — exactly
@@ -290,39 +358,11 @@ export async function saveBridgeLinks(
   if (me && !me.linksSavedAt) {
     const remaining = await db.engineLink.count({ where: { userId } });
     if (remaining > 0) {
-      // Claim the first-save flip CONDITIONALLY, in one transaction
-      // with both balance grants: two concurrent saves used to both
-      // read linksSavedAt as null and pay out twice. Only the save
-      // whose claim lands pays anyone.
-      const claimed = await db.$transaction(async (tx) => {
-        const flip = await tx.user.updateMany({
-          where: { id: userId, linksSavedAt: null },
-          data: { linksSavedAt: new Date(), freeGenBalance: { increment: LINK_SAVE_FREE_GENS } },
-        });
-        if (flip.count !== 1) return false;
-        if (me.referredById) {
-          await tx.user.update({
-            where: { id: me.referredById },
-            data: { freeGenBalance: { increment: LINK_SAVE_FREE_GENS } },
-          });
-        }
-        return true;
-      });
-      if (claimed) {
-        firstSave = true;
-        saverPaid = true;
-        if (me.referredById) {
-          referrerPaid = true;
-          // Dave, 2026-11-17: the referrer also gets a bot for 24 hours,
-          // with real action behind it — the +25 generations above are
-          // its fuel. A grant failure must never fail the link save.
-          try {
-            referrerBotGranted = Boolean(await grantReferralBot(me.referredById));
-          } catch {
-            referrerBotGranted = false;
-          }
-        }
-      }
+      const paid = await claimFirstLinkSave(userId, me.referredById);
+      firstSave = paid.firstSave;
+      saverPaid = paid.saverPaid;
+      referrerPaid = paid.referrerPaid;
+      referrerBotGranted = paid.referrerBotGranted;
     }
   }
 

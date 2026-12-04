@@ -14,6 +14,7 @@ import {
   validateMemberGiftInviteInput,
 } from "@/lib/gift-invite-core";
 import { getMemberInviteQuotaState } from "@/lib/gift-invite-server";
+import { prestageOnboardingSession, resolveInviterVendorLink } from "@/lib/onboarding";
 
 export const runtime = "nodejs";
 
@@ -119,8 +120,22 @@ export async function POST(req: NextRequest) {
       createdById: user.id,
     },
   });
+  // Agent-to-agent teeth (2026-12-03): an invite is a HANDOFF, not
+  // just a page — pre-stage the recipient's Day-0 onboarding session
+  // on the invite now (the expected referrer is snapshotted from the
+  // creator), and surface whether the inviter's own thanks.io signup
+  // link is saved, so a missing link is a conversation with the GIVER
+  // before the invite is sent, not a gap discovered mid-signup.
+  // Pre-staging never fails the invite creation.
+  let referrerLinkState: "saved" | "missing" | null = null;
+  try {
+    await prestageOnboardingSession(invite);
+    referrerLinkState = (await resolveInviterVendorLink(user.id)).referrerLinkState;
+  } catch {
+    referrerLinkState = null;
+  }
   return NextResponse.json(
-    { ok: true, invite: serializeGiftInvite(invite) },
+    { ok: true, invite: serializeGiftInvite(invite), referrerLinkState },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

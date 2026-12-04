@@ -9,6 +9,7 @@ import {
   bridgeOffer,
   getMemberEngineKey,
   mintBridgeCode,
+  resolveGiftInviteForBinding,
 } from "@/lib/muse-bridge";
 
 export const runtime = "nodejs";
@@ -31,7 +32,23 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   try {
     const user = await getWhopUser();
-    const body = (await req.json().catch(() => ({}))) as { budgetCredits?: unknown; offer?: unknown; scope?: unknown };
+    const body = (await req.json().catch(() => ({}))) as {
+      budgetCredits?: unknown;
+      offer?: unknown;
+      scope?: unknown;
+      giftCode?: unknown;
+      gift_code?: unknown;
+    };
+    // Agent-to-agent teeth (2026-12-03): a code minted in the gift
+    // flow (the /gift accept points the recipient here with the gift
+    // code riding along) is minted FOR the invite — the invite id is
+    // stored on the code and carried through exchange to the token
+    // and the session, where the grant is issued. An explicitly
+    // presented gift code that doesn't bind refuses HERE, in the
+    // open, instead of silently producing an unattributed signup.
+    const giftCode =
+      typeof body.giftCode === "string" ? body.giftCode : typeof body.gift_code === "string" ? body.gift_code : undefined;
+    const boundInvite = giftCode ? await resolveGiftInviteForBinding(giftCode, user.email) : null;
 
     if (body.scope === "clips") {
       assertClipsEligible(user);
@@ -51,9 +68,16 @@ export async function POST(req: NextRequest) {
     // request fields are ignored so clients cannot inflate it.
     const offer = null;
     const budget = member.credits < 0 ? MAX_BUDGET_CREDITS : member.credits;
-    const minted = await mintBridgeCode(user.id, budget);
+    const minted = await mintBridgeCode(user.id, budget, "week", boundInvite?.id ?? null);
     return NextResponse.json(
-      { code: minted.code, expiresAt: minted.expiresAt, budgetCredits: minted.budgetCredits, offer: null, scope: "week" },
+      {
+        code: minted.code,
+        expiresAt: minted.expiresAt,
+        budgetCredits: minted.budgetCredits,
+        offer: null,
+        scope: "week",
+        onboardingBinding: boundInvite ? { bound: true, inviteId: boundInvite.id } : { bound: false },
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (err) {

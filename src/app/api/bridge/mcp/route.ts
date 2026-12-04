@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BridgeError, proxyToolCall, proxyToolsList, verifyBridgeToken } from "@/lib/muse-bridge";
 import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/tools";
+import { ONBOARDING_TOOLS, callOnboardingTool, isOnboardingTool } from "@/lib/onboarding-tools";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -15,7 +16,10 @@ export const maxDuration = 300;
  * lib/muse-bridge.ts. Publishing and MP4 tools are refused.
  *
  * The Support Desk tool family is also handled HERE, not forwarded (see
- * lib/support/tools.ts). The Clipper's local `clip_*` family was retired
+ * lib/support/tools.ts). So is the Onboarding family (agent-to-agent
+ * teeth, 2026-12-03 — lib/onboarding-tools.ts): the server-tracked
+ * Day-0 checklist, the help command, and the Find Leads gate mirror.
+ * The Clipper's local `clip_*` family was retired
  * with the clips models in the 2026-11-30 lean reset — Clip Desk lives
  * in its own Space/executor, not in this app.
  *
@@ -84,7 +88,7 @@ export async function POST(req: NextRequest) {
       // (The formal standalone connection lives at /api/support/mcp on
       // the same handlers.)
       const proxied = (await proxyToolsList(session)) as { tools?: unknown[] };
-      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS] });
+      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS, ...ONBOARDING_TOOLS] });
     }
     if (method === "tools/call") {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
@@ -93,6 +97,9 @@ export async function POST(req: NextRequest) {
       const args = (params.arguments && typeof params.arguments === "object" ? params.arguments : {}) as Record<string, unknown>;
       if (isSupportTool(name)) {
         return rpcResult(id, await callSupportTool(session.user, name, args, session.scope, session.tokenId));
+      }
+      if (isOnboardingTool(name)) {
+        return rpcResult(id, await callOnboardingTool(session.user, name, args, session.inviteId));
       }
       const { reply } = await proxyToolCall(session, name, args);
       if (reply.error) return rpcError(id, reply.error.code ?? -32603, reply.error.message ?? "Engine error");

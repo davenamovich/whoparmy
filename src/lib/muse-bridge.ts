@@ -10,6 +10,8 @@ import { byokViewFromUnlockPayload, type BridgeByokView } from "@/lib/bridge-byo
 import type { ByokRewards } from "@/lib/byok-reward";
 import { syncByokRewards } from "@/lib/byok-reward-server";
 import { FreeDayError, claimFreeDay, getFreeDay, getFreeDayForUser } from "@/lib/free-day-server";
+import { noteEngineLinkSave } from "@/lib/bridge";
+import { inviteLiveness } from "@/lib/onboarding-core";
 import { verifyProviderKey, type KeyVerifyResult } from "@/lib/bridge-key-verify";
 import type { PasteProvider } from "@/lib/bridge-key-save";
 import { aliasesForUser, type IdentityDb } from "@/lib/identity";
@@ -570,6 +572,7 @@ export async function mintBridgeCode(
   userId: string,
   budgetCredits: number,
   scope: BridgeScope = "week",
+  inviteId?: string | null,
 ): Promise<{ code: string; expiresAt: Date; budgetCredits: number; scope: BridgeScope }> {
   // All codes snapshot the member's own balance; zero is a real value.
   const truncated = Math.trunc(budgetCredits);
@@ -588,12 +591,56 @@ export async function mintBridgeCode(
   // concurrent mints can no longer interleave into two live codes.
   await db.$transaction(async (tx) => {
     await tx.bridgeCode.updateMany({ where: { userId, usedAt: null }, data: { usedAt: new Date() } });
-    await tx.bridgeCode.create({ data: { userId, codeHash: sha256(code), budgetCredits: budget, expiresAt, scope } });
+    await tx.bridgeCode.create({
+      data: { userId, codeHash: sha256(code), budgetCredits: budget, expiresAt, scope, inviteId: inviteId ?? null },
+    });
   });
   return { code, expiresAt, budgetCredits: budget, scope };
 }
 
-export async function exchangeBridgeCode(rawCode: string): Promise<{ token: string; expiresAt: Date; budgetCredits: number; userId: string; scope: BridgeScope }> {
+/**
+ * Resolve a gift invite for binding to a bridge code (agent-to-agent
+ * teeth, 2026-12-03). The invite is the member-invite record
+ * (GiftInvite, written by /api/member/gift-invites — the same record
+ * the bridge create_gift_invite tool lands on). Binding rules:
+ *  - the invite must exist and be LIVE (not expired/revoked/
+ *    exhausted/handed over) — a dead invite refuses with its reason;
+ *  - when the invite names a recipient email, it must match the
+ *    exchanging/minting member's email (possession of the code is
+ *    the credential only for email-less invites — the same class as
+ *    the public /gift accept).
+ * Returns the invite row on success; throws BridgeError otherwise.
+ */
+export async function resolveGiftInviteForBinding(
+  giftCode: string,
+  memberEmail: string,
+): Promise<{ id: string; code: string; createdById: string | null; spaceSlug: string | null; destinationPath: string | null }> {
+  const code = (giftCode ?? "").trim();
+  if (!code) throw new BridgeError(400, "BAD_GIFT_CODE", "That gift code isn't valid.");
+  const invite = await db.giftInvite.findUnique({ where: { code } });
+  if (!invite) throw new BridgeError(400, "BAD_GIFT_CODE", "That gift code isn't valid.");
+  const live = inviteLiveness({ status: invite.status, expiresAt: invite.expiresAt }, new Date());
+  if (!live.live) throw new BridgeError(409, "INVITE_DEAD", live.reason);
+  if (invite.recipientEmail && invite.recipientEmail.trim().toLowerCase() !== memberEmail.trim().toLowerCase()) {
+    throw new BridgeError(
+      409,
+      "INVITE_MISMATCH",
+      "This invite was addressed to a different email. Exchange without the gift code for a plain connection, or ask the sender for an invite in your name.",
+    );
+  }
+  return {
+    id: invite.id,
+    code: invite.code,
+    createdById: invite.createdById,
+    spaceSlug: invite.spaceSlug,
+    destinationPath: invite.destinationPath,
+  };
+}
+
+export async function exchangeBridgeCode(
+  rawCode: string,
+  giftCode?: string,
+): Promise<{ token: string; expiresAt: Date; budgetCredits: number; userId: string; scope: BridgeScope; inviteId: string | null }> {
   const code = (rawCode ?? "").trim().toUpperCase();
   if (!code) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
   const row = await db.bridgeCode.findUnique({ where: { codeHash: sha256(code) } });
@@ -610,6 +657,22 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
   if (scope === "clips") assertClipsEligible(owner);
   else if (scope === "experiment") await assertExperimentEligible(owner);
   else assertBridgeEligible(owner);
+  // Agent-to-agent teeth (2026-12-03): an invite-bound code (bound at
+  // mint, or bound here by a gift code presented at exchange) refuses
+  // when its invite is dead — BEFORE the code is claimed, so the code
+  // works again if the giver re-issues the invite. The binding is
+  // validated against the code OWNER (the recipient: codes are minted
+  // by the member for their own Muse).
+  let inviteId: string | null = row.inviteId ?? null;
+  if (giftCode) {
+    const bound = await resolveGiftInviteForBinding(giftCode, owner.email);
+    inviteId = bound.id;
+  } else if (inviteId) {
+    const invite = await db.giftInvite.findUnique({ where: { id: inviteId } });
+    if (!invite) throw new BridgeError(409, "INVITE_DEAD", "The invite this code was minted for no longer exists — ask the person who sent it for a fresh one.");
+    const live = inviteLiveness({ status: invite.status, expiresAt: invite.expiresAt }, new Date());
+    if (!live.live) throw new BridgeError(409, "INVITE_DEAD", live.reason);
+  }
   // Single-use: claim the code AND create the token in one
   // transaction — a crash between the two used to burn the code
   // without issuing a token. A raced double exchange fails the
@@ -623,10 +686,10 @@ export async function exchangeBridgeCode(rawCode: string): Promise<{ token: stri
     });
     if (claimed.count !== 1) throw new BridgeError(400, "BAD_CODE", "That bridge code isn't valid.");
     await tx.bridgeToken.create({
-      data: { userId: row.userId, tokenHash: sha256(token), budgetCredits: row.budgetCredits, expiresAt, scope },
+      data: { userId: row.userId, tokenHash: sha256(token), budgetCredits: row.budgetCredits, expiresAt, scope, inviteId },
     });
   });
-  return { token, expiresAt, budgetCredits: row.budgetCredits, userId: row.userId, scope };
+  return { token, expiresAt, budgetCredits: row.budgetCredits, userId: row.userId, scope, inviteId };
 }
 
 /**
@@ -694,6 +757,8 @@ export interface BridgeSession {
   spentCredits: number;
   expiresAt: Date;
   scope: BridgeScope;
+  /** GiftInvite this session's token was exchanged from, if any (agent-to-agent teeth). */
+  inviteId: string | null;
 }
 
 export async function verifyBridgeToken(raw: string | null): Promise<BridgeSession | null> {
@@ -713,6 +778,7 @@ export async function verifyBridgeToken(raw: string | null): Promise<BridgeSessi
     spentCredits: row.spentCredits,
     expiresAt: row.expiresAt,
     scope,
+    inviteId: row.inviteId ?? null,
   };
 }
 
@@ -870,6 +936,15 @@ export async function proxyToolCall(session: BridgeSession, name: string, args: 
   }
   if (!generating || reply.result?.isError || reply.error) {
     await settleReservation(0);
+    // Agent-to-agent teeth (2026-12-03): a successful ENGINE-side
+    // link save (save_affiliate_link / save_my_offer) is a real first
+    // save — flip the same linksSavedAt anchor the web bridge-links
+    // path flips, so agent-driven saves pay the saver + referrer
+    // their 25 free generations instead of silently never paying.
+    // Best-effort: a flip failure never fails the member's save.
+    if (!reply.result?.isError && !reply.error && (name === "save_affiliate_link" || name === "save_my_offer")) {
+      await noteEngineLinkSave(session.user.id).catch(() => undefined);
+    }
     return { reply, charged: 0 };
   }
 

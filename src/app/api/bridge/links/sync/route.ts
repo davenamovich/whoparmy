@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyBridgeToken } from "@/lib/muse-bridge";
 import { getOfferCatalog } from "@/lib/offer-catalog-server";
+import { noteEngineLinkSave } from "@/lib/bridge";
 import { extractAffiliateRef, verifyLinkHost } from "@/lib/offer-catalog";
 
 export const runtime = "nodejs";
@@ -145,6 +146,10 @@ export async function POST(req: NextRequest) {
       });
       statsSynced = true;
     }
+
+    // A sync that lands real links is a first save too — flip the
+    // linksSavedAt anchor (no-op when it already flipped).
+    if (saved.length > 0) await noteEngineLinkSave(userId).catch(() => undefined);
 
     return NextResponse.json({ saved, skipped, statsSynced });
   } catch (err) {
