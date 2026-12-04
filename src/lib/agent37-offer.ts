@@ -21,7 +21,7 @@ export const AGENT37_DISCLOSURE =
   "I'm a referrer. If you sign up through this link, I may get a referral from Agent37. Plunder & Riffle is not Agent37 and has no partnership with them.";
 
 const SITE = "https://www.plunderandriffle.com";
-const OG_IMAGE = `${SITE}/og/agent37.jpg`;
+const OG_IMAGE = `${SITE}/og/v2/agent37.jpg`;
 
 export function agent37Meta() {
   const title = "Hire an AI agent for $4.76 a month. The first $5 is on them.";

@@ -29,7 +29,7 @@ export const AMELIA_AD_PREVIEWS = [
 ] as const;
 
 const SITE = "https://www.plunderandriffle.com";
-const OG_IMAGE = `${SITE}/og/amelia.jpg`;
+const OG_IMAGE = `${SITE}/og/v2/amelia.jpg`;
 
 export type AmeliaVariant = "trades" | "hvac-raleigh";
 

@@ -10,7 +10,7 @@ const ogAltEntry = ameliaHeadMeta("trades").find(
 const ogAlt =
   ogAltEntry && "content" in ogAltEntry ? ogAltEntry.content : undefined;
 
-const OG_IMAGE_URL = "https://www.plunderandriffle.com/og/amelia.jpg";
+const OG_IMAGE_URL = "https://www.plunderandriffle.com/og/v2/amelia.jpg";
 
 export const metadata: Metadata = {
   title: meta.title,

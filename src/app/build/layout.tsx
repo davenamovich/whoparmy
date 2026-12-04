@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og/plunderandriffle.jpg",
+        url: "/og/v2/plunderandriffle.jpg",
         width: 1200,
         height: 900,
         alt: "Plunder & Riffle",

@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     // with their own static og:image keep theirs; app pages inherit this.
     images: [
       {
-        url: "/og/plunderandriffle.jpg",
+        url: "/og/v2/plunderandriffle.jpg",
         width: 1200,
         height: 900,
         alt: "Plunder & Riffle — get your agent",
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/og/plunderandriffle.jpg"],
+    images: ["/og/v2/plunderandriffle.jpg"],
     title: "Plunder & Riffle — get your agent",
     description:
       "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",

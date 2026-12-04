@@ -24,7 +24,7 @@ export const POLYSHARES_DISCLOSURE =
   "I'm a referrer. If you sign up through this link, I may receive a referral from Polyshares. Plunder & Riffle is not Polyshares and has no partnership with them.";
 
 const SITE = "https://www.plunderandriffle.com";
-const OG_IMAGE = `${SITE}/og/polyshares.jpg`;
+const OG_IMAGE = `${SITE}/og/v2/polyshares.jpg`;
 
 export function polysharesMeta() {
   const title = "Your company is sitting on years of data. Polyshares pays for it.";

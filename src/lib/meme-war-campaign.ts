@@ -500,7 +500,7 @@ export const REPLYGUY_CAMPAIGN: MemeWarCampaign = {
     heroWidth: 1200,
     heroHeight: 630,
     heroSmall: "/og-image.jpg",
-    og: "https://www.plunderandriffle.com/og-image.jpg",
+    og: "https://www.plunderandriffle.com/og/v2/og-image.jpg",
     alt: "Reply Guy — don't reply with words, reply with a meme",
   },
   wall: {
@@ -1347,7 +1347,7 @@ export const BETA_CAMPAIGN: MemeWarCampaign = {
     heroWidth: 1024,
     heroHeight: 1024,
     heroSmall: "/beta/hero.svg",
-    og: "https://www.plunderandriffle.com/og-image.jpg",
+    og: "https://www.plunderandriffle.com/og/v2/og-image.jpg",
     alt: "Buddy — the meme bot, now in beta",
     tag: "FREE BETA",
   },

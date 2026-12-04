@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     description: DESC,
     images: [
       {
-        url: "https://www.plunderandriffle.com/Memeazon/og-memeazon.jpg",
-        secureUrl: "https://www.plunderandriffle.com/Memeazon/og-memeazon.jpg",
+        url: "https://www.plunderandriffle.com/og/v2/og-memeazon.jpg",
+        secureUrl: "https://www.plunderandriffle.com/og/v2/og-memeazon.jpg",
         alt: "MEMEazon — Amazon product reviews, meme style",
       },
     ],
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESC,
-    images: ["https://www.plunderandriffle.com/Memeazon/og-memeazon.jpg"],
+    images: ["https://www.plunderandriffle.com/og/v2/og-memeazon.jpg"],
   },
 };
 

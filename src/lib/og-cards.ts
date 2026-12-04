@@ -14,7 +14,7 @@ const SITE = "https://www.plunderandriffle.com";
 export type { OgCardSlug };
 
 export function ogCardUrl(slug: OgCardSlug): string {
-  return `${SITE}/og/${slug}.jpg`;
+  return `${SITE}/og/v2/${slug}.jpg`;
 }
 
 /**

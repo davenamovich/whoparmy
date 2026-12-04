@@ -9,7 +9,7 @@ const ogAlt =
   (headMeta as unknown as Array<Record<string, string>>).find(
     (entry) => entry.property === "og:image:alt",
   )?.content ?? "";
-const OG_IMAGE = "https://www.plunderandriffle.com/og/agent37.jpg";
+const OG_IMAGE = "https://www.plunderandriffle.com/og/v2/agent37.jpg";
 
 export const metadata: Metadata = {
   title: meta.title,
