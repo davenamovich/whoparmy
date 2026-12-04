@@ -117,7 +117,10 @@ const PUBLIC_API_PREFIXES = [
   // carries its own access rule inside the handlers (signed-in
   // owner, verified-email match, or the per-creation access token
   // issued at submit); the member list route additionally requires
-  // a session inside the handler and 401s without one. The floor
+  // a session inside the handler and 401s without one, and the
+  // creations/<id>/save route (2026-12-04 see-first flow) requires
+  // a session inside its handler too — the durable save is
+  // sign-in only and stamps the saver's userId on the row. The floor
   // must not block the token-holding anonymous visitor first.
   "/api/closing-frame/render",
   "/api/closing-frame/creations",

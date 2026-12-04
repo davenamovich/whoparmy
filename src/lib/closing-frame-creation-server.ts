@@ -8,8 +8,10 @@ import {
   MAX_EMAIL_ATTEMPTS,
   MAX_PAINTING_BYTES,
   creationDownloadUrl,
+  saveClaimDecision,
   sniffImageMime,
   type NormalizedRenderInput,
+  type SaveClaimAccess,
 } from "@/lib/closing-frame-creation";
 
 /**
@@ -97,6 +99,41 @@ export async function findCreationForAccess(id: string, access: CreationAccess) 
   if (access.userEmail && row.email && access.userEmail.toLowerCase() === row.email) return row;
   if (access.token && access.token === row.accessToken) return row;
   return null;
+}
+
+/**
+ * Claim a creation for a signed-in user — the durable save
+ * (Dave, 2026-12-04 see-first flow). Eligibility is the pure
+ * saveClaimDecision: already theirs, access-token proof, or
+ * verified-email match; a row owned by someone else is never
+ * claimable. On a fresh claim the caller's userId is stamped on
+ * the row; from then on the member list finds it by userId on
+ * any browser. Returns the row, or null when not claimable.
+ */
+export async function claimCreationForUser(id: string, access: SaveClaimAccess) {
+  if (!id || !access.userId) return null;
+  const row = await db.closingFrameCreation.findUnique({
+    where: { id },
+    select: { ...ACCESS_SELECT, accessToken: true },
+  });
+  if (!row) return null;
+  const decision = saveClaimDecision(row, access);
+  if (!decision.ok) return null;
+  if (decision.alreadySaved) return row;
+  const updated = await db.closingFrameCreation.updateMany({
+    where: { id, userId: null },
+    data: { userId: access.userId },
+  });
+  if (updated.count !== 1) {
+    // Raced with another claim — re-read and only hand back the
+    // row if it ended up ours.
+    const again = await db.closingFrameCreation.findUnique({
+      where: { id },
+      select: { ...ACCESS_SELECT, accessToken: true },
+    });
+    return again && again.userId === access.userId ? again : null;
+  }
+  return { ...row, userId: access.userId };
 }
 
 export async function listCreationsForUser(userId: string, userEmail: string) {

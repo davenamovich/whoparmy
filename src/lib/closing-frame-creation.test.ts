@@ -8,6 +8,8 @@ import {
   emailDeliveryClaimable,
   emailSendOutcomeUnknown,
   creationDownloadUrl,
+  saveClaimDecision,
+  createSaveCreationHandler,
   EMAIL_CLAIM_LEASE_MS,
   MAX_EMAIL_ATTEMPTS,
 } from "./closing-frame-creation.ts";
@@ -164,6 +166,114 @@ describe("emailSendOutcomeUnknown", () => {
   it("is false while the earlier claim's lease is still live (not claimable at all)", () => {
     const live = new Date(now.getTime() - 60_000);
     assert.equal(emailSendOutcomeUnknown({ ...done, renderEmailClaimedAt: live }, now), false);
+  });
+});
+
+describe("saveClaimDecision (save-to-account, Dave 2026-12-04 see-first flow)", () => {
+  const anonRow = { userId: null, email: "visitor@example.com", accessToken: "tok123" };
+
+  it("claims an unowned row for the token holder who rendered it", () => {
+    assert.deepEqual(
+      saveClaimDecision(anonRow, { userId: "user-1", token: "tok123" }),
+      { ok: true, alreadySaved: false },
+    );
+  });
+
+  it("claims an unowned row on verified-email match (case-insensitive)", () => {
+    assert.deepEqual(
+      saveClaimDecision(anonRow, { userId: "user-1", userEmail: "Visitor@Example.com" }),
+      { ok: true, alreadySaved: false },
+    );
+  });
+
+  it("re-saving a row you already own is a no-op success", () => {
+    assert.deepEqual(
+      saveClaimDecision({ ...anonRow, userId: "user-1" }, { userId: "user-1" }),
+      { ok: true, alreadySaved: true },
+    );
+  });
+
+  it("never claims a row owned by a different user — not even with its token", () => {
+    assert.deepEqual(
+      saveClaimDecision(
+        { ...anonRow, userId: "user-2" },
+        { userId: "user-1", token: "tok123", userEmail: "visitor@example.com" },
+      ),
+      { ok: false },
+    );
+  });
+
+  it("refuses a save with no proof the creation is theirs", () => {
+    assert.deepEqual(saveClaimDecision(anonRow, { userId: "user-1" }), { ok: false });
+    assert.deepEqual(saveClaimDecision(anonRow, { userId: "user-1", token: "wrong" }), { ok: false });
+    assert.deepEqual(
+      saveClaimDecision(anonRow, { userId: "user-1", userEmail: "someone-else@example.com" }),
+      { ok: false },
+    );
+    assert.deepEqual(saveClaimDecision(anonRow, { userId: "", token: "tok123" }), { ok: false });
+  });
+});
+
+describe("createSaveCreationHandler (the save route's session gate)", () => {
+  const row = {
+    id: "c1",
+    createdAt: new Date("2026-12-04T05:00:00Z"),
+    listingUrl: zillow,
+    address: null,
+    style: "ink",
+    status: "done",
+    pullJobId: "7",
+    paintJobId: "9",
+    paintingSize: 12345,
+    error: null,
+  };
+  const saveReq = (url = "http://localhost/api/closing-frame/creations/c1/save?token=tok123") =>
+    new Request(url, { method: "POST" });
+
+  it("401s an anonymous caller and never attempts the claim — sign-in is the save gate", async () => {
+    let claims = 0;
+    const handler = createSaveCreationHandler({
+      getUser: async () => {
+        throw new Error("unauthorized");
+      },
+      claim: async () => {
+        claims++;
+        return row;
+      },
+      authErrorStatus: () => 401,
+    });
+    const res = await handler(saveReq(), "c1");
+    assert.equal(res.status, 401);
+    assert.equal(claims, 0);
+  });
+
+  it("a signed-in save claims the creation and returns its public view", async () => {
+    const seen: unknown[] = [];
+    const handler = createSaveCreationHandler({
+      getUser: async () => ({ id: "user-1", email: "visitor@example.com" }),
+      claim: async (id, access) => {
+        seen.push([id, access]);
+        return row;
+      },
+      authErrorStatus: () => 401,
+    });
+    const res = await handler(saveReq(), "c1");
+    assert.equal(res.status, 200);
+    assert.deepEqual(seen, [["c1", { userId: "user-1", userEmail: "visitor@example.com", token: "tok123" }]]);
+    const body = res.body as { saved: boolean; creation: { id: string; stage: string } };
+    assert.equal(body.saved, true);
+    assert.equal(body.creation.id, "c1");
+    assert.equal(body.creation.stage, "done");
+  });
+
+  it("404s a signed-in caller who cannot prove the creation is theirs", async () => {
+    const handler = createSaveCreationHandler({
+      getUser: async () => ({ id: "user-9", email: "nope@example.com" }),
+      claim: async () => null,
+      authErrorStatus: () => 401,
+    });
+    const res = await handler(saveReq("http://localhost/api/closing-frame/creations/c1/save"), "c1");
+    assert.equal(res.status, 404);
   });
 });
 

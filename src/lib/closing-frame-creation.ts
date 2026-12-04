@@ -191,6 +191,121 @@ export function publicCreationView(row: CreationRowShape): PublicCreation {
   };
 }
 
+/**
+ * ─── SAVE TO ACCOUNT — the durable save is sign-in only ────────
+ *
+ * Dave, 2026-12-04 (see-first flow): an anonymous visitor can
+ * render a painting and view/download it in-session with the
+ * per-creation access token, but SAVING it for later — keeping it
+ * for when the waiting list opens — requires signing in. Saving
+ * stamps the signed-in user's id onto the row (the claim), so the
+ * creation is theirs on any browser from then on.
+ *
+ * Who may claim a row for a signed-in user:
+ *  - the row is already theirs (userId match) — a no-op re-save;
+ *  - they present the row's access token (the browser that
+ *    rendered it, now signed in); or
+ *  - their verified Whop email matches the email saved on the row
+ *    (the existing claim-at-sign-in path).
+ * A row already owned by a DIFFERENT user is never claimable —
+ * a token does not transfer another member's painting.
+ */
+export interface SaveClaimRowShape {
+  userId: string | null;
+  email: string | null;
+  accessToken: string;
+}
+
+export interface SaveClaimAccess {
+  userId: string;
+  userEmail?: string | null;
+  token?: string | null;
+}
+
+export type SaveClaimDecision =
+  | { ok: true; alreadySaved: boolean }
+  | { ok: false };
+
+export function saveClaimDecision(
+  row: SaveClaimRowShape,
+  access: SaveClaimAccess,
+): SaveClaimDecision {
+  if (!access.userId) return { ok: false };
+  if (row.userId) {
+    // Owned already: only its owner may (re-)save it.
+    return row.userId === access.userId ? { ok: true, alreadySaved: true } : { ok: false };
+  }
+  if (access.token && access.token === row.accessToken) {
+    return { ok: true, alreadySaved: false };
+  }
+  if (
+    access.userEmail &&
+    row.email &&
+    access.userEmail.toLowerCase() === row.email.toLowerCase()
+  ) {
+    return { ok: true, alreadySaved: false };
+  }
+  return { ok: false };
+}
+
+/**
+ * The save route's handler, with its dependencies injected so the
+ * session gate and claim flow are unit-testable without a db or a
+ * Whop session. The route wires the real getWhopUser + db claim.
+ *
+ * Contract: no session → 401 (the page answers by prompting
+ * sign-in; nothing is saved). A signed-in caller who cannot prove
+ * the creation is theirs → 404 (the route does not confirm a
+ * creation exists). Success → 200 with the public view.
+ */
+export interface SaveCreationDeps {
+  getUser: () => Promise<{ id: string; email: string }>;
+  claim: (
+    id: string,
+    access: SaveClaimAccess,
+  ) => Promise<CreationRowShape | null>;
+  authErrorStatus: (err: unknown) => number;
+}
+
+export function createSaveCreationHandler(deps: SaveCreationDeps) {
+  return async function POST(
+    req: Request,
+    id: string,
+  ): Promise<{ status: number; body: unknown }> {
+    let user: { id: string; email: string };
+    try {
+      user = await deps.getUser();
+    } catch (err) {
+      return {
+        status: deps.authErrorStatus(err),
+        body: { error: "Sign in to save this painting." },
+      };
+    }
+
+    let token: string | null = null;
+    try {
+      const url = new URL(req.url);
+      token = url.searchParams.get("token") ?? req.headers.get("x-creation-token");
+    } catch {
+      token = req.headers.get("x-creation-token");
+    }
+    if (!token) {
+      try {
+        const parsed = (await req.json()) as { token?: unknown };
+        if (typeof parsed?.token === "string") token = parsed.token;
+      } catch {
+        /* no body — the verified-email leg may still claim it */
+      }
+    }
+
+    const row = await deps.claim(id, { userId: user.id, userEmail: user.email, token });
+    if (!row) {
+      return { status: 404, body: { error: "Creation not found" } };
+    }
+    return { status: 200, body: { saved: true, creation: publicCreationView(row) } };
+  };
+}
+
 export interface EmailDeliveryRowShape {
   status: string;
   email: string | null;
