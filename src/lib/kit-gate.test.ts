@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CLEARED_SLUGS, COMING_SOON_SLUGS, KIT_PRODUCTS,
-  REFERRAL_UNLOCK_REFERRALS, SPACE_BUNDLE_PLANS, SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice,
+  REFERRAL_UNLOCK_REFERRALS, SPACE_CATALOG, STOREFRONT_ORDER,
   giftInviteGrantsKit, isClearedSpace, isComingSoonSpace, membershipGrantsKit,
   resolveFindLeadsAccess, resolveKitAccess,
 } from "./kit-gate.ts";
@@ -59,24 +59,18 @@ test("catalog completeness: every paid Space carries its verified Whop plan + ch
   }
 });
 
-test("bundle credit math: 50% equivalent at $0.01 per credit", () => {
-  assert.equal(bundleCreditsForPrice(20), 1000);
-  assert.equal(bundleCreditsForPrice(19), 950);
-  assert.equal(bundleCreditsForPrice(0), 0);
-});
-
-test("bundle generalizes: every $19 Space plan grants 950, idempotent rails unchanged", () => {
-  // SPACE_BUNDLE_PLANS is what the Whop webhook reads — every catalog
-  // product's plan must be there at price × 50, and nothing else.
-  assert.deepEqual(SPACE_BUNDLE_PLANS, {
-    plan_NZNN9RLN19puf: 950,
-    plan_amsnK1bWhl2He: 950,
-    plan_ZwRp4NZOe2j6n: 950,
-    plan_7g59u606fcJQZ: 950,
-    plan_d3hZGpI3ypT1I: 950,
-    plan_yFPL1KLg4pfxZ: 950,
-    plan_s0nqjk9MKAXjg: 950,
-  });
+test("access only: a purchase grants no credits — the product record carries no credit field", () => {
+  // Purchase-bundle credits retired (Dave, 2026-12-04): buying a Space
+  // grants access only. The catalog's product record is the shape every
+  // purchase surface reads — it must stay exactly the access-only field
+  // set, so no price-derived credit amount can creep back in here.
+  for (const product of Object.values(KIT_PRODUCTS)) {
+    assert.deepEqual(
+      Object.keys(product).sort(),
+      ["checkoutUrl", "name", "priceUsd", "slug", "whopPlanId"],
+      `${product.slug} product record must carry no credit/bundle field`,
+    );
+  }
   assert.equal(KIT_PRODUCTS["super-muse-studios"].priceUsd, 19);
 });
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
-import { KIT_PRODUCTS, SPACE_CATALOG, bundleCreditsForPrice } from "@/lib/kit-gate";
+import { KIT_PRODUCTS, SPACE_CATALOG } from "@/lib/kit-gate";
 import { resolveFindLeadsAccessForUser, resolveKitAccessForUser } from "@/lib/kit-gate-server";
 
 export const runtime = "nodejs";
@@ -8,7 +8,8 @@ export const runtime = "nodejs";
 /**
  * GET /api/kits/[slug]/access — the gate state for the signed-in member:
  * signed-out | purchase | purchased | invited, plus the product facts the
- * page renders (price, bundled credits at 50% equivalent, checkout URL).
+ * page renders (price, checkout URL). A purchase grants access only —
+ * no credits are bundled (retired by Dave, 2026-12-04).
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -19,7 +20,6 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     slug,
     name: product.name,
     priceUsd: product.priceUsd,
-    bundleCredits: bundleCreditsForPrice(product.priceUsd),
     checkoutUrl: product.checkoutUrl,
     requiresKey: SPACE_CATALOG[slug]?.requiresKey ?? false,
   };

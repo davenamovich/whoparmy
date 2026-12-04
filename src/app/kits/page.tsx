@@ -3,18 +3,18 @@ import {
   Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
-import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, type SpaceCatalogEntry } from "@/lib/kit-gate";
+import { SPACE_CATALOG, STOREFRONT_ORDER, type SpaceCatalogEntry } from "@/lib/kit-gate";
 import { resolveAllSpaceStatuses } from "@/lib/space-status-server";
 
 export const metadata: Metadata = {
   title: "Spaces — Plunder & Riffle",
   description:
-    "The Plunder & Riffle Space store: free Spaces to start (Super Muse, Mission Control, Thank You Engine Send) and $19 one-time Spaces — every purchase bundles 50% of its price back as API credits.",
+    "The Plunder & Riffle Space store: free Spaces to start (Super Muse, Mission Control, Thank You Engine Send) and $19 one-time Spaces. A purchase grants access only — no credits are bundled.",
   alternates: { canonical: "/kits" },
   openGraph: {
     title: "Spaces — Plunder & Riffle",
     description:
-      "Free Spaces to start and $19 one-time Spaces — every purchase bundles 50% of its price back as API credits.",
+      "Free Spaces to start and $19 one-time Spaces — a purchase grants access only, no credits bundled.",
     url: "/kits",
     type: "website",
     images: [
@@ -80,7 +80,6 @@ const CSS = `
 
 function StoreCard({ entry, comingSoon }: { entry: SpaceCatalogEntry; comingSoon: boolean }) {
   const Icon = ICONS[entry.icon] ?? Sparkles;
-  const credits = bundleCreditsForPrice(entry.priceUsd);
   // Spaces clearing (Dave, 2026-12-03): a Space that is not cleared
   // for a new Muse shows as Coming Soon — card visible, no buy /
   // Get / kit-page action. Members who already hold the Space keep
@@ -93,7 +92,7 @@ function StoreCard({ entry, comingSoon }: { entry: SpaceCatalogEntry; comingSoon
       {comingSoon ? (
         <span className="badge">Coming Soon</span>
       ) : entry.paid ? (
-        <span className="badge amber">${entry.priceUsd} one-time — includes {credits} API credits</span>
+        <span className="badge amber">${entry.priceUsd} one-time</span>
       ) : (
         <span className="badge amber">FREE</span>
       )}
@@ -148,7 +147,8 @@ export default async function KitsStorePage() {
           <h1>The Space store</h1>
           <p className="lede">
             Spaces are apps your own Muse runs for your business. Start free; every paid Space
-            is $19 one-time, and half the price comes back to you as API credits. Whop handles
+            is $19 one-time — the purchase grants access to the Space and its kit, with no
+            credits bundled. Whop handles
             checkout — your record there is what unlocks each Space.
           </p>
           <div className="strip" role="img" aria-label="You pick a Space, the Plunder and Riffle engine does the work through your Muse, and your business gets the output.">
@@ -181,7 +181,7 @@ export default async function KitsStorePage() {
             <h2 id="how-h">How the store works</h2>
             <ol className="steps">
               <li><strong>Pick a Space.</strong> Free Spaces open right away. Paid Spaces are $19 one-time on Whop — no subscription.</li>
-              <li><strong>Half comes back as credits.</strong> Every $19 purchase adds 950 API credits to your account (50% of the price, at $0.01 per credit) — the credits your Spaces spend as they work.</li>
+              <li><strong>Access is what you buy.</strong> A $19 purchase unlocks the Space and includes its replication kit — no credits are bundled. Every member gets 100 free API credits a month; packs and referrals add more.</li>
               <li><strong>Your Muse runs it.</strong> Work runs through your own Muse connected to Plunder &amp; Riffle, metered in credits, with unlocks checked by the engine server-side. Nothing publishes, sends, or spends without your approval.</li>
             </ol>
           </section>
@@ -190,7 +190,7 @@ export default async function KitsStorePage() {
 
       <footer>
         <div className="wrap">
-          <p>Plunder &amp; Riffle — the Space is the app; the engine is the kitchen. Super Muse is free; paid Spaces are $19 one-time with half the price back as API credits. Invited members open their Space free — the invite on your record is the other door, no purchase needed.</p>
+          <p>Plunder &amp; Riffle — the Space is the app; the engine is the kitchen. Super Muse is free; paid Spaces are $19 one-time, access only — no credits bundled. Invited members open their Space free — the invite on your record is the other door, no purchase needed.</p>
           <p><a href="/kits/">All Spaces</a> · <a href="/">plunderandriffle.com</a></p>
         </div>
       </footer>

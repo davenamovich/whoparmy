@@ -2,15 +2,16 @@
  * Kit download gate (Dave, 2026-12-02): every premium Space's kit page has
  * two doors — invited (a gift entitlement on the member's record downloads
  * free) and purchase (everyone else sees the Whop purchase button).
- * Purchases bundle API credits at 50% equivalent: half the price returns
- * as credits at the standing rate 1 credit = $0.01, so credits = price × 50
- * ($20 → 1,000, $19 → 950). This settles the bundle ratio.
+ * Purchases grant ACCESS ONLY — no credits are bundled with a purchase
+ * (the 50%-back purchase bundle was retired by Dave, 2026-12-04).
+ * Members get 100 free API credits every month, and can buy credit
+ * packs or earn credits via referrals and the ladder — none of that is
+ * derived from a Space's purchase price.
  *
- * The gate is the storefront + entitlement surface. The real gated goods
- * are Space access (Whop entitlement, server-side) and the credit grant
- * (engine record) — the kit files also live in public repos by Dave's
- * ruling (inert without a bridge key); this module never pretends the
- * page cryptographically locks them.
+ * The gate is the storefront + entitlement surface. The real gated good
+ * is Space access (Whop entitlement, server-side) — the kit files also
+ * live in public repos by Dave's ruling (inert without a bridge key);
+ * this module never pretends the page cryptographically locks them.
  */
 
 export interface KitProduct {
@@ -22,11 +23,6 @@ export interface KitProduct {
   whopPlanId: string | null;
   priceUsd: number;
   checkoutUrl: string | null;
-}
-
-/** API credits bundled with a purchase: 50% of the price, at $0.01/credit. */
-export function bundleCreditsForPrice(priceUsd: number): number {
-  return Math.floor(priceUsd * 50);
 }
 
 /**
@@ -199,11 +195,6 @@ export const KIT_PRODUCTS: Readonly<Record<string, KitProduct>> = Object.fromEnt
   Object.values(SPACE_CATALOG)
     .filter((s) => s.paid && s.whopPlanId && s.checkoutUrl)
     .map((s) => [s.slug, { slug: s.slug, name: s.name, whopPlanId: s.whopPlanId, priceUsd: s.priceUsd, checkoutUrl: s.checkoutUrl }]),
-);
-
-/** planId → bundled credits, for the Whop webhook's purchase grant. */
-export const SPACE_BUNDLE_PLANS: Readonly<Record<string, number>> = Object.fromEntries(
-  Object.values(KIT_PRODUCTS).map((p) => [p.whopPlanId, bundleCreditsForPrice(p.priceUsd)]),
 );
 
 export type KitAccessState = "signed-out" | "invited" | "purchased" | "purchase";

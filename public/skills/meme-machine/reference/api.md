@@ -6,7 +6,7 @@ Base: `https://bot.plunderandriffle.com`. Auth: header `x-api-key: <agent key>` 
 `GET /api/agent/services` -> services, USD and credit prices, limits, endpoints, and `pricing` (which price applies to which path).
 
 ## Pricing paths
-1 credit = $0.01. BYOK (a Plunder & Riffle API key plus the member's own provider keys, saved in /hub): every API call is 1 credit ($0.01); an MP4 is 1 credit ($0.01) when your own Railway render worker is saved, otherwise the full 25 credits ($0.25) on our servers. Without BYOK the key pays each service's list credits; x402 pays the list USD price (both run on our provider keys). `GET /api/agent/me` returns `pricingPath`: `byok` or `list`.
+1 credit = $0.01. BYOK (a Plunder & Riffle API key plus the member's own provider keys, saved in /hub): every API call is 1 credit ($0.01), the first 100 each month free; an MP4 is 1 credit ($0.01) when your own Railway render worker is saved, otherwise the full 25 credits ($0.25) on our servers. Without BYOK the key pays each service's list credits; x402 pays the list USD price (both run on our provider keys). `GET /api/agent/me` returns `pricingPath`: `byok` or `list`.
 
 Two kinds of call, and they are the only two: **on your own keys (BYOK)** → 1 credit ($0.01), the request runs on your provider keys, plain HTTP and MCP alike (one MCP tool call is one call, however many pages it makes); **on our keys** → that service's list credits. x402 is the third payment rail and always pays the list USD price. What a BYOK key makes is the owner's to resell: the pages, memes and MP4s, API access wrapped for their own clients, or a branded bot run on the engine.
 

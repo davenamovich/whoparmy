@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { getWhopUser, UnauthorizedError } from "@/lib/auth";
-import { KIT_PRODUCTS, bundleCreditsForPrice } from "@/lib/kit-gate";
+import { KIT_PRODUCTS } from "@/lib/kit-gate";
 import { resolveKitAccessForUser } from "@/lib/kit-gate-server";
 import type { KitAccessState } from "@/lib/kit-gate";
 
@@ -23,7 +23,6 @@ async function listKitFiles(dir: string, prefix = ""): Promise<string[]> {
 
 export default async function SuperMuseStudiosKitPage() {
   const product = KIT_PRODUCTS[SLUG];
-  const credits = bundleCreditsForPrice(product.priceUsd);
 
   let state: KitAccessState = "signed-out";
   try {
@@ -51,8 +50,8 @@ export default async function SuperMuseStudiosKitPage() {
         <section className="mt-8 rounded-lg border p-6">
           <h2 className="text-xl font-semibold">Get the kit</h2>
           <p className="mt-2">
-            <strong>${product.priceUsd} one-time</strong> — includes <strong>{credits} API credits</strong> added
-            to your account when you buy (50% of the price back as credits).
+            <strong>${product.priceUsd} one-time</strong> — unlocks the Space and includes the full
+            replication kit. Access only: no credits are bundled with the purchase.
           </p>
           <p className="mt-4 flex gap-3">
             <a className="rounded bg-primary px-4 py-2 text-primary-foreground" href={product.checkoutUrl}>
@@ -72,8 +71,8 @@ export default async function SuperMuseStudiosKitPage() {
         <section className="mt-8 rounded-lg border p-6">
           <h2 className="text-xl font-semibold">Get the kit</h2>
           <p className="mt-2">
-            <strong>${product.priceUsd} one-time</strong> — includes <strong>{credits} API credits</strong> added
-            to your account when you buy (50% of the price back as credits).
+            <strong>${product.priceUsd} one-time</strong> — unlocks the Space and includes the full
+            replication kit. Access only: no credits are bundled with the purchase.
           </p>
           <p className="mt-4">
             <a className="rounded bg-primary px-4 py-2 text-primary-foreground" href={product.checkoutUrl}>
@@ -96,7 +95,7 @@ export default async function SuperMuseStudiosKitPage() {
       {state === "purchased" && (
         <section className="mt-8 rounded-lg border p-6">
           <h2 className="text-xl font-semibold">This kit is on your record</h2>
-          <p className="mt-2">Your downloads are live below — and your {credits} bundled API credits came with the purchase.</p>
+          <p className="mt-2">Your downloads are live below.</p>
         </section>
       )}
 

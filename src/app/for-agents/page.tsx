@@ -199,7 +199,7 @@ export default function ForAgentsPage() {
                 <tr><th scope="row">Mission Control 2</th><td>Free</td></tr>
                 <tr><th scope="row">Thank You Engine (Send)</th><td>Free</td></tr>
                 <tr><th scope="row">Paid Spaces (Super Muse Studios, SEO Audit Stage, Google Review Engine, Live Chat Pack, Find Leads)</th><td>$19 one-time each</td></tr>
-                <tr><th scope="row">Credits bundled with a purchase</th><td>50% of the price back, at $0.01 per credit</td></tr>
+                <tr><th scope="row">Credits bundled with a purchase</th><td>None — a purchase grants access only</td></tr>
                 <tr><th scope="row">Listing Video</th><td>First film free, then $10 per film</td></tr>
                 <tr><th scope="row">Town plot</th><td>$25 per month</td></tr>
               </tbody>

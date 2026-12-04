@@ -144,7 +144,7 @@ export const BLOG_POSTS: BlogPost[] = [
               ["Mission Control 2", "Free"],
               ["Thank You Engine (Send)", "Free"],
               ["Each paid Space (e.g. Super Muse Studios, SEO Audit Stage, Google Review Engine)", "$19 one-time"],
-              ["API credits bundled with a purchase", "50% of the price back, at $0.01 per credit"],
+              ["API credits bundled with a purchase", "None — a purchase grants access only"],
               ["Listing Video", "First film free, then $10 per film"],
               ["Town plot (marketplace)", "$25 per month"],
             ],
@@ -264,7 +264,7 @@ BLOG_POSTS.push(
         blocks: [
           {
             kind: "p",
-            text: "Hosted access to the Space, run by your Muse, plus two things: half of the $19 returns to you as API credits ($9.50 = 950 credits at $0.01 each), and the replication kit is included in the fee — the same kit the Space was built from, so you can rebuild it as your own. Buying a Space is a one-time purchase, not a subscription.",
+            text: "Hosted access to the Space, run by your Muse, plus the replication kit included in the fee — the same kit the Space was built from, so you can rebuild it as your own. No credits are bundled with the purchase: every member gets 100 free API credits a month, and packs and referrals add more. Buying a Space is a one-time purchase, not a subscription.",
           },
         ],
       },
