@@ -73,9 +73,21 @@ export const metadata: Metadata = {
     description:
       "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",
     url: "/",
+    // Social graph unified 2026-12-04 (Dave): one template at the /spaces
+    // card size (1200x900, 4/3) in the storefront standard style. Pages
+    // with their own static og:image keep theirs; app pages inherit this.
+    images: [
+      {
+        url: "/og/plunderandriffle.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Plunder & Riffle — get your agent",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: ["/og/plunderandriffle.jpg"],
     title: "Plunder & Riffle — get your agent",
     description:
       "Give your agent its bridge code: its connection to the Plunder & Riffle engine, on your own credits. One sign-in, once.",

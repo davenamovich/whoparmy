@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spaces — every Plunder &amp; Riffle Space, one tap each</title>
-<meta name="description" content="Every Plunder &amp; Riffle Space in one place — real page previews, real prices, one tap each. Start free, run all of them on a free Muse plan.">
+<meta name="description" content="Every Plunder &amp; Riffle Space in one place — real page previews, real prices, one tap each. Start free, run all of them on a free Muse plan."><meta property="og:image" content="https://www.plunderandriffle.com/og/spaces.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="900"><meta property="og:image:alt" content="Plunder & Riffle Spaces — every Space, one tap each"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Spaces — every Plunder & Riffle Space, one tap each"><meta name="twitter:description" content="Every Plunder & Riffle Space in one place — real page previews, real prices, one tap each."><meta name="twitter:image" content="https://www.plunderandriffle.com/og/spaces.jpg"><meta name="twitter:image:alt" content="Plunder & Riffle Spaces — every Space, one tap each">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap">
@@ -12,6 +12,7 @@
 :root{
   --paper:#fbfaf7; --ink:#1e2b24; --green:#234434; --green-deep:#16281f;
   --muted:#5f6d63; --border:#e3ded2; --accent:#e7efe4; --card:#ffffff;
+  --gold:#b08d4f; --gold-soft:#f7ecd4; --gold-ink:#7a5c22;
   --shadow:0 8px 25px rgba(30,43,36,.10);
   --font-display:"Cormorant Garamond",Georgia,serif;
   --font-sans:"DM Sans",system-ui,-apple-system,sans-serif;
@@ -68,13 +69,14 @@ a{-webkit-tap-highlight-color:transparent}
 @media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.grid{grid-template-columns:1fr}}
 .cell{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
-.cell img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block}
+.cell img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--border)}
 .cell-body{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1}
 .cell .eyebrow{color:var(--green)}
 .offer-line{font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1.25;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .chip.free{background:var(--green);color:#fdfdfb;border-color:var(--green)}
+.chip.gold{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
 .chip.soon{background:#efe9db;color:var(--muted)}
 .details{border-top:1px solid var(--border);padding-top:18px;display:grid;gap:18px}
 .detail-label{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;color:var(--green);margin-bottom:10px}
@@ -228,7 +230,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">04 · Super Muse Studios</div>
           <h3 class="offer-line">Watch the series — your first personalized commercial is free.</h3>
-          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip gold">$19 when it opens</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -251,7 +253,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">05 · SEO Audit Stage</div>
           <h3 class="offer-line">One input — a full audit, findings staged, fix prompt included.</h3>
-          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip gold">$19 when it opens</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -274,7 +276,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">06 · Google Review Engine</div>
           <h3 class="offer-line">Past customers become fresh Google reviews — you approve every send.</h3>
-          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip gold">$19 when it opens</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -297,7 +299,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">07 · Live Chat Pack</div>
           <h3 class="offer-line">Your Muse answers customers on your site, from your real FAQs.</h3>
-          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip gold">$19 when it opens</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -320,7 +322,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">08 · Git Search</div>
           <h3 class="offer-line">GitHub's new repos, measured and judged every morning.</h3>
-          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip gold">$19 when it opens</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -343,7 +345,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">09 · Call Desk</div>
           <h3 class="offer-line">Joe welcomes every fresh lead by phone — on your own number.</h3>
-          <div class="chips"><span class="chip">$19 one-time</span></div>
+          <div class="chips"><span class="chip gold">$19 one-time</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
@@ -367,7 +369,7 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
         <div class="cell-body">
           <div class="eyebrow">10 · Find Leads</div>
           <h3 class="offer-line">The Grow side of Thank You Engine: 50 new customers found for you.</h3>
-          <div class="chips"><span class="chip">$19 · needs P&amp;R key</span></div>
+          <div class="chips"><span class="chip gold">$19 · needs P&amp;R key</span></div>
           <div class="details">
             <div>
               <p class="detail-label">How it works</p>
