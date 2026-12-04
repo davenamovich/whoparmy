@@ -72,6 +72,77 @@ a{-webkit-tap-highlight-color:transparent}
 .hero-card p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
 .hero-card a{color:var(--green);font-weight:600}
 
+/* hero phone — beveled handset, meme stream as the home screen */
+.phone-stage{display:flex;justify-content:center;padding:34px 20px 6px;background:radial-gradient(ellipse 90% 70% at 50% 38%,rgba(201,162,75,.20),rgba(201,162,75,0) 70%)}
+.phone{position:relative;width:min(248px,72vw);aspect-ratio:248/502;border-radius:40px;padding:11px;background:linear-gradient(145deg,#3d4742,#141a17 55%,#262e2a);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 2px rgba(0,0,0,.6),inset 1px 0 1px rgba(255,255,255,.14),0 24px 48px -18px rgba(10,20,14,.55),0 6px 16px rgba(10,20,14,.28)}
+.phone:before{content:"";position:absolute;right:-2.5px;top:118px;width:3px;height:64px;border-radius:2px;background:linear-gradient(90deg,#39423d,#10140f)}
+.phone:after{content:"";position:absolute;left:-2.5px;top:104px;width:3px;height:38px;border-radius:2px;background:linear-gradient(90deg,#10140f,#39423d);box-shadow:0 52px 0 #2a332e}
+.phone-screen{position:relative;height:100%;border-radius:30px;overflow:hidden;background:#0b0f0d;color:#f4f2ec}
+.phone-wallpaper{position:absolute;inset:0}
+.phone-wallpaper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.phone-wallpaper img.blur{filter:blur(16px) brightness(.62) saturate(1.15);transform:scale(1.25)}
+.phone-wallpaper img.main{object-fit:contain;opacity:0;transition:opacity .8s ease}
+.phone-wallpaper img.main.on{opacity:1}
+.phone-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,6,.42),rgba(5,8,6,0) 26%,rgba(5,8,6,0) 74%,rgba(5,8,6,.38));pointer-events:none}
+.phone-notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:11px;background:#0a0d0b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);z-index:3}
+.phone-status{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:11px 20px 0;font-size:11px;font-weight:600;letter-spacing:.03em;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.phone-status .bars{display:flex;gap:4px;align-items:flex-end}
+.phone-status .bars i{display:block;width:14px;height:8px;border-radius:2px;background:rgba(244,242,236,.9)}
+.phone-status .bars i:last-child{width:20px;height:8px;border-radius:3px;background:none;border:1px solid rgba(244,242,236,.85);position:relative}
+.phone-clock{position:absolute;top:44px;left:0;right:0;text-align:center;z-index:2;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.phone-clock .t{display:block;font-family:var(--font-display);font-size:41px;font-weight:500;line-height:1}
+.phone-clock .d{display:block;font-size:11.5px;margin-top:5px;opacity:.92}
+.phone-dock{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;background:rgba(16,22,19,.44);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center}
+.phone-dock i{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,rgba(244,242,236,.30),rgba(244,242,236,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.phone-dock i.gold{background:linear-gradient(150deg,var(--gold),#96762a)}
+.phone-dots{position:absolute;left:0;right:0;bottom:74px;display:flex;justify-content:center;gap:6px;z-index:2}
+.phone-dots i{width:6px;height:6px;border-radius:50%;background:rgba(244,242,236,.45)}
+.phone-dots i.on{background:#f4f2ec}
+.phone-caption{max-width:520px;margin:16px auto 0;padding:0 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+.phone-caption a{color:var(--green);font-weight:600}
+
+/* running costs */
+.cost-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cost-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:14px 18px}
+.cost-list .cost-name{font-weight:600;font-size:14px}
+.cost-list .cost-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:3px;max-width:560px}
+.cost-list .cost-amt{font-family:var(--font-display);font-size:19px;font-weight:600;color:var(--gold);white-space:nowrap;text-align:right}
+.cost-list .cost-amt small{display:block;font-family:var(--font-sans);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* see-the-app walkthrough */
+.tour-inner{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:900px){.tour-inner{grid-template-columns:1fr;gap:36px}}
+.tour-copy p{color:var(--muted);font-size:14.5px;line-height:1.85;margin-top:20px;max-width:460px}
+.tour-copy p strong{color:var(--ink)}
+.tour-stage{display:flex;flex-direction:column;align-items:center}
+.tour-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px;max-width:100%}
+.tour-tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer}
+.tour-tab[aria-selected="true"]{background:var(--green);color:#fdfdfb;border-color:var(--green)}
+.phone.app{width:min(300px,86vw);aspect-ratio:300/574}
+.app-screen{position:absolute;inset:0;overflow-y:auto;background:#f7f4ec;color:var(--ink);padding:34px 14px 16px;-webkit-overflow-scrolling:touch}
+.app-screen[hidden]{display:none}
+.app-head{border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px}
+.app-head .app-truck{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--green);line-height:1.1}
+.app-head .app-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.app-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.app-chips span{font-size:9.5px;font-weight:600;letter-spacing:.04em;background:var(--accent);color:var(--green);border-radius:999px;padding:3px 8px}
+.app-h{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:12px 0 8px}
+.app-cmds{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.app-cmd{font-size:11px;font-weight:600;line-height:1.35;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 10px;text-align:left}
+.app-cmd small{display:block;font-weight:400;color:var(--muted);font-size:9.5px;margin-top:2px;line-height:1.4}
+.app-item{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+.app-item .t{font-weight:600;font-size:12px;line-height:1.4}
+.app-item .m{color:var(--muted);font-size:10.5px;line-height:1.55;margin-top:2px}
+.app-item .m a{color:var(--green);font-weight:600}
+.app-heat{float:right;font-family:var(--font-display);font-size:19px;font-weight:600;color:var(--gold)}
+.app-tag{display:inline-block;font-size:8.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:var(--accent);color:var(--green);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.app-note{font-size:10.5px;line-height:1.6;color:var(--muted);background:var(--accent);border-radius:10px;padding:9px 12px;margin-top:10px}
+.app-note strong{color:var(--green)}
+.app-vault{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.app-vault a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.app-vault img{display:block;width:100%;height:auto}
+.app-thumb{border-radius:10px;border:1px solid var(--border);width:100%;height:auto;display:block;margin-bottom:8px}
+
 /* benefits strip */
 .benefits{border-bottom:1px solid var(--border)}
 .benefit-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:30px 0}
@@ -215,10 +286,26 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
         </p>
       </div>
       <div class="hero-card">
-        <img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="A real Plunder &amp; Riffle creative made for Wicked Kitchen, a Galveston food truck: “You were just passing by — now find Wicked Kitchen in Galveston today”" width="1200" height="630"/>
+        <div class="phone-stage">
+          <div class="phone" id="ft-phone" role="img" aria-label="A phone whose home screen cycles real Plunder &amp; Riffle memes made for Wicked Kitchen, a Galveston food truck — starting with today’s meme: “Friday, Dec. 4: Wicked Kitchen in Galveston — the group chat becomes air traffic control”">
+            <div class="phone-screen">
+              <div class="phone-wallpaper">
+                <img class="blur" id="ft-meme-blur" src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt="" aria-hidden="true"/>
+                <img class="main on" id="ft-meme" src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt=""/>
+              </div>
+              <div class="phone-shade"></div>
+              <div class="phone-notch"></div>
+              <div class="phone-status"><span id="ft-phone-time">12:04</span><span class="bars" aria-hidden="true"><i></i><i></i></span></div>
+              <div class="phone-clock"><span class="t" id="ft-phone-clock">12:04</span><span class="d" id="ft-phone-date">Friday, December 4</span></div>
+              <div class="phone-dots" id="ft-meme-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="phone-dock" aria-hidden="true"><i></i><i></i><i class="gold"></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <p class="phone-caption">On the phone: a rotating stream of real P&amp;R memes — this one was made for Wicked Kitchen today. <a href="https://bot.plunderandriffle.com/m/If28dMITjYsw/" id="ft-meme-link">Open this meme’s full preview</a></p>
         <div class="hero-card-body">
           <h2>Made by the Factory, for a real truck</h2>
-          <p>“You were just passing by — Now find Wicked Kitchen in Galveston today.” A real creative for Wicked Kitchen of Galveston, TX, generated by the Plunder &amp; Riffle engine. <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/">See the full preview</a> — every creative the Factory makes comes back as a page like this.</p>
+          <p>Every meme on that phone is a real creative for Wicked Kitchen of Galveston, TX, generated today by the Plunder &amp; Riffle engine — the stream cycles so the wall stays fresh. <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/">See a full preview page</a> — every creative the Factory makes comes back as a page like this.</p>
         </div>
       </div>
     </div>
@@ -307,6 +394,112 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     </div>
   </section>
 
+  <!-- See the app — walkthrough -->
+  <section class="site-width collection" id="app-tour" style="padding-top:0">
+    <div class="tour-inner">
+      <div class="tour-copy">
+        <div class="eyebrow">See the app</div>
+        <h2 style="font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:18px">Wicked Kitchen’s real data,<br/>live from the Factory.</h2>
+        <p>This is a <strong>walkthrough</strong> — a rendition of the Food Truck AI Factory app’s real screens, populated with Wicked Kitchen’s actual production data: its profile, its catering leads, its heat map and its creative Vault. Tap through the screens the way the truck’s owner does.</p>
+        <p>Then scroll down and <strong>try it with your truck</strong> — the free demo below runs the same Factory on your details.</p>
+      </div>
+      <div class="tour-stage">
+        <div class="tour-tabs" role="tablist" aria-label="App walkthrough screens">
+          <button type="button" class="tour-tab" role="tab" id="tour-tab-home" aria-controls="tour-screen-home" aria-selected="true" data-tour="home">Home</button>
+          <button type="button" class="tour-tab" role="tab" id="tour-tab-rush" aria-controls="tour-screen-rush" aria-selected="false" data-tour="rush">Lunch Rush</button>
+          <button type="button" class="tour-tab" role="tab" id="tour-tab-leads" aria-controls="tour-screen-leads" aria-selected="false" data-tour="leads">Leads</button>
+          <button type="button" class="tour-tab" role="tab" id="tour-tab-heat" aria-controls="tour-screen-heat" aria-selected="false" data-tour="heat">Hit Areas</button>
+          <button type="button" class="tour-tab" role="tab" id="tour-tab-vault" aria-controls="tour-screen-vault" aria-selected="false" data-tour="vault">Vault</button>
+        </div>
+        <div class="phone app">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="app-screen" role="tabpanel" id="tour-screen-home" aria-labelledby="tour-tab-home" tabindex="0">
+              <div class="app-head">
+                <div class="app-truck">Wicked Kitchen</div>
+                <div class="app-sub">Galveston, TX · truck profile on file</div>
+                <div class="app-chips"><span>#WickedKitchen</span><span>12 catering leads</span><span>7 hit areas</span></div>
+              </div>
+              <div class="app-h">One-tap commands</div>
+              <div class="app-cmds">
+                <div class="app-cmd">Fill My Truck<small>Today’s lunch-rush pack</small></div>
+                <div class="app-cmd">Promote Today<small>Special + post, drafted</small></div>
+                <div class="app-cmd">Make a Viral Meme<small>A real P&amp;R creative</small></div>
+                <div class="app-cmd">Create a Food Commercial<small>Script, visuals, voice</small></div>
+                <div class="app-cmd">Find Catering Clients<small>Leads with sources</small></div>
+                <div class="app-cmd">Build a Weekly Marketing Plan<small>The week, mapped</small></div>
+                <div class="app-cmd">Boost My Menu Profits<small>Margin math, honestly</small></div>
+                <div class="app-cmd">Find New Locations<small>The heat map</small></div>
+                <div class="app-cmd">Launch a Customer Promotion<small>Offers, drafted</small></div>
+                <div class="app-cmd">Grow My Food Truck Business<small>The bigger plays</small></div>
+              </div>
+              <p class="app-note">One profile drives everything — the crew works from the truck’s own facts, never invented ones.</p>
+            </div>
+            <div class="app-screen" role="tabpanel" id="tour-screen-rush" aria-labelledby="tour-tab-rush" tabindex="0" hidden>
+              <div class="app-head">
+                <div class="app-truck">Daily Lunch Rush</div>
+                <div class="app-sub">Today’s pack · Wicked Kitchen</div>
+              </div>
+              <div class="app-item"><div class="t">Today’s spot</div><p class="m">Seawall &amp; Pleasure Pier — heat 92, lunch through evening, strongest Fri–Sun. The island’s biggest walk-by crowd.</p></div>
+              <div class="app-item"><div class="t">Creative, ready to post</div><img class="app-thumb" src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="P&amp;R meme for Wicked Kitchen: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/><p class="m">“You were just passing by — Now find Wicked Kitchen in Galveston today.” Caption drafted, tagged #WickedKitchen.</p></div>
+              <div class="app-item"><div class="t">Catering queue</div><p class="m">12 Galveston catering leads on file — outreach drafts written, waiting on approval.</p></div>
+              <p class="app-note"><strong>Your call:</strong> the pack is generated for you — anything that posts or sends goes out only when you approve it.</p>
+            </div>
+            <div class="app-screen" role="tabpanel" id="tour-screen-leads" aria-labelledby="tour-tab-leads" tabindex="0" hidden>
+              <div class="app-head">
+                <div class="app-truck">Catering Hunter</div>
+                <div class="app-sub">12 leads · Galveston, TX</div>
+              </div>
+              <div class="app-item"><div class="t">Galveston Island Brewing<span class="app-tag">Enriched</span></div><p class="m">Breweries &amp; taprooms · info@galvestonislandbrewing.com · 409-740-7000</p></div>
+              <div class="app-item"><div class="t">Beerfoot Beach Bar<span class="app-tag">Enriched</span></div><p class="m">Breweries &amp; taprooms · Seawall Blvd · (409) 770-0999</p></div>
+              <div class="app-item"><div class="t">Galveston Sandcastle Festival<span class="app-tag">Enriched</span></div><p class="m">Festivals · East Beach · info@galvestonsandcastlefestival.com</p></div>
+              <div class="app-item"><div class="t">Holiday Inn Resort Galveston</div><p class="m">Corporate · on the beach</p></div>
+              <div class="app-item"><div class="t">DoubleTree by Hilton Galveston Beach</div><p class="m">Corporate</p></div>
+              <div class="app-item"><div class="t">Sea Star Base Galveston</div><p class="m">Corporate · events &amp; retreats</p></div>
+              <div class="app-item"><div class="t">Bayside Event Center</div><p class="m">Corporate · events</p></div>
+              <div class="app-item"><div class="t">Far From Home</div><p class="m">Festivals · Seawall food truck garden</p></div>
+              <div class="app-item"><div class="t">Galveston Island Oktoberfest</div><p class="m">Festivals · historic district</p></div>
+              <div class="app-item"><div class="t">Yaga’s Chili Quest &amp; Beer Fest</div><p class="m">Festivals · downtown</p></div>
+              <div class="app-item"><div class="t">Mardi Gras! Galveston</div><p class="m">Festivals</p></div>
+              <div class="app-item"><div class="t">Galveston Art Week</div><p class="m">Festivals · Postoffice Street</p></div>
+              <p class="app-note"><strong>Approval first:</strong> every lead has a drafted outreach email — and nothing sends until the owner approves that exact message. Replies land back on the lead’s thread.</p>
+            </div>
+            <div class="app-screen" role="tabpanel" id="tour-screen-heat" aria-labelledby="tour-tab-heat" tabindex="0" hidden>
+              <div class="app-head">
+                <div class="app-truck">Hit Areas</div>
+                <div class="app-sub">Galveston, TX · ranked hottest first</div>
+              </div>
+              <div class="app-item"><span class="app-heat">92</span><div class="t">Seawall &amp; Pleasure Pier</div><p class="m">Lunch through evening · Fri–Sun</p></div>
+              <div class="app-item"><span class="app-heat">88</span><div class="t">Downtown Strand &amp; Postoffice</div><p class="m">Lunch + event evenings · Thu–Sat</p></div>
+              <div class="app-item"><span class="app-heat">81</span><div class="t">UTMB Medical District</div><p class="m">Weekday lunch · Mon–Fri</p></div>
+              <div class="app-item"><span class="app-heat">78</span><div class="t">East Beach</div><p class="m">Midday through afternoon · Sat–Sun</p></div>
+              <div class="app-item"><span class="app-heat">74</span><div class="t">Moody Gardens &amp; Convention District</div><p class="m">Lunch + event evenings · Fri–Sun</p></div>
+              <div class="app-item"><span class="app-heat">70</span><div class="t">West End Brewing / Stewart Rd</div><p class="m">Evenings · Thu–Sat</p></div>
+              <div class="app-item"><span class="app-heat">66</span><div class="t">Texas A&amp;M Galveston</div><p class="m">Weekday lunch + dinner · Mon–Thu</p></div>
+              <p class="app-note">Heat scores are <strong>estimates from public signals</strong> — anchor draw, events, review volume — never measured foot traffic.</p>
+            </div>
+            <div class="app-screen" role="tabpanel" id="tour-screen-vault" aria-labelledby="tour-tab-vault" tabindex="0" hidden>
+              <div class="app-head">
+                <div class="app-truck">Creative Vault</div>
+                <div class="app-sub">Real P&amp;R creatives · made today</div>
+              </div>
+              <div class="app-vault">
+                <a href="https://bot.plunderandriffle.com/m/If28dMITjYsw/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/If28dMITjYsw/og-card.jpg" alt="Wicked Kitchen meme: “Friday, Dec. 4 — the group chat becomes air traffic control”" loading="lazy"/></a>
+                <a href="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/og-card.jpg" alt="Wicked Kitchen meme: “You were just passing by — now find Wicked Kitchen in Galveston today”" loading="lazy"/></a>
+                <a href="https://bot.plunderandriffle.com/m/siSlmEAu983f/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/siSlmEAu983f/og-card.jpg" alt="Wicked Kitchen meme: “Friday plans: find Wicked Kitchen in Galveston”" loading="lazy"/></a>
+                <a href="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/SIl58AkXPV_N/og-card.jpg" alt="Wicked Kitchen meme: “GPS says nearby. My stomach says closer”" loading="lazy"/></a>
+                <a href="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/og-card.jpg" alt="Wicked Kitchen meme: “Me refreshing Wicked Kitchen’s location”" loading="lazy"/></a>
+                <a href="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/" target="_blank" rel="noopener"><img src="https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/og-card.jpg" alt="Wicked Kitchen meme: “Wicked Kitchen is roaming Galveston”" loading="lazy"/></a>
+              </div>
+              <p class="app-note">Tap any creative for its full preview page — every creative the Factory makes comes back as a page like this, with post copy ready to approve.</p>
+            </div>
+          </div>
+        </div>
+        <p class="phone-caption">See the app — Wicked Kitchen’s real data, live from the Factory. A walkthrough of the app’s screens, not the app embedded.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Free demo -->
   <section class="site-width collection" id="demo" style="padding-top:0">
     <div class="section-head">
@@ -387,6 +580,36 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
     </div>
   </section>
 
+  <!-- Running costs -->
+  <section class="site-width collection" id="costs" style="padding-top:0">
+    <div class="section-head">
+      <div><div class="eyebrow">Running costs</div><h2>What it costs<br/>to run.</h2></div>
+      <p>The $99 buys the Factory itself, once. Running it has small ongoing costs, paid to the services directly — nothing is marked up by us.</p>
+    </div>
+    <ul class="cost-list">
+      <li>
+        <div><div class="cost-name">Plunder &amp; Riffle credits — the sauce</div><p class="cost-note">Every creative runs on P&amp;R credits: about 1 credit per creative action, and credits are a penny each. Members get 100 free credits a month. Muse can do most of the work — but the memes and creatives come from the P&amp;R engine. P&amp;R is the sauce.</p></div>
+        <div class="cost-amt">1¢<small>per credit</small></div>
+      </li>
+      <li>
+        <div><div class="cost-name">Muse — where the Factory runs</div><p class="cost-note">The Factory runs on Muse, including free Muse plans. And Super Muse is the free way to run your whole Muse setup.</p></div>
+        <div class="cost-amt">Free<small>plans work</small></div>
+      </li>
+      <li>
+        <div><div class="cost-name">Fish Audio — voice, only if you want it</div><p class="cost-note">Only if you add voice to commercials and videos. Pay as you go; a truck that never adds voice never pays it.</p></div>
+        <div class="cost-amt">Optional<small>pay as you go</small></div>
+      </li>
+      <li>
+        <div><div class="cost-name">Agent37 — an always-on home, optional</div><p class="cost-note">Only if you park your crew as always-on agents there. The Factory runs fine without it.</p></div>
+        <div class="cost-amt">Optional<small>only if you use it</small></div>
+      </li>
+      <li>
+        <div><div class="cost-name">Other API costs</div><p class="cost-note">The small stuff the crew calls along the way — research, lookups and the like. Roughly $10–20 a month for a typical truck. That’s an estimate, not a quote: your real number depends on how hard you run the crew.</p></div>
+        <div class="cost-amt">$10–20<small>per month · estimate</small></div>
+      </li>
+    </ul>
+  </section>
+
   <!-- FAQ -->
   <section class="site-width faq" id="questions">
     <h2>A few good questions.</h2>
@@ -415,6 +638,99 @@ footer{border-top:1px solid var(--border);padding:40px 0 10px}
 <script>
 (function(){
   "use strict";
+  /* ── Hero phone meme stream ───────────────────────────────────
+     Cycles real P&R creatives made for Wicked Kitchen today
+     (each page's own og-card image, verified live). Starts with
+     the Dec. 4 group-chat meme Dave picked. Fades every ~5s,
+     pauses on hover/tap, and a meme that fails to load is
+     skipped rather than shown broken. */
+  var FT_MEMES = [
+    "https://bot.plunderandriffle.com/m/If28dMITjYsw/",
+    "https://bot.plunderandriffle.com/m/pH9mnQ3d7MEO/",
+    "https://bot.plunderandriffle.com/m/siSlmEAu983f/",
+    "https://bot.plunderandriffle.com/m/SIl58AkXPV_N/",
+    "https://bot.plunderandriffle.com/m/rGJQAnNdSNEG/",
+    "https://bot.plunderandriffle.com/m/B2HGRkOSBivJ/"
+  ];
+  (function(){
+    var img = document.getElementById("ft-meme");
+    var blur = document.getElementById("ft-meme-blur");
+    var link = document.getElementById("ft-meme-link");
+    var phone = document.getElementById("ft-phone");
+    var dots = document.getElementById("ft-meme-dots");
+    if (!img || !phone) return;
+    var idx = 0, timer = null, paused = false;
+    function setDots(){
+      if (!dots) return;
+      for (var i = 0; i < dots.children.length; i++) {
+        dots.children[i].className = i === idx ? "on" : "";
+      }
+    }
+    function show(n, tries){
+      idx = ((n % FT_MEMES.length) + FT_MEMES.length) % FT_MEMES.length;
+      var src = FT_MEMES[idx] + "og-card.jpg";
+      var pre = new Image();
+      pre.onload = function(){
+        img.classList.remove("on");
+        setTimeout(function(){
+          img.src = src;
+          if (blur) blur.src = src;
+          if (link) link.setAttribute("href", FT_MEMES[idx]);
+          img.classList.add("on");
+          setDots();
+        }, 220);
+      };
+      pre.onerror = function(){
+        if ((tries || 0) < FT_MEMES.length) show(idx + 1, (tries || 0) + 1);
+      };
+      pre.src = src;
+    }
+    function tick(){ if (!paused) show(idx + 1); }
+    function start(){ if (!timer) timer = setInterval(tick, 5000); }
+    function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+    phone.addEventListener("mouseenter", function(){ paused = true; });
+    phone.addEventListener("mouseleave", function(){ paused = false; });
+    phone.addEventListener("click", function(){ paused = !paused; });
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) stop(); else start();
+    });
+    /* the phone keeps real time, like a home screen should */
+    function clock(){
+      var now = new Date();
+      var h = now.getHours() % 12; if (h === 0) h = 12;
+      var m = now.getMinutes(); if (m < 10) m = "0" + m;
+      var t = h + ":" + m;
+      var days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+      var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      var d = days[now.getDay()] + ", " + months[now.getMonth()] + " " + now.getDate();
+      var a = document.getElementById("ft-phone-time");
+      var b = document.getElementById("ft-phone-clock");
+      var c = document.getElementById("ft-phone-date");
+      if (a) a.textContent = t;
+      if (b) b.textContent = t;
+      if (c) c.textContent = d;
+    }
+    clock(); setInterval(clock, 20000);
+    start();
+  })();
+
+  /* ── See-the-app walkthrough tabs ───────────────────────────── */
+  (function(){
+    var tabs = document.querySelectorAll(".tour-tab");
+    if (!tabs.length) return;
+    function select(tab){
+      for (var i = 0; i < tabs.length; i++) {
+        var on = tabs[i] === tab;
+        tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+        var panel = document.getElementById("tour-screen-" + tabs[i].getAttribute("data-tour"));
+        if (panel) { panel.hidden = !on; if (on) panel.scrollTop = 0; }
+      }
+    }
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function(){ select(this); });
+    }
+  })();
+
   /* ── Checkout wiring ──────────────────────────────────────────
      FOOD_TRUCK_FACTORY_CHECKOUT_URL is the full Factory's Whop
      checkout link (mirrors FOOD_TRUCK_FACTORY_CHECKOUT_URL in
