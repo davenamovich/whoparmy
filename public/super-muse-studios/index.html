@@ -35,10 +35,10 @@ a{color:var(--teal)}
 .hero h1 .cape{color:#7D9BFF}
 .hero .tag{font-size:clamp(18px,3vw,24px);font-weight:600;margin:20px 0 8px;max-width:34ch}
 .hero .sub{color:#B9C2CB;max-width:62ch;margin:0 0 28px}
-.hero-video{border:1px solid var(--border-dark);border-radius:10px;overflow:hidden;background:#000;box-shadow:var(--shadow-soft)}
-.hero-video video{display:block;width:100%;aspect-ratio:3/2;background:#000}
+.hero-video{border:1px solid var(--border-dark);border-radius:16px;overflow:hidden;background:#000;box-shadow:var(--shadow-soft)}
+.hero-video video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#000}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{display:inline-block;border-radius:8px;padding:13px 22px;font-weight:600;text-decoration:none;font-size:16px;border:1px solid transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:0 26px;height:42px;font-weight:600;text-decoration:none;font-size:14.5px;border:1px solid transparent;white-space:nowrap}
 .btn-amber{background:var(--amber);color:var(--ink)}
 .btn-amber:hover{background:#d1922c}
 .btn-ghost{background:transparent;color:var(--paper);border-color:var(--border-dark)}
@@ -50,7 +50,7 @@ a{color:var(--teal)}
 /* ---------- engine strip ---------- */
 .strip{background:var(--surface);border-bottom:1px solid var(--border);padding:28px 0}
 .strip-grid{display:flex;align-items:stretch;gap:12px}
-.strip-cell{flex:1;border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--paper)}
+.strip-cell{flex:1;border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--paper)}
 .strip-cell h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .strip-cell p{margin:0;color:var(--steel);font-size:14px}
 .strip-cell.engine{background:var(--ink);border-color:var(--ink);color:var(--paper);text-align:center}
@@ -59,15 +59,15 @@ a{color:var(--teal)}
 .strip-arrow{align-self:center;font-size:22px;color:var(--steel);flex:none}
 
 /* ---------- sections ---------- */
-section{padding:64px 0}
+section{padding:84px 0}
 section.dark{background:var(--ink);color:var(--paper)}
 section h2{font-size:clamp(30px,5vw,44px);font-weight:800;margin-bottom:12px}
 section .lede{color:var(--steel);max-width:65ch;margin:0 0 36px;font-size:18px}
 section.dark .lede{color:#B9C2CB}
 
 /* ---------- funnel ---------- */
-.funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.fstep{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.funnel{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.fstep{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--surface)}
 .fstep.hot{border:2px solid var(--amber)}
 .fstep .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:14px}
 .fstep h3{font-size:18px;margin:8px 0}
@@ -77,16 +77,16 @@ section.dark .lede{color:#B9C2CB}
 
 /* ---------- stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
-.stat{border:1px solid var(--border-dark);border-radius:10px;padding:20px;background:var(--surface-dark)}
+.stat{border:1px solid var(--border-dark);border-radius:16px;padding:24px;background:var(--surface-dark)}
 .stat .n{font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:500;color:var(--paper);display:block}
 .stat .l{color:#B9C2CB;font-size:14px}
 .stats-note{color:#8B96A1;font-size:14px;margin:20px 0 0;max-width:70ch}
 
 /* ---------- episode shelf ---------- */
-.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.ep{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.ep video{display:block;width:100%;aspect-ratio:3/2;background:#000}
-.ep-body{padding:18px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.ep{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-soft)}
+.ep video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#000}
+.ep-body{padding:24px}
 .ep .kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--steel);letter-spacing:.04em}
 .ep h3{font-size:20px;font-weight:700;margin:6px 0 8px}
 .ep p{margin:0;color:var(--steel);font-size:14px}
@@ -94,12 +94,12 @@ section.dark .lede{color:#B9C2CB}
 .badge-live{background:#E5F2EA;color:#256B43}
 .badge-soon{background:#FBF0DA;color:#8a5f14}
 .ep.scripted{background:var(--paper)}
-.ep.scripted .ep-art{aspect-ratio:3/2;background:var(--surface-dark);color:#8B96A1;display:grid;place-items:center;text-align:center;padding:20px}
+.ep.scripted .ep-art{aspect-ratio:4/3;background:var(--surface-dark);color:#8B96A1;display:grid;place-items:center;text-align:center;padding:20px}
 .ep.scripted .ep-art .big{font-family:"Archivo",sans-serif;font-weight:800;font-size:22px;color:var(--paper);display:block;margin-bottom:6px}
 
 /* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;counter-reset:step}
-.step{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.step{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--surface)}
 .step .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:14px}
 .step h3{font-size:18px;margin:8px 0}
 .step p{margin:0;color:var(--steel);font-size:14px}
@@ -114,7 +114,7 @@ section.dark .lede{color:#B9C2CB}
 .rep-note{color:#8B96A1;font-size:14px;margin-top:16px;max-width:65ch}
 
 /* ---------- CTA ---------- */
-.cta-card{background:var(--surface);border:2px solid var(--amber);border-radius:10px;padding:36px;text-align:center;box-shadow:var(--shadow-soft)}
+.cta-card{background:var(--surface);border:2px solid var(--amber);border-radius:16px;padding:36px;text-align:center;box-shadow:var(--shadow-soft)}
 .cta-card h2{font-size:clamp(28px,4.5vw,40px)}
 .cta-card .q{font-size:clamp(20px,3vw,26px);font-weight:600;margin:14px 0 6px}
 .cta-card p{color:var(--steel);max-width:58ch;margin:0 auto 24px}
@@ -122,7 +122,7 @@ section.dark .lede{color:#B9C2CB}
 
 /* ---------- ladder / bridge ---------- */
 .ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.rung{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--surface)}
+.rung{border:1px solid var(--border);border-radius:16px;padding:24px;background:var(--surface)}
 .rung h3{font-size:18px;margin-bottom:8px}
 .rung p{margin:0;color:var(--steel);font-size:14px}
 

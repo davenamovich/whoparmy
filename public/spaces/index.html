@@ -49,7 +49,7 @@ a{-webkit-tap-highlight-color:transparent}
 .hero-copy{opacity:.87;max-width:46ch;margin-top:24px;font-size:15.5px;line-height:1.75}
 .hero-actions{display:flex;align-items:center;gap:22px;margin-top:30px;flex-wrap:wrap}
 .hero-meta{font-size:13px;opacity:.85}
-.section{padding:72px 0 0}
+.section{padding:84px 0 0}
 .section-head{margin-bottom:28px}
 .section-head .eyebrow{color:var(--green)}
 .section-head h2{font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:16px}
@@ -64,19 +64,27 @@ a{-webkit-tap-highlight-color:transparent}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
 .filters button{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:9px 18px;font-size:.92rem;font-family:var(--font-sans);cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--green);color:#fdfdfb;border-color:var(--green);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.grid{grid-template-columns:1fr}}
 .cell{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:var(--shadow)}
-.cell img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--border)}
-.cell-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:7px;flex:1}
-.cell-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.cell h3{font-family:var(--font-display);font-size:25px;font-weight:600;color:var(--green);line-height:1.08}
-.cell p{color:var(--muted);font-size:13.5px;line-height:1.6}
-.chip{flex:0 0 auto;background:var(--accent);color:var(--green);font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:6px 11px;border-radius:999px;white-space:nowrap}
-.chip.free{background:var(--green);color:#fdfdfb}
+.cell img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block}
+.cell-body{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1}
+.cell .eyebrow{color:var(--green)}
+.offer-line{font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1.25;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--border);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.free{background:var(--green);color:#fdfdfb;border-color:var(--green)}
 .chip.soon{background:#efe9db;color:var(--muted)}
-.cell .go{margin-top:auto;padding-top:8px;font-size:13.5px;font-weight:600;color:var(--green)}
+.details{border-top:1px solid var(--border);padding-top:18px;display:grid;gap:18px}
+.detail-label{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;color:var(--green);margin-bottom:10px}
+.numsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.numsteps li{display:flex;gap:10px;align-items:baseline;font-size:13.5px;line-height:1.6}
+.numsteps .n{flex:0 0 auto;width:20px;height:20px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transform:translateY(3px)}
+.details p{font-size:13.5px;line-height:1.75;color:var(--muted)}
+.details p strong{color:var(--ink)}
+.cell .cta{width:100%;height:46px;font-size:14.5px;margin-top:auto}
+@media(max-width:520px){.cell .cta{white-space:normal;height:auto;min-height:48px;padding:14px 20px;text-align:center}}
 .bands{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .bands.one{grid-template-columns:1fr}
 @media(max-width:820px){.bands{grid-template-columns:1fr}}
@@ -146,63 +154,283 @@ footer a{color:var(--green);font-weight:600;text-decoration:none}
     <div class="grid" id="cardGrid">
       <a class="cell" data-cat="day0" href="/thankyouengine">
         <img src="/previews/thankyouengine.jpg" alt="Preview of the Thank You Engine page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Thank You Engine</h3><span class="chip free">Free</span></div>
-        <p>Real thank-you cards to your own customers — you approve every one.</p><span class="go">$10 tries it →</span></div>
+        <div class="cell-body">
+          <div class="eyebrow">01 · Thank You Engine</div>
+          <h3 class="offer-line">Real thank-you cards to your own customers — you approve every one.</h3>
+          <div class="chips"><span class="chip free">Free</span><span class="chip">$10 tries it</span><span class="chip">Printed &amp; mailed for you</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Name + occasion</span></li>
+                <li><span class="n">2</span><span>Your Muse drafts the card</span></li>
+                <li><span class="n">3</span><span>You approve it</span></li>
+                <li><span class="n">4</span><span>Printed &amp; mailed for you</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Send — FREE.</strong> $10 tries it. Printing and mailing run on your own mail account.</p>
+            </div>
+          </div>
+          <span class="btn cta">See the Thank You Engine →</span>
+        </div>
       </a>
       <a class="cell" data-cat="day0" href="/build">
         <img src="/previews/card-super-muse.jpg" alt="Preview of the Super Muse storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Super Muse</h3><span class="chip free">Free</span></div>
-        <p>Your Muse, upgraded — the free shell every Space plugs into.</p><span class="go">Enter →</span></div>
+        <div class="cell-body">
+          <div class="eyebrow">02 · Super Muse</div>
+          <h3 class="offer-line">Your Muse, upgraded — the free shell every Space plugs into.</h3>
+          <div class="chips"><span class="chip free">Free</span><span class="chip">The shell</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Get your bridge code</span></li>
+                <li><span class="n">2</span><span>Your Muse connects once</span></li>
+                <li><span class="n">3</span><span>Spaces plug into your shell</span></li>
+                <li><span class="n">4</span><span>Your Joe offers them in chat</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Free.</strong> Super Muse is the shell — Spaces and engine credits are separate.</p>
+            </div>
+          </div>
+          <span class="btn cta">Enter Super Muse →</span>
+        </div>
       </a>
       <div class="cell" data-cat="day0">
         <img src="/previews/mission-control.jpg" alt="Preview of the Mission Control 2 kit page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Mission Control 2</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Your agent army, approvals and unlocks — one panel in your Muse.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">03 · Mission Control 2</div>
+          <h3 class="offer-line">Your agent army, approvals and unlocks — one panel in your Muse.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Get your bridge code</span></li>
+                <li><span class="n">2</span><span>Save your keys</span></li>
+                <li><span class="n">3</span><span>The panel lands in your Muse</span></li>
+                <li><span class="n">4</span><span>Approvals and unlocks in one place</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="paid">
         <img src="/previews/studios.jpg" alt="Preview of the Super Muse Studios kit page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Super Muse Studios</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Watch the series — your first personalized commercial is free.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">04 · Super Muse Studios</div>
+          <h3 class="offer-line">Watch the series — your first personalized commercial is free.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Watch the series</span></li>
+                <li><span class="n">2</span><span>Your first personalized commercial is free</span></li>
+                <li><span class="n">3</span><span>Pick your Space and language</span></li>
+                <li><span class="n">4</span><span>The film lands on a page you can share</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="paid">
         <img src="/previews/card-seo-audit-stage.jpg" alt="Preview of the SEO Audit Stage storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>SEO Audit Stage</h3><span class="chip soon">Coming Soon</span></div>
-        <p>One input — a full audit, findings staged, fix prompt included.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">05 · SEO Audit Stage</div>
+          <h3 class="offer-line">One input — a full audit, findings staged, fix prompt included.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>One input — a business name + city, or a URL</span></li>
+                <li><span class="n">2</span><span>The audit runs</span></li>
+                <li><span class="n">3</span><span>Findings staged for you</span></li>
+                <li><span class="n">4</span><span>Fix prompt included</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="paid">
         <img src="/previews/card-google-review-engine.jpg" alt="Preview of the Google Review Engine storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Google Review Engine</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Past customers become fresh Google reviews — you approve every send.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">06 · Google Review Engine</div>
+          <h3 class="offer-line">Past customers become fresh Google reviews — you approve every send.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Name your business</span></li>
+                <li><span class="n">2</span><span>Your Muse drafts the ask</span></li>
+                <li><span class="n">3</span><span>You approve every send</span></li>
+                <li><span class="n">4</span><span>Fresh reviews land on Google</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="paid">
         <img src="/previews/card-live-chat-pack.jpg" alt="Preview of the Live Chat Pack storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Live Chat Pack</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Your Muse answers customers on your site, from your real FAQs.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">07 · Live Chat Pack</div>
+          <h3 class="offer-line">Your Muse answers customers on your site, from your real FAQs.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Your Muse learns your real FAQs</span></li>
+                <li><span class="n">2</span><span>Chat goes on your site</span></li>
+                <li><span class="n">3</span><span>It answers from your FAQs</span></li>
+                <li><span class="n">4</span><span>Unanswered questions land in your Mission Control</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="paid">
         <img src="/previews/gitsearch.jpg" alt="Preview of the Git Search page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Git Search</h3><span class="chip soon">Coming Soon</span></div>
-        <p>GitHub's new repos, measured and judged every morning.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">08 · Git Search</div>
+          <h3 class="offer-line">GitHub's new repos, measured and judged every morning.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">$19 when it opens</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>New repos pulled every morning</span></li>
+                <li><span class="n">2</span><span>Measured and judged</span></li>
+                <li><span class="n">3</span><span>The best land in your list</span></li>
+                <li><span class="n">4</span><span>Your Muse explains the picks</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> It opens when its kit is cleared for a new Muse.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <a class="cell" data-cat="paid" href="/kits/">
         <img src="/previews/card-find-leads.jpg" alt="Preview of the Find Leads storefront card" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Find Leads</h3><span class="chip">$19 · needs P&amp;R key</span></div>
-        <p>The Grow side of Thank You Engine: 50 new customers found for you.</p><span class="go">See it in the store →</span></div>
+        <div class="cell-body">
+          <div class="eyebrow">09 · Find Leads</div>
+          <h3 class="offer-line">The Grow side of Thank You Engine: 50 new customers found for you.</h3>
+          <div class="chips"><span class="chip">$19 · needs P&amp;R key</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Name the niche + city</span></li>
+                <li><span class="n">2</span><span>Your Muse finds 50 leads</span></li>
+                <li><span class="n">3</span><span>Email addresses included</span></li>
+                <li><span class="n">4</span><span>Outreach is yours — your Muse works the list, you approve</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>$19 one-time + a P&amp;R bridge record — both, or it stays locked.</strong> The Month Pass does not cover Find Leads. It finds leads only — never contacts them.</p>
+            </div>
+          </div>
+          <span class="btn cta">See it in the store →</span>
+        </div>
       </a>
       <a class="cell" data-cat="realtor" href="/realtors">
         <img src="/previews/realtors.jpg" alt="Preview of the For Realtors page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>For Realtors</h3><span class="chip">Frames $49–$119</span></div>
-        <p>One closing gift, three engines — portrait, thank-yous, quotes.</p><span class="go">See the trifecta →</span></div>
+        <div class="cell-body">
+          <div class="eyebrow">10 · For Realtors</div>
+          <h3 class="offer-line">One closing gift, three engines — portrait, thank-yous, quotes.</h3>
+          <div class="chips"><span class="chip">Frames $49–$119</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Paste the listing</span></li>
+                <li><span class="n">2</span><span>Pick the style</span></li>
+                <li><span class="n">3</span><span>Approve the portrait</span></li>
+                <li><span class="n">4</span><span>Thank-yous + quotes ride along</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Frames $49–$119.</strong> The full Trifecta with white-glove setup is $999 on the realtors page.</p>
+            </div>
+          </div>
+          <span class="btn cta">See the trifecta →</span>
+        </div>
       </a>
       <div class="cell" data-cat="realtor">
         <img src="/previews/closinggift.jpg" alt="Preview of the Closing Frame page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Closing Frame</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Their new home as a framed portrait — from the listing photos.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">11 · Closing Frame</div>
+          <h3 class="offer-line">Their new home as a framed portrait — from the listing photos.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">Frames from $49</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Paste the listing link</span></li>
+                <li><span class="n">2</span><span>Pick the style</span></li>
+                <li><span class="n">3</span><span>Approve the painting</span></li>
+                <li><span class="n">4</span><span>Framed &amp; shipped</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Not on sale yet.</strong> Frames from $49 when it opens.</p>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="cell" data-cat="day0 realtor">
         <img src="/previews/vendorquotesaver.jpg" alt="Preview of the Homeowner Quotes page" loading="lazy">
-        <div class="cell-body"><div class="cell-top"><h3>Homeowner Quotes</h3><span class="chip soon">Coming Soon</span></div>
-        <p>Their first projects, quoted — pros found, quotes side by side.</p></div>
+        <div class="cell-body">
+          <div class="eyebrow">12 · Homeowner Quotes</div>
+          <h3 class="offer-line">Their first projects, quoted — pros found, quotes side by side.</h3>
+          <div class="chips"><span class="chip soon">Coming Soon</span><span class="chip">Free to ask</span></div>
+          <div class="details">
+            <div>
+              <p class="detail-label">How it works</p>
+              <ol class="numsteps">
+                <li><span class="n">1</span><span>Buyer's name + the home</span></li>
+                <li><span class="n">2</span><span>Your Muse finds local pros</span></li>
+                <li><span class="n">3</span><span>Outreach goes only on approval</span></li>
+                <li><span class="n">4</span><span>Quotes come back side by side</span></li>
+              </ol>
+            </div>
+            <div>
+              <p class="detail-label">What it costs</p>
+              <p><strong>Free to ask.</strong> Included free for the buyer with the frame — no price is ever shown to the homeowner.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
