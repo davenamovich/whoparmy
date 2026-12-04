@@ -644,3 +644,61 @@ CREATE INDEX "ClosingFrameCreation_userId_idx" ON "ClosingFrameCreation"("userId
 
 -- CreateIndex
 CREATE INDEX "ClosingFrameCreation_email_idx" ON "ClosingFrameCreation"("email");
+
+-- CreateTable
+CREATE TABLE "ClaimRedemption" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "nonce" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "amount" INTEGER NOT NULL,
+    "source" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CreateTable
+CREATE TABLE "BtcgameSession" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "assignment" TEXT NOT NULL,
+    "commitmentHash" TEXT NOT NULL,
+    "state" TEXT NOT NULL DEFAULT 'playing',
+    "picks" TEXT NOT NULL DEFAULT '[]',
+    "bankedTokens" INTEGER NOT NULL DEFAULT 0,
+    "perks" TEXT NOT NULL DEFAULT '[]',
+    "pendingOffer" INTEGER,
+    "offers" TEXT NOT NULL DEFAULT '[]',
+    "finalTokens" INTEGER,
+    "gensAwarded" INTEGER NOT NULL DEFAULT 0,
+    "claimNonce" TEXT,
+    "claimToken" TEXT,
+    "version" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "finishedAt" DATETIME
+);
+
+-- CreateTable
+CREATE TABLE "BtcgameEvent" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "sessionId" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "payload" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "BtcgameEvent_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "BtcgameSession" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClaimRedemption_nonce_key" ON "ClaimRedemption"("nonce");
+
+-- CreateIndex
+CREATE INDEX "ClaimRedemption_userId_idx" ON "ClaimRedemption"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "BtcgameSession_claimNonce_key" ON "BtcgameSession"("claimNonce");
+
+-- CreateIndex
+CREATE INDEX "BtcgameSession_createdAt_idx" ON "BtcgameSession"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "BtcgameEvent_sessionId_idx" ON "BtcgameEvent"("sessionId");
+
+-- CreateIndex
+CREATE INDEX "BtcgameEvent_type_idx" ON "BtcgameEvent"("type");
