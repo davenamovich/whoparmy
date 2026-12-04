@@ -158,6 +158,20 @@ const PUBLIC_API_PREFIXES = [
   "/api/food-truck/handoff/claim",
   "/api/food-truck/handoff/complete",
   "/api/food-truck/handoff/fail",
+  // Food Truck LIVE demo (2026-12-04): /api/food-truck/live/* is
+  // the logged-out live demo on /foodtruck — "just let users in."
+  // POST /live/session mints the demo session (the loaded demo
+  // credentials, shown once); /live/status and /live/meme key on
+  // that per-session token alone (checked inside the handlers; no
+  // token, 404 — an expired session reads exactly like a bogus
+  // one) and the meme lane's 4-per-session limit is enforced
+  // server-side at queue time. /live/handoff/claim + /complete +
+  // /fail are the executor's doors into the live meme queue —
+  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
+  // timingSafeEqual), same class as the form-demo handoff above.
+  // Without the secret they serve nothing. No member data exists
+  // anywhere under this prefix — only the house demo truck's rows.
+  "/api/food-truck/live",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
