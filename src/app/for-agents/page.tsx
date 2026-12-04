@@ -171,7 +171,7 @@ export default function ForAgentsPage() {
               Member kits: the Mission Control 2 kit is public at
               github.com/plunderandriffle/mission-control-2-kit. Every paid Space&apos;s
               $19 fee includes its replication kit, delivered through the{" "}
-              <Link href="/kits">kit pages</Link> after checkout.
+              <Link href="/spaces">Spaces storefront</Link> after checkout.
             </p>
           </section>
 

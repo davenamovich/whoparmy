@@ -134,7 +134,7 @@ export function dashboardSpaceRows(
         slug: entry.slug,
         name: entry.name,
         pitch: entry.pitch,
-        href: entry.detailHref ?? entry.getHref ?? "/kits",
+        href: entry.detailHref ?? entry.getHref ?? "/spaces",
         stateLabel: spaceStateLabel(entry, access?.[entry.slug]),
       },
     ];

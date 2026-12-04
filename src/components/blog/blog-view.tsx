@@ -53,7 +53,7 @@ export function BlogFooter() {
           <ul>
             <li><Link href="/blog">Blog</Link></li>
             <li><Link href="/for-agents">For Agents</Link></li>
-            <li><Link href="/kits">Spaces</Link></li>
+            <li><Link href="/spaces">Spaces</Link></li>
             <li><Link href="/offers">Offers</Link></li>
             <li><Link href="/bridge-code">Connect your Muse</Link></li>
             <li><Link href="/">Plunder &amp; Riffle home</Link></li>

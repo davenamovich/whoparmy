@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  async redirects() {
+    return [
+      // /kits page retired (Dave, 2026-12-04): the index redirects to the
+      // /spaces storefront. Exact source only — /kits/<slug> kit detail
+      // pages stay alive for existing holders.
+      { source: "/kits", destination: "/spaces", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
       { source: "/play", destination: "/play/index.html" },

@@ -230,7 +230,7 @@ test("spaces: rows are the full catalog in storefront order, with catalog names,
   assert.equal(bySlug["super-muse-studios"].href, "/kits/super-muse-studios/");
   assert.equal(bySlug["git-search"].href, "/kits/git-search/");
   assert.equal(bySlug["call-desk"].href, "/calldesk/");
-  assert.equal(bySlug["thank-you-engine"].href, "/kits");
+  assert.equal(bySlug["thank-you-engine"].href, "/spaces");
 });
 
 test("spaces: state labels — free shelf Free, invited Included, purchased Owned, the rest the $19 price", async () => {
