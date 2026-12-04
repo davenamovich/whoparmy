@@ -333,23 +333,27 @@
   .grid {
     grid-template-columns: 1fr;
   }
-  /* 320px nav: logo + Log in + Start free must fit one row —
-     gate catch 2026-12-03 (320 shot showed horizontal overflow). */
-  .bar {
-    gap: 10px;
+  /* 320px nav: wordmark + Log in + Start free — gate catch
+     2026-12-03 (320 shot showed horizontal overflow; the bar wraps
+     instead of spilling, buttons trim down). */
+  .siteNav {
+    gap: 8px 10px;
     padding-top: 12px;
     padding-bottom: 12px;
+    flex-wrap: wrap;
+    min-height: 0;
   }
-  .logo {
-    font-size: 19px;
+  .wordmark {
+    font-size: 21px;
   }
-  .nav {
+  .navLinks {
     gap: 8px;
+    margin-left: auto;
   }
   .btn,
   .btnGhost {
     height: 38px;
-    padding: 0 14px;
+    padding: 0 13px;
     font-size: 13px;
   }
 }
