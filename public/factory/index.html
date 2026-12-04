@@ -102,9 +102,9 @@ a{-webkit-tap-highlight-color:transparent}
 .pkg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start;margin-top:8px}
 @media(max-width:900px){.pkg-grid{grid-template-columns:minmax(0,1fr)}}
 .fact-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.fact-list li{display:flex;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px}
+.fact-list li{display:flex;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;flex-wrap:wrap}
 .fact-list .f-name{font-weight:600}
-.fact-list .f-val{color:var(--muted);text-align:right}
+.fact-list .f-val{color:var(--muted);text-align:right;min-width:0;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:var(--accent);color:var(--green);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .tag.warn{background:#f3ead2;color:var(--gold-deep)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
