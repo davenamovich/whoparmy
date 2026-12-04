@@ -164,21 +164,21 @@ export default function HomePage() {
       <main>
         {/* ——— Hero: the win is a job finished ——— */}
         <section aria-labelledby="hero-heading" className="bg-[var(--de-ink)] text-[var(--de-ink-on-dark)]">
-          <div className="mx-auto w-full max-w-[1180px] px-5 pt-14 pb-16 md:pt-20 md:pb-20">
+          <div className="mx-auto w-full max-w-[1180px] px-5 pt-10 pb-14 md:pt-14 md:pb-16">
             <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--de-steel-on-dark)] uppercase">
               Day 0 · the win is a job finished
             </p>
-            <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.25fr_1fr]">
+            <div className="mt-5 grid items-start gap-10 lg:grid-cols-[1.25fr_1fr]">
               <div>
-                <h1 id="hero-heading" className="font-display text-[40px] leading-[1.02] font-extrabold tracking-tight md:text-[64px]">
-                  You don&apos;t finish onboarding. You finish <span className="text-primary">a job</span>.
+                <h1 id="hero-heading" className="font-display text-[34px] leading-[1.05] font-extrabold tracking-tight md:text-[52px]">
+                  You don&apos;t finish onboarding.<br className="hidden sm:block" /> You finish{" "}
+                  <span className="text-primary">a job.</span>
                 </h1>
                 <p className="mt-5 max-w-[56ch] text-lg text-[var(--de-steel-on-dark)]">
-                  Sign in tonight and <strong className="text-[var(--de-ink-on-dark)]">a real job gets finished</strong> — the work
-                  you keep meaning to do: the thank-yous unsent, the reminders unwritten, the quotes unchased. Not a
-                  course. Not a setup wizard. A stack of finished work on the table before you go to bed.
+                  Sign in tonight and <strong className="text-[var(--de-ink-on-dark)]">a real job gets finished</strong> —
+                  the thank-yous unsent, the reminders unwritten, the quotes unchased. Not a course. Not a setup wizard.
                 </p>
-                <div className="mt-8">
+                <div className="mt-6">
                   <StartButton />
                 </div>
                 <p className="mt-4 font-mono text-xs font-medium tracking-[0.14em] text-[var(--de-steel-on-dark)] uppercase">
