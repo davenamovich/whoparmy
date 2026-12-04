@@ -15,8 +15,11 @@ export const runtime = "nodejs";
  * x-vendor-quote-handoff), the same internal-route pattern as the
  * Support Desk. The executor reads the secret from this service's
  * own Railway environment — it is never in a row, a chat, or a file.
- * The response carries ONLY what createRequest needs: no homeowner
- * contact fields leave this endpoint.
+ * The response also carries the row's homeownerName + phone (Dave's
+ * approval, 2026-12-03) so the drain's step 4A can queue a speed-to-
+ * lead welcome call; phone is null when the row has none. Those two
+ * fields leave this endpoint ONLY on this secret-gated response —
+ * they are never written to the Space request.
  */
 
 function authorized(req: NextRequest): boolean {

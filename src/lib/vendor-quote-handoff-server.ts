@@ -11,6 +11,10 @@ import { buildCreateRequestInput, MAX_HANDOFF_ATTEMPTS } from "@/lib/vendor-quot
  *   claimNextVendorQuoteHandoff() — atomically claims the oldest
  *     claimable received row (attempts +1, handoffStatus "claimed")
  *     and returns it with the createRequest input already mapped.
+ *     The claim also carries the row's homeownerName + phone (Dave's
+ *     approval, 2026-12-03): the drain's step 4A queues a speed-to-
+ *     lead welcome call from them. They travel ONLY on this secret-
+ *     gated claim response — the Space request never sees them.
  *     A row with spaceRequestId set is never claimable again — one
  *     row → at most one Space request, ever. A row left "claimed" by
  *     a dead run is claimable again (the drain runs serially; a
@@ -35,6 +39,8 @@ export interface ClaimedHandoff {
   attempts: number;
   need: string;
   location: string;
+  homeownerName: string;
+  phone: string | null;
 }
 
 export async function claimNextVendorQuoteHandoff(): Promise<ClaimedHandoff | null> {
@@ -47,7 +53,7 @@ export async function claimNextVendorQuoteHandoff(): Promise<ClaimedHandoff | nu
         OR: CLAIMABLE_STATUSES.map((s) => ({ handoffStatus: s })),
       },
       orderBy: { createdAt: "asc" },
-      select: { id: true, city: true, category: true, description: true, handoffAttempts: true },
+      select: { id: true, city: true, category: true, description: true, handoffAttempts: true, homeownerName: true, phone: true },
     });
     if (!candidate) return null;
 
@@ -60,7 +66,14 @@ export async function claimNextVendorQuoteHandoff(): Promise<ClaimedHandoff | nu
     if (flipped.count !== 1) continue; // raced — rescan for the next row
 
     const input = buildCreateRequestInput(candidate);
-    return { rowId: candidate.id, attempts: candidate.handoffAttempts + 1, need: input.need, location: input.location };
+    return {
+      rowId: candidate.id,
+      attempts: candidate.handoffAttempts + 1,
+      need: input.need,
+      location: input.location,
+      homeownerName: candidate.homeownerName,
+      phone: candidate.phone ?? null,
+    };
   }
   return null;
 }
