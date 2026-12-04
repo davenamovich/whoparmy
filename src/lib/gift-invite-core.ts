@@ -133,6 +133,42 @@ export function validateDestinationPath(
   return { ok: true, value: `${url.pathname}${url.search}` || "/" };
 }
 
+/**
+ * Personalized-video validation (Dave, 2026-12-03): a Demo Creator
+ * film made for THIS invite's recipient plays on the invite page
+ * itself. The film must be an https MP4 hosted on our own site
+ * (plunderandriffle.com, apex or www) or on a here.now temp page (the
+ * house video-delivery route) — anything else (http, a foreign host,
+ * a non-MP4 path, junk) is rejected, so an invite can never be pointed
+ * at someone else's media.
+ */
+export function validatePersonalVideoUrl(
+  raw: unknown,
+): { ok: true; value: string } | { ok: false; error: string } {
+  if (typeof raw !== "string" || !raw.trim()) {
+    return { ok: false, error: "Video URL is required." };
+  }
+  const value = raw.trim();
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, error: "Video URL must be a valid https URL." };
+  }
+  if (url.protocol !== "https:") {
+    return { ok: false, error: "Video URL must be https." };
+  }
+  const host = url.hostname.toLowerCase();
+  const ownHost = host === "www.plunderandriffle.com" || host === "plunderandriffle.com";
+  if (!ownHost && !host.endsWith(".here.now")) {
+    return { ok: false, error: "Video must be hosted on plunderandriffle.com or a here.now temp page." };
+  }
+  if (!url.pathname.toLowerCase().endsWith(".mp4")) {
+    return { ok: false, error: "Video URL must point to an .mp4 file." };
+  }
+  return { ok: true, value };
+}
+
 /** A plausible Space slug: lowercase letters/numbers joined by hyphens. */
 const SPACE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -314,6 +350,11 @@ export interface GiftInviteRow {
   /** Destination P&R page (Dave, 2026-12-03 00:35). Optional on the
    *  row shape for the same reason as spaceSlug. */
   destinationPath?: string | null;
+  /** The recipient's personalized Demo Creator film (Dave,
+   *  2026-12-03), set via the bridge attach tool. Optional on the row
+   *  shape for the same reason as spaceSlug; null = the /gift page
+   *  uses the Space catalog film. */
+  personalVideoUrl?: string | null;
   createdById: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -340,6 +381,7 @@ export function serializeGiftInvite(row: GiftInviteRow) {
     acceptedAt: row.acceptedAt ? row.acceptedAt.toISOString() : null,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     destinationPath: row.destinationPath ?? null,
+    personalVideoUrl: row.personalVideoUrl ?? null,
     createdById: row.createdById,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -397,6 +439,16 @@ export function isOfferableSpaceSlug(slug: string): boolean {
 export const INVITE_READY_SPACES = ["thank-you-engine", "super-muse-studios"] as const;
 export type InviteReadySpace = (typeof INVITE_READY_SPACES)[number];
 
+/**
+ * Invite-ready v2 gate (Dave, 2026-12-03): on top of the allowlist
+ * above, a Space's catalog record carries its approved invite film
+ * (explainer + Joe bridge, one Sitdown-presentation file) as
+ * `inviteVideoUrl` — Thank You Engine carries it and its /gift page
+ * renders the film as the hero. Super Muse Studios remains on the
+ * allowlist with no film on its record yet, so its invite pages
+ * render complete without a hero video until its film is catalogued.
+ */
+
 export function isInviteReadySpace(slug: string): boolean {
   return (INVITE_READY_SPACES as readonly string[]).includes(slug);
 }
@@ -412,6 +464,13 @@ export interface GiftSpaceView {
   pitch: string | null;
   /** True when the slug came from the catalog. */
   catalogued: boolean;
+  /** The catalog record's approved invite film (invite-ready v2
+   *  gate), when it carries one — the /gift page's hero video. */
+  inviteVideoUrl: string | null;
+  /** The catalog record's webinar film, when it carries one — the
+   *  /gift page's "Watch the webinar" row + "Learn more" button
+   *  (Dave, 2026-12-03 17:21 ET). Thank You Engine only today. */
+  webinarUrl: string | null;
 }
 
 /**
@@ -427,9 +486,9 @@ export function resolveGiftSpace(slug: string | null | undefined): GiftSpaceView
   const effective = slug?.trim() ? slug.trim() : DEFAULT_GIFT_SPACE_SLUG;
   const entry = SPACE_CATALOG[effective];
   if (entry) {
-    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true };
+    return { slug: effective, name: entry.name, outcome: spaceOutcome(effective), pitch: entry.pitch, catalogued: true, inviteVideoUrl: entry.inviteVideoUrl ?? null, webinarUrl: entry.webinarUrl ?? null };
   }
-  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false };
+  return { slug: effective, name: spaceDisplayName(effective), outcome: spaceOutcome(effective), pitch: null, catalogued: false, inviteVideoUrl: null, webinarUrl: null };
 }
 
 /** Human display name for a Space slug: super-muse-studios → Super Muse Studios. */
@@ -532,22 +591,27 @@ export type GiftAcceptPlan =
   | { ok: true; nextStatus: GiftInviteStatus | null; stampAcceptedAt: boolean }
   | { ok: false; error: string };
 
+/** The Muse door — where an accepted gift guest is sent (Dave,
+ *  2026-12-03 00:51 ET: Mission Control invites send users TO MUSE). */
+export const MUSE_DOOR_URL = "https://muse.ai";
+
 /**
- * Where an accepted recipient goes next (Dave, 2026-12-02 15:56 ET):
- * /build — the connect door. /build forwards its full query string to
- * /bridge-code (pairing code + paste-into-Muse message), and the gift
- * code rides along so the recipient's Muse carries the gift into
- * onboarding. Recipients are NEVER sent into the /build-quiz web flow:
- * the quiz belongs in the member's own Muse, which asks the questions
- * in chat and runs the research through its MCP tools.
+ * Where an accepted recipient goes next (Dave, 2026-12-03 00:51 ET):
+ * TO MUSE — the accept action opens the Muse door, because the
+ * guest's next step happens in their own Muse with the doing prompt
+ * the gift page itself hands them (lib/connect-prompt). The web
+ * onboarding/quiz flow is never the accept target (Dave, 2026-12-02
+ * 15:56 ET: the quiz belongs in the member's own Muse).
+ *
+ * Destination call (stated in the build report): when the inviter
+ * explicitly set a destinationPath, that page remains the post-accept
+ * landing (it is the inviter's chosen door, and the doing prompt the
+ * guest pastes into Muse carries the destination as their
+ * post-connect landing). With no destination, the Muse door wins.
+ * An invalid stored destination can never become an open redirect —
+ * it falls back to the Muse door.
  */
 export function giftAcceptRedirect(code: string, destinationPath?: string | null): string {
-  // Destination (Dave, 2026-12-03 00:35): when the invite points to a
-  // specific P&R page, the post-accept redirect goes there instead of
-  // the default /build door — the gift code still rides along as a
-  // query param so attribution/onboarding can pick it up. The stored
-  // value was validated site-relative at creation; re-validate here
-  // so a hand-edited row can never turn this into an open redirect.
   if (destinationPath) {
     const checked = validateDestinationPath(destinationPath);
     if (checked.ok && checked.value) {
@@ -555,7 +619,7 @@ export function giftAcceptRedirect(code: string, destinationPath?: string | null
       return `${checked.value}${sep}gift=${encodeURIComponent(code)}`;
     }
   }
-  return `/build?gift=${encodeURIComponent(code)}`;
+  return MUSE_DOOR_URL;
 }
 
 export function planGiftInviteAccept(

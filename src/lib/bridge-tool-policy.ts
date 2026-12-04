@@ -16,6 +16,14 @@ export const BRIDGE_FREE_TOOLS = new Set([
   "save_affiliate_link",
   "save_my_key",
   "delete_my_key",
+  // Affiliate Manager rotator + first comment (Dave, 2026-12-03):
+  // the member's Muse manages their own rotator and first comment
+  // by sentence; the writes land in the engine's store, the same one
+  // list_my_offers reads, and cost no credits.
+  "get_my_rotator",
+  "set_my_rotator",
+  "get_my_first_comment",
+  "set_my_first_comment",
 ]);
 
 export function filterBridgeTools<T extends { name?: unknown }>(

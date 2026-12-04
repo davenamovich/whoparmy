@@ -13,10 +13,12 @@ export const runtime = "nodejs";
  * FIRST accept only (the transition rules live in gift-invite-core as
  * planGiftInviteAccept). Revoked/exhausted invites cannot be accepted.
  * Nothing here grants a Space or hands over a key — those still happen
- * at handover; this only records the recipient's acceptance and points
- * them at the connect door (/build → /bridge-code) with the gift code
- * attached — their own Muse does the quiz and the research in chat
- * (Dave, 2026-12-02 15:56 ET: never the /build-quiz web flow).
+ * at handover; this only records the recipient's acceptance and sends
+ * them TO MUSE (Dave, 2026-12-03 00:51 ET: giftAcceptRedirect — the
+ * Muse door, or the inviter's chosen destination page) with the
+ * doing prompt copied from the gift page itself — their own Muse
+ * does the quiz and the research in chat (Dave, 2026-12-02 15:56 ET:
+ * never the /build-quiz web flow).
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;

@@ -28,6 +28,9 @@ const sql = readFileSync(new URL("../prisma/schema.sql", import.meta.url), "utf8
  * (learned 2026-11-23, pricing-rebuild sign-in outage).
  */
 const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
+  // Closing Frame waitlist records the member whose link the lead arrived on
+  // (Dave, 2026-12-03). Without it a converted lead pays nobody.
+  { table: "ClosingFrameWaitlist", column: "refCode", ddl: '"refCode" TEXT' },
   // Gift invites carry an optional free Space (Dave, 2026-12-02).
   { table: "GiftInvite", column: "spaceSlug", ddl: '"spaceSlug" TEXT' },
   // Gift invites record when the recipient accepted on /gift/<code> (Dave, 2026-12-02).
@@ -40,6 +43,27 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   // a gift invite carries the invite id code → token → session.
   { table: "BridgeCode", column: "inviteId", ddl: '"inviteId" TEXT' },
   { table: "BridgeToken", column: "inviteId", ddl: '"inviteId" TEXT' },
+  // Gift invites can carry the recipient's personalized Demo Creator
+  // film (Dave, 2026-12-03): set via the bridge attach tool, played on
+  // the /gift page itself instead of the Space catalog film.
+  { table: "GiftInvite", column: "personalVideoUrl", ddl: '"personalVideoUrl" TEXT' },
+  // Vendor Quote intake → Space handoff fields (Dave's pick A, 2026-12-03):
+  // the drain executor claims received rows and writes the Space request
+  // id back; these columns carry that bookkeeping on the existing table.
+  { table: "VendorQuoteRequest", column: "spaceRequestId", ddl: '"spaceRequestId" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffStatus", ddl: '"handoffStatus" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffError", ddl: '"handoffError" TEXT' },
+  { table: "VendorQuoteRequest", column: "handoffAttempts", ddl: '"handoffAttempts" INTEGER DEFAULT 0' },
+  // Closing Frame render delivery email (Dave, 2026-12-03): when a
+  // creation with an email reaches done, the render drain emails the
+  // painting to the visitor via Muse Mail — exactly once, ever.
+  // renderEmailedAt is the one-way marker; the claim lease keeps two
+  // drain runs from sending at once, and a claim that never completes
+  // reads as outcome-unknown (read the mail back, never re-send blind).
+  { table: "ClosingFrameCreation", column: "renderEmailedAt", ddl: '"renderEmailedAt" DATETIME' },
+  { table: "ClosingFrameCreation", column: "renderEmailError", ddl: '"renderEmailError" TEXT' },
+  { table: "ClosingFrameCreation", column: "renderEmailAttempts", ddl: '"renderEmailAttempts" INTEGER DEFAULT 0' },
+  { table: "ClosingFrameCreation", column: "renderEmailClaimedAt", ddl: '"renderEmailClaimedAt" DATETIME' },
 ];
 
 const db = new Database(path, { create: true });

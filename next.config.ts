@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
       { source: "/thanks-quiz", destination: "/thanks-quiz/index.html" },
       { source: "/super-muse-studios", destination: "/super-muse-studios/index.html" },
       { source: "/kits/mission-control-2", destination: "/kits/mission-control-2/index.html" },
+      { source: "/offers", destination: "/offers/index.html" },
+      { source: "/offers/:slug", destination: "/offers/:slug/index.html" },
+      { source: "/closinggift", destination: "/closinggift/index.html" },
+      { source: "/vendorquotesaver", destination: "/vendorquotesaver/index.html" },
+      { source: "/realtors", destination: "/realtors/index.html" },
+      { source: "/thankyouengine", destination: "/thankyouengine/index.html" },
+      { source: "/gitsearch", destination: "/gitsearch/index.html" },
+      { source: "/spaces", destination: "/spaces/index.html" },
     ];
   },
 };

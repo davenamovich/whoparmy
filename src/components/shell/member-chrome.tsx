@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { HOME_HREF, LOGIN_HREF, navAuthLinks } from "@/lib/home-default";
 
 type SessionLike = { connected?: boolean; admin?: boolean } | null;
 type BridgeAccount = { connected?: boolean; error?: string | null; errorCode?: string | null };
@@ -61,9 +62,9 @@ export function AdminNavLink() {
  * until the session read settles, and nothing at all once a user is
  * signed in (their Welcome pill / Disconnect stands instead).
  */
-export function LoginNavLink({ href = "/api/auth/whop" }: { href?: string }) {
-  const { loaded, connected } = useSessionState();
-  if (!loaded || connected) return null;
+export function LoginNavLink({ href = LOGIN_HREF }: { href?: string }) {
+  const session = useSessionState();
+  if (!navAuthLinks(session).showLogin) return null;
   return (
     <a
       href={href}
@@ -75,8 +76,10 @@ export function LoginNavLink({ href = "/api/auth/whop" }: { href?: string }) {
 }
 
 const NAV = [
+  { href: HOME_HREF, label: "Home" },
   { href: "/#outcomes", label: "Outcomes" },
   { href: "/bridge-code", label: "My agent" },
+  { href: "/memory-graph", label: "Memory graph" },
 ];
 
 /** The header's member links — connected members only. */

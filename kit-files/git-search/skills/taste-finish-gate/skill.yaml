@@ -1,0 +1,5 @@
+name: taste_finish_gate
+title: Taste + Finish Gate — design builds that can't ship unfinished
+description: Build pages with trade-specific palettes/type/hero patterns and one signature detail, keep a per-client DESIGN.md brand contract, and block handoff until a real-browser finish gate passes at 5 widths (no placeholder text, no invented details, AA contrast, no column drift).
+category: Design
+include_in_prompt: true

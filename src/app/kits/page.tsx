@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  Clapperboard, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
+  Clapperboard, GitFork, LayoutDashboard, Mail, MessagesSquare, Search, Sparkles, Star, UserSearch,
   type LucideIcon,
 } from "lucide-react";
 import { SPACE_CATALOG, STOREFRONT_ORDER, bundleCreditsForPrice, type SpaceCatalogEntry } from "@/lib/kit-gate";
@@ -9,6 +9,14 @@ export const metadata: Metadata = {
   title: "Spaces — Plunder & Riffle",
   description:
     "The Plunder & Riffle Space store: free Spaces to start (Super Muse, Mission Control, Thank You Engine Send) and $19 one-time Spaces — every purchase bundles 50% of its price back as API credits.",
+  alternates: { canonical: "/kits" },
+  openGraph: {
+    title: "Spaces — Plunder & Riffle",
+    description:
+      "Free Spaces to start and $19 one-time Spaces — every purchase bundles 50% of its price back as API credits.",
+    url: "/kits",
+    type: "website",
+  },
 };
 
 const ICONS: Record<string, LucideIcon> = {
@@ -20,6 +28,7 @@ const ICONS: Record<string, LucideIcon> = {
   "search": Search,
   "star": Star,
   "messages-square": MessagesSquare,
+  "git-fork": GitFork,
 };
 
 const CSS = `

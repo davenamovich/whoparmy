@@ -97,6 +97,10 @@
     '#prcb-form{display:flex;border-top:1px solid #D9DEE3;background:#fff}',
     '#prcb-input{flex:1;border:0;padding:13px 14px;font-size:14px;outline:none}',
     '#prcb-send{background:' + ACCENT + ';color:#fff;border:0;padding:0 18px;font-size:14px;font-weight:600;cursor:pointer}',
+    // The launcher sat on the same line as the signup button and stole the click
+    // (Dave, 2026-12-03). Below desktop width it becomes a quiet circle in the
+    // corner: icon only, no pill, no competing label. aria-label is unchanged.
+    '@media (max-width:900px){#prcb-btn{padding:0;width:50px;height:50px;border-radius:50%;justify-content:center}#prcb-btn span{display:none}#prcb-btn svg{width:22px;height:22px}}',
     '@media (max-width:480px){#prcb-root{right:12px;bottom:12px}#prcb-panel{width:calc(100vw - 24px)}}'
   ].join('');
 

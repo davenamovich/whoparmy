@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Git Search — your Muse reads GitHub so you don't have to</title>
+<meta name="author" content="Git Search"/>
+<meta name="description" content="Git Search is a Plunder &amp; Riffle Space: every morning's new GitHub repos, measured and judged by your Muse — steal the patterns, skip the noise. Runs on a free Muse plan."/>
+<meta property="og:title" content="Git Search — your Muse reads GitHub so you don't have to"/>
+<meta property="og:description" content="New GitHub repos scanned and measured every morning — stars, license, activity, Docker — then judged: adopt, take the ideas, build a skill, or skip. Winners only on your board."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary"/>
+<link rel="icon" href="/gitsearch/favicon.ico" type="image/x-icon"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"/>
+<style>
+:root{
+  --paper:#fbfaf7; --ink:#1e2b24; --green:#234434; --green-deep:#16281f;
+  --muted:#5f6d63; --border:#e3ded2; --accent:#e7efe4; --card:#ffffff;
+  --shadow:0 8px 25px rgba(30,43,36,.10);
+  --font-display:"Cormorant Garamond",Georgia,serif;
+  --font-sans:"DM Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;padding-bottom:84px}
+h1,h2,h3,p{margin:0}
+a{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--accent);color:var(--green)}
+.site-width{width:min(1240px,100% - 96px);margin-inline:auto}
+@media(max-width:640px){.site-width{width:calc(100% - 40px)}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+
+/* nav */
+.site-nav{display:flex;justify-content:space-between;align-items:center;height:88px}
+.wordmark{font-family:var(--font-display);color:var(--green);display:flex;align-items:center;gap:11px;font-size:28px;font-weight:600;text-decoration:none}
+.wordmark svg{stroke-width:1.25px;width:28px;height:28px}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{color:var(--ink);text-decoration:none;font-size:14px}
+.nav-links a:hover{text-decoration:underline}
+@media(max-width:760px){.nav-links a:not(.btn){display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s;background:var(--green);color:#fdfdfb;border:none;border-radius:8px;padding:0 26px;height:42px;text-decoration:none;box-shadow:0 1px 2px rgba(30,43,36,.18)}
+.btn:hover{background:var(--green-deep)}
+.btn svg{width:16px;height:16px}
+.nav-links a.btn{color:#fdfdfb}
+.btn.light{background:#fdfdfb;color:var(--green)}
+.btn.light:hover{background:var(--accent)}
+
+/* hero */
+.hero{background:var(--green-deep);color:#f4f2ec;border-radius:0 0 28px 28px}
+.hero-inner{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 84px}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:40px;padding:52px 0 60px}}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:500;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";background:currentColor;width:24px;height:1px;flex:0 0 auto}
+.hero h1{font-family:var(--font-display);font-weight:500;font-size:clamp(44px,6vw,74px);line-height:1.0;margin-top:26px}
+.hero h1 em{font-weight:400}
+.hero-copy{opacity:.87;max-width:420px;margin-top:26px;font-size:15px;line-height:1.8}
+.hero-actions{display:flex;align-items:center;gap:22px;margin-top:32px;flex-wrap:wrap}
+.hero-price{opacity:.85;font-size:13px}
+.hero-note{margin-top:22px;font-size:13px;opacity:.75;display:flex;gap:8px;align-items:center}
+.hero-note svg{width:15px;height:15px;flex:0 0 auto}
+.board-card{background:var(--card);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,3vw,36px)}
+.board-card h2{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
+.board-card .board-sub{color:var(--muted);font-size:13px;margin-top:4px}
+.board-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:24px}
+.board-stats .num{font-family:var(--font-display);font-size:42px;font-weight:600;color:var(--green);line-height:1}
+.board-stats .lbl{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.board-caption{margin-top:22px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.6}
+
+/* benefits strip */
+.benefits{border-bottom:1px solid var(--border)}
+.benefit-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:30px 0}
+@media(max-width:900px){.benefit-inner{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.benefit-inner{grid-template-columns:1fr}}
+.benefit{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500}
+.benefit svg{width:22px;height:22px;color:var(--green);flex:0 0 auto}
+
+/* numbered sections */
+.process{padding:84px 0}
+.process-inner{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px}
+@media(max-width:900px){.process-inner{grid-template-columns:1fr;gap:36px}}
+.process h2,.section-head h2,.faq h2{font-family:var(--font-display);font-weight:500;font-size:clamp(34px,4vw,48px);line-height:1.05;margin-top:18px}
+.process .eyebrow,.section-head .eyebrow{color:var(--green)}
+.steps{display:grid;gap:34px}
+.step-number{font:italic 400 35px var(--font-display);color:var(--muted);margin-bottom:10px;display:block}
+.steps h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.steps p{color:var(--muted);font-size:13.5px;line-height:1.8}
+
+/* sample / cards */
+.collection{padding:84px 0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+.section-head p{color:var(--muted);font-size:13.5px;line-height:1.7}
+.run-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px)}
+.run-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.run-head h3{font-family:var(--font-display);font-size:30px;font-weight:600;color:var(--green)}
+.run-head p{color:var(--muted);font-size:13px;margin-top:4px}
+.run-badge{background:var(--accent);color:var(--green);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.fact-row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.fact{border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:12.5px;color:var(--ink)}
+.fact strong{color:var(--green)}
+.run-note{color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:14px}
+.run-note strong{color:var(--ink)}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:760px){.choice-grid{grid-template-columns:1fr}}
+.choice-card{border:1px solid var(--border);background:var(--card);border-radius:16px;padding:clamp(20px,3vw,36px)}
+.choice-card h3{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
+.choice-tag{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 14px}
+.choice-card p:last-child{color:var(--muted);font-size:13.5px;line-height:1.8}
+
+/* prompt block */
+.prompt-block{border:1px solid var(--border);background:var(--green-deep);color:#f4f2ec;border-radius:16px;padding:clamp(20px,4vw,40px);display:grid;gap:22px}
+.prompt-text{font-size:15.5px;line-height:1.85}
+.prompt-block .btn{justify-self:start}
+.field-note{color:var(--muted);font-size:13px;line-height:1.7;margin-top:18px}
+.field-note a{color:var(--green);font-weight:600}
+
+/* faq */
+.faq{padding:84px 0}
+.faq details{border-bottom:1px solid var(--border);padding:20px 0}
+.faq summary{font-weight:600;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary svg{width:20px;height:20px;color:var(--green);flex:0 0 auto}
+.faq details p{color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:12px;max-width:720px}
+
+/* footer */
+footer{border-top:1px solid var(--border);padding:40px 0 10px}
+.footer-inner{display:grid;gap:12px}
+.footer-inner p{color:var(--muted);font-size:13px}
+.footer-inner a{color:var(--green);font-weight:600;text-decoration:none}
+.footer-inner a:hover{text-decoration:underline}
+
+/* fixed cta bar (house pattern) */
+#pr-cta{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;background:#1d1d1f;color:#f5f5f7;font-family:var(--font-sans);box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+#pr-cta p{margin:0;font-size:14px;line-height:1.3;opacity:.85}
+#pr-cta a{flex:0 0 auto;display:inline-block;padding:12px 22px;border-radius:999px;background:#ffd23f;color:#1d1d1f;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+@media(max-width:520px){#pr-cta p{display:none}#pr-cta a{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header class="site-width site-nav">
+  <a class="wordmark" href="/gitsearch" aria-label="Git Search home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+    Git Search
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#does">What it does</a>
+    <a href="#find">A real find</a>
+    <a href="#price">Price</a>
+    <a href="#questions">Questions</a>
+    <a href="/bridge-code" class="btn">Get your bridge code</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="site-width hero-inner">
+      <div>
+        <div class="eyebrow">Git Search — a Plunder &amp; Riffle Space</div>
+        <h1>Your Muse reads GitHub so you <em>don’t have to.</em></h1>
+        <p class="hero-copy">Every morning’s new repos, measured and judged — steal the patterns, skip the noise. Your board shows the winners; the rest stays one tap away, not in your face.</p>
+        <div class="hero-actions">
+          <a href="/bridge-code" class="btn light">Get your bridge code
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <span class="hero-price">$19 one-time — Space + replication kit</span>
+        </div>
+        <p class="hero-note">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Runs on a free Muse plan. Your own GitHub connection is the only key it needs.
+        </p>
+      </div>
+      <div class="board-card" role="group" aria-label="What the Git Search board holds today">
+        <h2>The board, today</h2>
+        <p class="board-sub">Live counts from the Git Search board — the working tool itself, not a mockup.</p>
+        <div class="board-stats">
+          <div><div class="num">113</div><div class="lbl">projects on the board, across AI agents, API gateways, automation, bots and free-VPS tools</div></div>
+          <div><div class="num">42</div><div class="lbl">with a full git analysis — stars, license, activity and Docker, measured</div></div>
+          <div><div class="num">21</div><div class="lbl">stack winners — verdicts worth acting on</div></div>
+          <div><div class="num">10</div><div class="lbl">already integrated into the stack, as banked rules and skills</div></div>
+        </div>
+        <p class="board-caption">Counts read from the live board on Dec 3, 2026. These are the board’s contents, not customer results — the board is a working tool, and this is simply what is in it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits strip -->
+  <section class="benefits" aria-label="What Git Search does, in short">
+    <div class="site-width benefit-inner">
+      <div class="benefit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> Facts, not vibes</div>
+      <div class="benefit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Every find judged</div>
+      <div class="benefit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Winners only</div>
+      <div class="benefit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Nothing installs itself</div>
+    </div>
+  </section>
+
+  <!-- What it does -->
+  <section class="process" id="does">
+    <div class="site-width process-inner">
+      <div>
+        <div class="eyebrow">What it does</div>
+        <h2>Three steps,<br/>every morning.</h2>
+      </div>
+      <div class="steps">
+        <div><span class="step-number">01</span><h3>Daily finds</h3><p>New GitHub repos are scanned and measured — stars, license, activity, Docker — facts, not vibes. If it can’t be measured, it doesn’t get a verdict.</p></div>
+        <div><span class="step-number">02</span><h3>Every find judged</h3><p>Each find gets a git analysis, a usefulness review, a Space Potential score, and a stack verdict: adopt it, take the ideas, build a skill from it, or skip it. Most finds are a skip — that’s the point.</p></div>
+        <div><span class="step-number">03</span><h3>Winners only</h3><p>Your board shows what would actually help your stack. Winners are banked as rules, notes and skills you can reuse — patterns, not piles of installed code.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A real find -->
+  <section class="site-width collection" id="find">
+    <div class="section-head">
+      <div><div class="eyebrow">A real find</div><h2>One repo, start to finish.</h2></div>
+      <p>A real result from the live board,<br/>labelled as the sample it is.</p>
+    </div>
+    <div class="run-card">
+      <div class="run-head">
+        <div>
+          <h3>mozilla-ai/otari</h3>
+          <p>An open-source AI gateway you run yourself — one endpoint for 40+ providers, with virtual keys, budgets, and usage tracking.</p>
+        </div>
+        <span class="run-badge">Real find</span>
+      </div>
+      <div class="fact-row" role="group" aria-label="Measured facts">
+        <span class="fact"><strong>1,014</strong> stars</span>
+        <span class="fact"><strong>160</strong> forks</span>
+        <span class="fact"><strong>Apache-2.0</strong> license</span>
+        <span class="fact"><strong>Python</strong></span>
+        <span class="fact"><strong>Docker</strong> ready</span>
+        <span class="fact">Pushed <strong>Dec 3, 2026</strong></span>
+      </div>
+      <p class="run-note"><strong>The verdict: take the ideas.</strong> Git Search judged Otari against the existing stack and found it duplicated tools already in place — so nothing was installed. Five of its patterns were banked as working rules instead: check the budget before dispatch, scope keys so they can be revoked, keep new models off until an admin enables them, name your routing policies, and show a master secret exactly once.</p>
+      <p class="run-note">That judgment is the product: a repo can be excellent and still be a skip for <em>your</em> stack.</p>
+    </div>
+  </section>
+
+  <!-- What you need -->
+  <section class="process" id="need" style="padding-top:0">
+    <div class="site-width process-inner">
+      <div>
+        <div class="eyebrow">What you need</div>
+        <h2>Less than<br/>you’d think.</h2>
+      </div>
+      <div class="steps">
+        <div><span class="step-number">01</span><h3>A free Muse plan</h3><p>Git Search runs on a free Muse plan. The hunting, measuring and judging all happen in your own Muse — no paid plan required.</p></div>
+        <div><span class="step-number">02</span><h3>Your own GitHub connection</h3><p>Free, and the only connection the Space requires. Your Muse reads public repos with it; nothing is posted, starred or changed on your GitHub account.</p></div>
+        <div><span class="step-number">03</span><h3>Optional: the X-ideas lane</h3><p>A second lane watches ideas posted on X. It’s optional, and it needs your own Grok plan — stated plainly, never bundled in silently.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Price -->
+  <section class="site-width collection" id="price" style="padding-top:0">
+    <div class="section-head">
+      <div><div class="eyebrow">Price</div><h2>One price, once.</h2></div>
+      <p>No subscription, no per-scan fees.<br/>The checkout lives on the kit page.</p>
+    </div>
+    <div class="choice-grid">
+      <article class="choice-card">
+        <h3>$19, one time</h3>
+        <p class="choice-tag">Space + replication kit</p>
+        <p>The Git Search Space and its full replication kit — the buildable source, spec and skills, so your Muse can run the whole board as your own. Includes 950 API credits on the Plunder &amp; Riffle engine.</p>
+      </article>
+      <article class="choice-card">
+        <h3>Get the kit</h3>
+        <p class="choice-tag">Checkout on the kit page</p>
+        <p>The kit page carries the checkout and the download gate: buy once, and the kit is yours from that page whenever you need it again.</p>
+        <p style="margin-top:16px"><a href="/kits/git-search/" class="btn">See the Git Search kit
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Start -->
+  <section class="site-width collection" id="start" style="padding-top:0">
+    <div class="section-head">
+      <div><div class="eyebrow">Start with Muse</div><h2>Paste this into your Muse.</h2></div>
+      <p>Your Muse does the setup —<br/>your part is the first repo you hand it.</p>
+    </div>
+    <div class="prompt-block">
+      <p class="prompt-text" id="gs-prompt">Set me up with Git Search from Plunder &amp; Riffle. Connect to my Plunder &amp; Riffle bridge first — I’ll get my bridge code at plunderandriffle.com/bridge-code — then verify the connection and follow the Git Search setup: connect my GitHub, show me what the board already holds, and run my first find on a GitHub link I give you — measured facts and a verdict, nothing installed without my say.</p>
+      <button class="btn light" type="button" id="gs-copy" aria-live="polite"><span id="gs-copy-label">Copy the prompt</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      </button>
+    </div>
+    <p class="field-note">No bridge code yet? Your code is minted once, shown once, and never expires unless you revoke it — get yours at <a href="/bridge-code">the bridge-code page</a>, then paste the prompt above into your Muse.</p>
+  </section>
+
+  <!-- Bridge -->
+  <section class="process" id="bridge" style="padding-top:0">
+    <div class="site-width process-inner">
+      <div>
+        <div class="eyebrow">Run it on Muse</div>
+        <h2>Get your bridge code.</h2>
+        <div style="margin-top:26px"><a href="/bridge-code" class="btn">Get your bridge code
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+      </div>
+      <div class="steps">
+        <div><span class="step-number">01</span><h3>One code, every engine</h3><p>Your bridge code is how your Muse connects — to Git Search and everything else on the Plunder &amp; Riffle engine. Minted once, shown once, never expires unless you revoke it.</p></div>
+        <div><span class="step-number">02</span><h3>Attribution, not a gate</h3><p>For Git Search the connect is how your finds and credits land on your record — your first find never waits on it. The board’s first win works on your own Muse and your own GitHub connection.</p></div>
+        <div><span class="step-number">03</span><h3>Free Muse plan</h3><p>You can run all of it on a free Muse plan. Good hunting doesn’t need a paid plan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="site-width faq" id="questions">
+    <h2>A few good questions.</h2>
+    <div>
+      <details><summary>What does Git Search actually do with a repo?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>It measures it — stars, forks, license, activity, size, Docker — then judges it against your stack: adopt it, take the ideas, build a skill from it, or skip it. The verdict and the measured facts land on the project’s card, where you can read the reasoning.</p></details>
+      <details><summary>Does it install things into my stack?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>Nothing installs itself. Winners are banked as rules, notes and skills, and an integration happens only on your tap, for that specific project. Otari — the sample above — was judged excellent and still not installed, because it duplicated tools already in place.</p></details>
+      <details><summary>What does it cost?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>$19, one time — the Space plus its replication kit, with 950 API credits included. There is no subscription and no per-scan fee. Checkout is on the kit page, never pushed on this page.</p></details>
+      <details><summary>Do I need a paid Muse plan?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>No. Git Search runs on a free Muse plan, with your own free GitHub connection. The optional X-ideas lane needs your own Grok plan; the board itself does not.</p></details>
+      <details><summary>Who runs this?<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary><p>Git Search runs on the Plunder &amp; Riffle engine, and Muse is the workhouse — scanning, measuring, judging, banking the winners. You stay the one who decides what joins your stack.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="site-width footer-inner">
+    <a href="/gitsearch" class="wordmark">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+      Git Search<span class="sr-only"> home</span>
+    </a>
+    <p>Every morning’s repos, measured and judged. <a href="/kits/git-search/">See the kit</a> · <a href="/kits">All Spaces</a></p>
+    <p>© 2026 Git Search · Run on the Plunder &amp; Riffle engine</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById("gs-copy");
+  if(!btn) return;
+  btn.addEventListener("click",function(){
+    var t=document.getElementById("gs-prompt").innerText;
+    function done(){ document.getElementById("gs-copy-label").textContent="Copied — paste it into your Muse"; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(function(){}); }
+  });
+})();
+(function(){try{var p=new URLSearchParams(location.search);var c=p.get("ref")||p.get("a");if(c){localStorage.setItem("wa_ref",c);document.cookie="wa_ref="+encodeURIComponent(c)+";path=/;max-age=7776000;SameSite=Lax";}}catch(e){}})();
+</script>
+
+<div id="pr-cta" role="region" aria-label="Start with Muse">
+  <p><strong>This is a Space.</strong> Yours runs on your own Muse — free to join, one sitting to set up.</p>
+  <a href="/bridge-code">Start free with Whop &rarr;</a>
+</div>
+</body>
+</html>

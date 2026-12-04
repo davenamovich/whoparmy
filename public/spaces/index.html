@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spaces — The Muse Factory Storefront | Plunder &amp; Riffle</title>
+<meta name="description" content="Every Plunder & Riffle Space in one place. One click to add a Space, one click to share yours. We lead with gratitude — it costs nothing to start, and you can run all of these on a free Muse plan.">
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#151923; --panel2:#1a2030; --line:#262e42;
+    --text:#f2f4f8; --muted:#a7b0c2; --accent:#f5b942; --accent2:#5b8cff;
+    --green:#3ecf8e; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--accent2)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);padding:14px 0}
+  header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:.02em;color:var(--text);text-decoration:none}
+  .brand span{color:var(--accent)}
+  nav.top a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:.95rem}
+  nav.top a:hover{color:var(--text)}
+  .hero{padding:56px 0 36px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.12;margin:0 0 14px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p.lede{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--muted);max-width:760px;margin:0 auto 10px}
+  .hero p.points{color:var(--text);font-weight:600;margin:14px auto 26px;max-width:760px}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;border-radius:999px;padding:13px 26px;font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer;font-size:1rem}
+  .btn-primary{background:var(--accent);color:#141414}
+  .btn-primary:hover{background:#ffc95e}
+  .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--muted)}
+  section{padding:34px 0}
+  h2{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 8px}
+  .sub{color:var(--muted);max-width:760px;margin:0 0 22px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .step .n{display:inline-block;background:var(--accent);color:#141414;font-weight:800;border-radius:999px;width:26px;height:26px;line-height:26px;text-align:center;margin-bottom:8px}
+  .step h3{margin:0 0 6px;font-size:1.02rem}
+  .step p{margin:0;color:var(--muted);font-size:.93rem}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+  .filters button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.92rem;cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px}
+  .card h3{margin:0;font-size:1.15rem}
+  .card p{margin:0;color:var(--muted);font-size:.95rem;flex:1}
+  .tag{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:4px 10px;width:fit-content}
+  .tag-own{background:rgba(62,207,142,.15);color:var(--green);border:1px solid rgba(62,207,142,.4)}
+  .tag-joe{background:rgba(91,140,255,.15);color:#9db9ff;border:1px solid rgba(91,140,255,.4)}
+  .tag-kit{background:rgba(245,185,66,.13);color:var(--accent);border:1px solid rgba(245,185,66,.4)}
+  .tag-rung{background:rgba(167,176,194,.12);color:var(--muted);border:1px solid var(--line)}
+  .price{font-size:.9rem;color:var(--text);font-weight:600}
+  .card .btn{padding:10px 18px;font-size:.95rem;text-align:center}
+  .band{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .band h2{margin-top:0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.9rem}
+  .note{font-size:.85rem;color:var(--muted)}
+  #copyStatus{min-height:1.4em;font-weight:600;color:var(--green)}
+  @media (max-width:900px){ .steps{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:repeat(2,1fr)} .cols{grid-template-columns:1fr} }
+  @media (max-width:560px){ .steps{grid-template-columns:1fr} .grid{grid-template-columns:1fr} .hero{padding:38px 0 24px} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">Plunder <span>&amp;</span> Riffle</a>
+    <nav class="top" aria-label="Site">
+      <a href="/kits/">Kits</a>
+      <a href="/thankyouengine">Thank You Engine</a>
+      <a href="/bridge-code">Get your bridge code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-h">
+      <h1 id="hero-h">The Muse Factory <em>storefront.</em></h1>
+      <p class="lede">Until Facebook ships an app store for Muse apps, this page is that store. Every Space in one place — one click to add a Space, one click to share yours. Muse and Super Muse are what you get when you go through the Muse Factory.</p>
+      <p class="points">We lead with gratitude — it costs nothing to start. You pay wholesale pricing for everything here, and you can run all of these on a free Muse plan.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/bridge-code">Get your bridge code</a>
+        <a class="btn btn-ghost" href="#spaces">Browse the Spaces</a>
+      </div>
+      <p class="note" style="margin-top:14px">The bridge code is the one sign-in step: you sign in with Whop there, and your own Muse connects. No forms on this page — your Muse talks to the Factory, Muse to Muse.</p>
+    </section>
+
+    <section aria-labelledby="day0-h">
+      <h2 id="day0-h">Day 0: gratitude first, earning from the first win</h2>
+      <p class="sub">This is the worked example — the Thank You Engine sequence every new member starts with. Muse does the setup; your only jobs are a password, maybe a phone check, and approving what goes out.</p>
+      <div class="steps">
+        <div class="step"><span class="n" aria-hidden="true">1</span><h3>Muse Mail first</h3><p>Your Muse sets up the inbox it can read, so signups, codes and receipts land where Muse can act on them.</p></div>
+        <div class="step"><span class="n" aria-hidden="true">2</span><h3>Sign up through your inviter's link</h3><p>Your Muse walks you through the thank-you account signup using your Muse Mail address — your hands only on the password and any phone verification.</p></div>
+        <div class="step"><span class="n" aria-hidden="true">3</span><h3>Muse saves your affiliate code</h3><p>Muse grabs your code himself and saves it in Affiliate Manager, then reads it back to prove it landed. That's Day-0 earning, switched on.</p></div>
+        <div class="step"><span class="n" aria-hidden="true">4</span><h3>Thank-yous go out</h3><p>Drafts for 4–5 of your past clients, shown to you with the exact total. Nothing is ordered until you approve the batch — then the cards are printed and mailed for you.</p></div>
+      </div>
+    </section>
+
+    <section id="spaces" aria-labelledby="spaces-h">
+      <h2 id="spaces-h">The Spaces</h2>
+      <p class="sub">Every card tells the truth about how it runs: some run in your own Muse on Day 0, some your own Joe can run for you after Whop sign-in, some come as a kit with its own live page. Free Spaces unlock two ways — sign in with Whop, or a member referral.</p>
+      <div class="filters" role="group" aria-label="Filter Spaces">
+        <button type="button" data-filter="all" aria-pressed="true">All Spaces</button>
+        <button type="button" data-filter="day0" aria-pressed="false">Day 0 — free to start</button>
+        <button type="button" data-filter="realtor" aria-pressed="false">For realtors</button>
+        <button type="button" data-filter="grad" aria-pressed="false">Graduation</button>
+      </div>
+      <div class="grid" id="cardGrid">
+        <article class="card" data-cat="day0">
+          <span class="tag tag-own">Day 0 — runs in your own Muse</span>
+          <h3>Thank You Engine</h3>
+          <p>The front door of the whole Factory. Send real thank-you cards to your past clients — printed and mailed for you. Muse does all the work; you just approve each card. We lead with gratitude, and it costs nothing to start.</p>
+          <div class="price">Free to start — a $10 trial covers your first sends, at wholesale pricing</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — start with your bridge code</a>
+        </article>
+        <article class="card" data-cat="day0">
+          <span class="tag tag-own">Day 0 — runs in your own Muse</span>
+          <h3>Muse Mail</h3>
+          <p>The inbox your Muse can read. Signups, codes, and receipts land where Muse can act on them — so your Day-0 setup starts here, with no extra personal inbox to juggle.</p>
+          <div class="price">Free — step one of every Day 0</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — start with your bridge code</a>
+        </article>
+        <article class="card" data-cat="day0">
+          <span class="tag tag-joe">Joe can run this</span>
+          <h3>Affiliate Manager</h3>
+          <p>Every link and code you earn with, saved in one place. Muse grabs your affiliate code himself and files it here — then reads it back to prove it landed. Your links get collected once, not chased forever.</p>
+          <div class="price">First 5 links free — this is how Day-0 earning gets switched on</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — sign in with Whop</a>
+        </article>
+        <article class="card" data-cat="day0">
+          <span class="tag tag-own">Day 0 — runs in your own Muse</span>
+          <h3>SEO Lite</h3>
+          <p>A free SEO checkup of your website, run by your own Muse — a clear, tier-labelled report of what's helping, what's hurting, and what to fix first. No key, no credits, nothing to install by hand.</p>
+          <div class="price">Free — the hosted deep audit is the Super Muse rung</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — start with your bridge code</a>
+        </article>
+        <article class="card" data-cat="grad">
+          <span class="tag tag-joe">Joe can run this</span>
+          <h3>SEO Audit Stage</h3>
+          <p>The full hosted audit, on stage. One input — a business name and city, or a URL — and the complete report runs: what's helping, what's hurting, and the fix for each, ready to hand to your Muse.</p>
+          <div class="price">The deep-dive rung after SEO Lite, on your own key — bringing your own key is always free</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — sign in with Whop</a>
+        </article>
+        <article class="card" data-cat="">
+          <span class="tag tag-kit">Kit + live page</span>
+          <h3>Homeowner Quotes</h3>
+          <p>Tell Muse what your home needs — a furnace, a roof, a repaint. Muse finds local pros, gathers real quotes, and lines them up side by side for your one-tap approval. Nothing gets sent without your say.</p>
+          <div class="price">Free to start — Muse runs the whole chase for you</div>
+          <a class="btn btn-ghost" href="/vendorquotesaver">Visit the live page</a>
+        </article>
+        <article class="card" data-cat="realtor">
+          <span class="tag tag-kit">Kit + live page</span>
+          <h3>Closing Frame</h3>
+          <p>Paste a listing, get a framed painting of the home — the closing gift your clients actually keep. Listing in, painting out; Muse handles the in-between.</p>
+          <div class="price">Gift plans from $49 — part of the realtor trifecta</div>
+          <a class="btn btn-ghost" href="/closinggift">Visit the live page</a>
+        </article>
+        <article class="card" data-cat="realtor">
+          <span class="tag tag-joe">Joe can run this</span>
+          <h3>Listing Pull</h3>
+          <p>Paste a listing link from any portal — Listing Pull fetches the full listing into Muse: the details, the photos, the works. It's the raw material every other listing Space builds on.</p>
+          <div class="price">Paste a link — Muse pulls the listing in for you</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — sign in with Whop</a>
+        </article>
+        <article class="card" data-cat="realtor">
+          <span class="tag tag-joe">Joe can run this</span>
+          <h3>Listing Video</h3>
+          <p>Paste any listing link and get a finished listing film — a narrated video of the home, produced for you. The listing goes in as a URL; a watchable film comes back.</p>
+          <div class="price">Paste a link, get a film — your Joe can run it straight from Telegram</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — sign in with Whop</a>
+        </article>
+        <article class="card" data-cat="">
+          <span class="tag tag-joe">Joe can run this</span>
+          <h3>Super Muse Studios</h3>
+          <p>Ground zero for Super Muse videos. Watch the series, then make your own: send a link or a short story and get a custom short storyline produced with Super Muse. Your first personalized commercial is free.</p>
+          <div class="price">First personalized commercial free</div>
+          <a class="btn btn-primary" href="/bridge-code">Add — sign in with Whop</a>
+        </article>
+        <article class="card" data-cat="">
+          <span class="tag tag-kit">The upgrades live here</span>
+          <h3>Super Muse</h3>
+          <p>The shell you get free when you come through the Muse Factory — and the home of every upgrade. Start on a free Muse plan; when you're ready to stop just adding Spaces and start shipping your own, this is where it happens.</p>
+          <div class="price">Free through the Factory — the shell itself is never sold</div>
+          <a class="btn btn-ghost" href="/bridge-code">Enter through the Factory</a>
+        </article>
+        <article class="card" data-cat="grad">
+          <span class="tag tag-rung">Next rung — after your first win</span>
+          <h3>Mission Control</h3>
+          <p>Your whole Factory on one board — your Spaces, your invites, and your rooms in one place. The graduation rung: come here once your first Space is earning and you're ready to run the full set.</p>
+          <div class="price">Graduation — after your first Space is earning</div>
+          <a class="btn btn-ghost" href="/bridge-code">Unlock after your first win</a>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="how-h">
+      <h2 id="how-h">How a Space launches here</h2>
+      <p class="sub">Built in the Factory → listed on Whop → posted here → opened by your Joe. Four steps, the same for every Space — and your own Muse can work the Factory too, not just you.</p>
+      <div class="cols">
+        <div class="band">
+          <h3 style="margin-top:0">Run Spaces through your own Joe</h3>
+          <p class="sub" style="margin-bottom:14px">Every member has their own Joe — yours is created for you from the one-click Joe template, and no one else's bot is ever linked here. Tap a Space, sign in with Whop if your Joe asks, then paste only your content — a link, a business name. Never a command.</p>
+          <a class="btn btn-primary" href="/bridge-code">Sign in with Whop to meet your Joe</a>
+        </div>
+        <div class="band">
+          <h3 style="margin-top:0">Add your Space to Joe</h3>
+          <p class="sub" style="margin-bottom:14px">Built a Space of your own? One tap copies a ready-made prompt. Paste it into your own Muse and it walks you through getting your Space listed here, so every member's own Joe can offer it.</p>
+          <button class="btn btn-primary" type="button" id="copyPromptBtn">Copy the prompt — add your Space to Joe</button>
+          <p id="copyStatus" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Spaces is a Plunder &amp; Riffle page. The kit behind this page lives in the public spaces-kit repo on GitHub — a member's Muse can rebuild this storefront from the kit alone. Prices and plans are read from the live catalog; nothing on this page collects your information.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ADD_PROMPT = "Hi Muse \u2014 I've built a new Space and I'd like it listed on the Muse Factory Spaces page, so other members can add it with one tap and run it through their own Joe. First, please connect to the Muse Factory for me. The Factory's connect link is https://whop.plunderandriffle.com/api/bridge/mcp \u2014 that's the address to connect to. To get my own connect code, send me to https://www.plunderandriffle.com/bridge-code \u2014 I sign in with Whop there and it gives me a one-time code that's mine alone. Please have me enter that code the secure way, and never print it back or show it anywhere. Once we're connected, please check we're really in by showing me the Spaces already on my account \u2014 if you can see them, we're good. Then walk me through adding my new Space one step at a time: check that it's ready to share, help me get it listed on the Spaces page, and set it up so each member's own Joe can offer it to them. Ask me for anything you need as we go \u2014 I'd rather just answer your questions than paste any commands.";
+  var btn = document.getElementById('copyPromptBtn');
+  var status = document.getElementById('copyStatus');
+  function done(){ status.textContent = 'Copied \u2014 paste it into your Muse.'; }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = ADD_PROMPT; ta.setAttribute('readonly','');
+    ta.style.position = 'absolute'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch(e){ status.textContent = 'Copy failed \u2014 your browser blocked it.'; }
+    document.body.removeChild(ta);
+  }
+  btn.addEventListener('click', function(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ADD_PROMPT).then(done, fallback);
+    } else { fallback(); }
+  });
+  var filterBtns = document.querySelectorAll('.filters button');
+  var cards = document.querySelectorAll('#cardGrid .card');
+  filterBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      filterBtns.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      var f = b.getAttribute('data-filter');
+      cards.forEach(function(c){
+        var cat = c.getAttribute('data-cat') || '';
+        c.style.display = (f === 'all' || cat === f) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

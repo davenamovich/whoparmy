@@ -75,8 +75,9 @@ export default function WebinarPage() {
           <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
             <Link href="/#outcomes" className="text-muted-foreground hover:text-foreground">Outcomes</Link>
             <Link href="/#how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
-            <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Connect</Link>
-            <Link href="/bridge-code" className="text-muted-foreground hover:text-foreground">Bridge</Link>
+            {/* Connect + Bridge nav links removed (Dave, 2026-12-03),
+                same as the homepage nav: members get everything on
+                /home now; /bridge-code stays routable. */}
             {/* Admin door: operator sessions only, hidden otherwise.
                 Log in: logged-out visitors only (Dave, 2026-12-02). */}
             <AdminNavLink />

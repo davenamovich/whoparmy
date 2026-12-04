@@ -22,12 +22,14 @@ test("space catalog: uniform $19 paid, named free shelf, find-leads key-required
 test("catalog completeness: every paid Space carries its verified Whop plan + checkout", () => {
   // Plan ids + checkout URLs were read back from the Whop production API
   // on 2026-12-02 (products' default plans; Find Leads created that day).
+  // Git Search's product + plan were created and read back 2026-12-03.
   const expected: Record<string, string> = {
     "super-muse-studios": "plan_NZNN9RLN19puf",
     "seo-audit-stage": "plan_amsnK1bWhl2He",
     "google-review-engine": "plan_ZwRp4NZOe2j6n",
     "live-chat-pack": "plan_7g59u606fcJQZ",
     "find-leads": "plan_d3hZGpI3ypT1I",
+    "git-search": "plan_yFPL1KLg4pfxZ",
   };
   assert.deepEqual(
     Object.fromEntries(Object.values(SPACE_CATALOG).filter((e) => e.paid).map((e) => [e.slug, e.whopPlanId])),
@@ -41,7 +43,7 @@ test("catalog completeness: every paid Space carries its verified Whop plan + ch
   }
   assert.deepEqual(
     Object.keys(KIT_PRODUCTS).sort(),
-    ["find-leads", "google-review-engine", "live-chat-pack", "seo-audit-stage", "super-muse-studios"],
+    ["find-leads", "git-search", "google-review-engine", "live-chat-pack", "seo-audit-stage", "super-muse-studios"],
   );
   // The storefront renders exactly the catalog, in order.
   assert.deepEqual([...STOREFRONT_ORDER].sort(), Object.keys(SPACE_CATALOG).sort());
@@ -68,6 +70,7 @@ test("bundle generalizes: every $19 Space plan grants 950, idempotent rails unch
     plan_ZwRp4NZOe2j6n: 950,
     plan_7g59u606fcJQZ: 950,
     plan_d3hZGpI3ypT1I: 950,
+    plan_yFPL1KLg4pfxZ: 950,
   });
   assert.equal(KIT_PRODUCTS["super-muse-studios"].priceUsd, 19);
 });

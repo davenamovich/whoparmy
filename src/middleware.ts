@@ -82,6 +82,62 @@ const PUBLIC_API_PREFIXES = [
   // validates every field itself, serves no member data (no GET), and
   // only stamps userId when a session happens to exist.
   "/api/intake",
+  // Closing Gift shop (2026-12-03): POST /api/closing-gift/intake is the
+  // logged-out retail order intake — anonymous by design, same class as
+  // /api/intake. The handler validates every field itself (style locked
+  // to its Whop plan server-side), serves no member data (no GET), and
+  // only stamps userId when a session happens to exist.
+  "/api/closing-gift/intake",
+  // Vendor Quote Saver shop (2026-12-03): POST /api/vendor-quote/intake
+  // is the logged-out retail quote-request intake — anonymous by design,
+  // same class as /api/closing-gift/intake. The handler validates every
+  // field itself, serves no member data (no GET), and only stamps
+  // userId when a session happens to exist.
+  "/api/vendor-quote/intake",
+  // Vendor Quote handoff (2026-12-03, Dave's pick A): POST
+  // /api/vendor-quote/handoff/claim + /complete are the drain
+  // executor's doors into the intake queue — secret-gated inside the
+  // handlers (VENDOR_QUOTE_HANDOFF_SECRET, checked with
+  // timingSafeEqual), same class as /api/internal/support. Without
+  // the secret they serve nothing.
+  "/api/vendor-quote/handoff/claim",
+  "/api/vendor-quote/handoff/complete",
+  // Closing Frame waitlist (2026-12-03): POST /api/closing-frame/waitlist
+  // is the logged-out realtor waiting-list signup on /closinggift —
+  // anonymous by design, same class as /api/closing-gift/intake. The
+  // handler validates every field itself (name + email, brokerage
+  // optional), serves no member data (no GET — the list is never
+  // readable through it), and a repeat email returns the existing row.
+  "/api/closing-frame/waitlist",
+  // Closing Frame render + save (2026-12-03, Dave: "users can render
+  // and save their creations"): POST /api/closing-frame/render is the
+  // logged-out free-render intake — anonymous by design, same class
+  // as /api/closing-gift/intake; it validates every field itself and
+  // only stamps userId when a session exists. The creations subtree
+  // carries its own access rule inside the handlers (signed-in
+  // owner, verified-email match, or the per-creation access token
+  // issued at submit); the member list route additionally requires
+  // a session inside the handler and 401s without one. The floor
+  // must not block the token-holding anonymous visitor first.
+  "/api/closing-frame/render",
+  "/api/closing-frame/creations",
+  // Closing Frame handoff (2026-12-03): POST
+  // /api/closing-frame/handoff/claim + /complete are the render
+  // drain's doors into the creation queue — secret-gated inside the
+  // handlers (CLOSING_FRAME_HANDOFF_SECRET, timingSafeEqual), same
+  // class as the vendor-quote handoff above. Without the secret
+  // they serve nothing.
+  "/api/closing-frame/handoff/claim",
+  "/api/closing-frame/handoff/complete",
+  // Closing Frame delivery email (2026-12-03): POST
+  // /api/closing-frame/handoff/email-claim + /email-complete are
+  // the render drain's doors for emailing a finished painting to
+  // the visitor who submitted their email with the render —
+  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
+  // timingSafeEqual), same class as the render handoff above.
+  // Without the secret they serve nothing.
+  "/api/closing-frame/handoff/email-claim",
+  "/api/closing-frame/handoff/email-complete",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the

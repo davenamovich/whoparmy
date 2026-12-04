@@ -19,6 +19,11 @@ ARG NEXT_PUBLIC_POSTHOG_KEY
 ARG NEXT_PUBLIC_POSTHOG_HOST
 ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
 ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
+# Same build-time inlining for the /bridge-code explainer slot: the page
+# renders its video player only when NEXT_PUBLIC_ONBOARDING_VIDEO_URL was
+# inlined during `next build` (2026-12-03).
+ARG NEXT_PUBLIC_ONBOARDING_VIDEO_URL
+ENV NEXT_PUBLIC_ONBOARDING_VIDEO_URL=$NEXT_PUBLIC_ONBOARDING_VIDEO_URL
 RUN bun ./node_modules/prisma/build/index.js generate || bunx prisma generate
 RUN bun run build
 

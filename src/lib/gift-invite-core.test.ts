@@ -21,6 +21,7 @@ import {
   spaceOutcome,
   TEMP_PAGE_TTL_MS,
   validateDestinationPath,
+  validatePersonalVideoUrl,
   validateGiftInviteInput,
   validateGiftInviteStatus,
   validateMemberGiftInviteInput,
@@ -271,14 +272,11 @@ describe("planGiftInviteAccept", () => {
 });
 
 describe("giftAcceptRedirect", () => {
-  it("sends the recipient to their Muse via /build — never the web quiz (Dave, 2026-12-02 15:56 ET)", () => {
+  it("sends the recipient TO MUSE — the Muse door, never a web flow (Dave, 2026-12-03 00:51 ET)", () => {
     const target = giftAcceptRedirect("gift_abc123");
-    assert.equal(target, "/build?gift=gift_abc123");
+    assert.equal(target, "https://muse.ai");
     assert.ok(!target.includes("build-quiz"), "gift lane never routes into the web quiz");
-  });
-
-  it("encodes the code", () => {
-    assert.equal(giftAcceptRedirect("a b/c"), "/build?gift=a%20b%2Fc");
+    assert.ok(!target.includes("/build"), "accept no longer lands on a web onboarding page");
   });
 });
 
@@ -398,6 +396,18 @@ describe("the one canonical template — Space slot (Dave, 2026-12-03 00:23 ET)"
     assert.equal(v.catalogued, false);
     assert.equal(v.name, "Some Custom Space");
     assert.equal(v.pitch, null);
+    assert.equal(v.inviteVideoUrl, null);
+  });
+
+  it("invite-ready v2 gate: TYE's catalog record carries the approved invite film; Studios carries none yet", () => {
+    assert.equal(resolveGiftSpace("thank-you-engine").inviteVideoUrl, "/gift/thank-you-engine-invite.mp4");
+    assert.equal(resolveGiftSpace("super-muse-studios").inviteVideoUrl, null);
+  });
+
+  it("webinar gate (Dave, 2026-12-03 17:21 ET): TYE's record carries the Gratitude Webinar; Studios carries none, so its page renders no webinar row and no Learn more button", () => {
+    assert.equal(resolveGiftSpace("thank-you-engine").webinarUrl, "/gift/gratitude-webinar.mp4");
+    assert.equal(resolveGiftSpace("super-muse-studios").webinarUrl, null);
+    assert.equal(resolveGiftSpace("some-custom-space").webinarUrl, null);
   });
 
   it("offerable = the kit catalog slugs (paid Spaces + free shelf)", () => {
@@ -477,10 +487,10 @@ describe("destination — any P&R page (Dave, 2026-12-03 00:35)", () => {
   it("the post-accept redirect uses the destination when present, gift code riding along — and re-validates it", () => {
     assert.equal(giftAcceptRedirect("gift_abc123", "/kits"), "/kits?gift=gift_abc123");
     assert.equal(giftAcceptRedirect("gift_abc123", "/build?x=1"), "/build?x=1&gift=gift_abc123");
-    assert.equal(giftAcceptRedirect("gift_abc123", null), "/build?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", null), "https://muse.ai");
     // A tampered row can never become an open redirect.
-    assert.equal(giftAcceptRedirect("gift_abc123", "https://evil.com/"), "/build?gift=gift_abc123");
-    assert.equal(giftAcceptRedirect("gift_abc123", "//evil.com"), "/build?gift=gift_abc123");
+    assert.equal(giftAcceptRedirect("gift_abc123", "https://evil.com/"), "https://muse.ai");
+    assert.equal(giftAcceptRedirect("gift_abc123", "//evil.com"), "https://muse.ai");
   });
 });
 
@@ -495,5 +505,49 @@ describe("invite quota math (10 per purchase)", () => {
     assert.equal(quotaRemaining(1, 25), 0);
     assert.equal(quotaRemaining(2, 7), 13);
     assert.equal(quotaRemaining(0, 0), 0);
+  });
+});
+
+describe("validatePersonalVideoUrl", () => {
+  it("accepts an MP4 on www.plunderandriffle.com and on the apex host", () => {
+    assert.deepEqual(validatePersonalVideoUrl("https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4"), {
+      ok: true,
+      value: "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4",
+    });
+    assert.equal(validatePersonalVideoUrl("https://plunderandriffle.com/gift/film.mp4").ok, true);
+  });
+
+  it("accepts an MP4 on a here.now temp page (extension case-insensitive)", () => {
+    assert.equal(validatePersonalVideoUrl("https://whimsy-lantern-p5x5.here.now/film.mp4").ok, true);
+    assert.equal(validatePersonalVideoUrl("https://whimsy-lantern-p5x5.here.now/FILM.MP4").ok, true);
+  });
+
+  it("rejects http, foreign hosts, non-MP4 paths, and garbage", () => {
+    for (const bad of [
+      "http://www.plunderandriffle.com/gift/film.mp4",
+      "https://evil.example.com/film.mp4",
+      "https://www.plunderandriffle.com.evil.com/film.mp4",
+      "https://sub.plunderandriffle.com/film.mp4",
+      "https://here.now.evil.com/film.mp4",
+      "https://www.plunderandriffle.com/gift/film.mov",
+      "https://whimsy-lantern-p5x5.here.now/",
+      "not a url",
+      "",
+      "   ",
+      42,
+      null,
+      undefined,
+    ]) {
+      assert.equal(validatePersonalVideoUrl(bad).ok, false, String(bad));
+    }
+  });
+
+  it("serializes personalVideoUrl (null when unset)", () => {
+    assert.equal(serializeGiftInvite(row).personalVideoUrl, null);
+    assert.equal(
+      serializeGiftInvite({ ...row, personalVideoUrl: "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4" })
+        .personalVideoUrl,
+      "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4",
+    );
   });
 });

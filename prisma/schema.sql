@@ -343,6 +343,7 @@ CREATE TABLE "GiftInvite" (
     "acceptedAt" DATETIME,
     "expiresAt" DATETIME,
     "destinationPath" TEXT,
+    "personalVideoUrl" TEXT,
     "createdById" TEXT,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" DATETIME NOT NULL
@@ -534,3 +535,112 @@ CREATE UNIQUE INDEX "OnboardingStep_sessionId_stepKey_key" ON "OnboardingStep"("
 
 -- CreateIndex
 CREATE INDEX "OnboardingStep_sessionId_idx" ON "OnboardingStep"("sessionId");
+CREATE TABLE "ClosingGiftOrder" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "listingUrl" TEXT,
+    "address" TEXT,
+    "style" TEXT NOT NULL,
+    "planId" TEXT NOT NULL,
+    "familyName" TEXT NOT NULL,
+    "agentName" TEXT NOT NULL,
+    "brokerage" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "note" TEXT,
+    "refCode" TEXT,
+    "userId" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'received'
+);
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_createdAt_idx" ON "ClosingGiftOrder"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_status_idx" ON "ClosingGiftOrder"("status");
+
+-- CreateIndex
+CREATE INDEX "ClosingGiftOrder_userId_idx" ON "ClosingGiftOrder"("userId");
+
+
+-- CreateTable
+CREATE TABLE "VendorQuoteRequest" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "homeownerName" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "phone" TEXT,
+    "address" TEXT,
+    "city" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "giftRef" TEXT,
+    "refCode" TEXT,
+    "source" TEXT NOT NULL DEFAULT 'retail-page',
+    "userId" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'received'
+);
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_createdAt_idx" ON "VendorQuoteRequest"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_status_idx" ON "VendorQuoteRequest"("status");
+
+-- CreateIndex
+CREATE INDEX "VendorQuoteRequest_userId_idx" ON "VendorQuoteRequest"("userId");
+
+
+-- CreateTable
+CREATE TABLE "ClosingFrameWaitlist" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "brokerage" TEXT,
+    "source" TEXT NOT NULL DEFAULT 'closinggift-page',
+    "refCode" TEXT
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClosingFrameWaitlist_email_key" ON "ClosingFrameWaitlist"("email");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameWaitlist_createdAt_idx" ON "ClosingFrameWaitlist"("createdAt");
+
+
+-- CreateTable
+CREATE TABLE "ClosingFrameCreation" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "userId" TEXT,
+    "email" TEXT,
+    "accessToken" TEXT NOT NULL,
+    "listingUrl" TEXT,
+    "address" TEXT,
+    "style" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'received',
+    "pullJobId" TEXT,
+    "paintJobId" TEXT,
+    "paintingBlobKey" TEXT,
+    "paintingData" BLOB,
+    "paintingMime" TEXT,
+    "paintingSize" INTEGER,
+    "error" TEXT,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "claimedAt" DATETIME
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClosingFrameCreation_accessToken_key" ON "ClosingFrameCreation"("accessToken");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_createdAt_idx" ON "ClosingFrameCreation"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_status_idx" ON "ClosingFrameCreation"("status");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_userId_idx" ON "ClosingFrameCreation"("userId");
+
+-- CreateIndex
+CREATE INDEX "ClosingFrameCreation_email_idx" ON "ClosingFrameCreation"("email");

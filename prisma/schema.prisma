@@ -510,6 +510,7 @@ model GiftInvite {
   acceptedAt     DateTime? // When the recipient accepted via the public /gift/<code> page (first accept only)
   expiresAt      DateTime? // Temp-page expiry (Dave, 2026-12-03): createdAt + 24h; null = legacy row, non-expiring
   destinationPath String? // Any P&R page the invite points to (Dave, 2026-12-03 00:35): site-relative path only, validated in gift-invite-core; separate from the included-Space grant
+  personalVideoUrl String? // The recipient's personalized Demo Creator film, set via the bridge attach tool; null = page uses the Space catalog film
   createdById    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -566,4 +567,123 @@ model OnboardingStep {
 
   @@unique([sessionId, stepKey])
   @@index([sessionId])
+}
+
+// ─── Closing Gift orders (/closinggift retail page) ─────────────────
+// One row per order submitted on the public /closinggift page before
+// the buyer is sent to Whop checkout. The listing is identified by
+// listingUrl OR address (at least one is required — validation-level,
+// see lib/closing-gift.ts); the Closing Frame paint chain only needs
+// the hero photo + address. planId is validated against the style
+// tier server-side, never trusted from the client. Plain id columns,
+// no relations — like Intake, this is an order record, not a member
+// record; userId is stamped only when a Whop session exists.
+model ClosingGiftOrder {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  listingUrl String?
+  address    String?
+  style      String // loose | ink | fine | oil
+  planId     String
+  familyName String
+  agentName  String
+  brokerage  String
+  email      String
+  note       String?
+  refCode    String?
+  userId     String?
+  status     String   @default("received") // received | ...
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
+
+model VendorQuoteRequest {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  homeownerName String
+  email         String
+  phone         String?
+  address       String?
+  city          String
+  category      String // Roofing | HVAC | Plumbing | Electrical | Painting | Remodeling | Landscaping | House cleaning | Handyman | Other
+  description   String
+  giftRef       String?
+  refCode       String?
+  source        String   @default("retail-page")
+  userId        String?
+  status        String   @default("received") // received | ...
+  // Intake → Space handoff bookkeeping (Dave's pick A, 2026-12-03):
+  // the drain executor claims a received row, creates the request in
+  // the Homeowner Quotes Space, and writes the Space request id back
+  // here. spaceRequestId set = handed off, exactly once, ever.
+  spaceRequestId  String?
+  handoffStatus   String? // claimed | handed_off | failed | exhausted
+  handoffError    String?
+  handoffAttempts Int     @default(0)
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
+
+model ClosingFrameWaitlist {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  name      String
+  email     String   @unique // stored lowercased by lib/closing-frame-waitlist.ts — the dedupe key
+  brokerage String?
+  source    String   @default("closinggift-page")
+  // Who sent them (Dave, 2026-12-03): the member whose ?a= link they arrived on.
+  refCode   String?
+
+  @@index([createdAt])
+}
+
+// A visitor's own rendered painting, saved on the site (Dave,
+// 2026-12-03: "users can render and save their creations"). The
+// /closinggift page posts a render request here; the render drain
+// (secret-gated handoff doors, the vendor-quote pattern) works it
+// through the Closing Frame Space's pull + paint chain and writes
+// the finished painting's bytes back onto this row — paintingData
+// is the real file the Space produced, served by the download
+// route. Identity is the lightest honest one: userId when a Whop
+// session exists at submit time, else the email the visitor gave
+// (lowercased; a later sign-in with the same verified Whop email
+// claims the row in My Creations) plus a per-creation accessToken
+// the page holds in the browser so an anonymous visitor can poll
+// status and download without an account.
+model ClosingFrameCreation {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  userId          String?
+  email           String?
+  accessToken     String    @unique
+  listingUrl      String?
+  address         String?
+  style           String // loose | ink | fine | oil (site style ids, lib/closing-frame-creation.ts)
+  status          String    @default("received") // received | claimed | done | failed | exhausted
+  pullJobId       String? // Closing Frame Space job ids, stored as text
+  paintJobId      String?
+  paintingBlobKey String? // the Space's blob key — audit link to the original
+  paintingData    Bytes? // the finished painting file, written back by the drain
+  paintingMime    String?
+  paintingSize    Int?
+  error           String?
+  attempts        Int       @default(0) // failure completions only; stage claims don't count
+  claimedAt       DateTime? // drain lease stamp
+  // Delivery email (Dave, 2026-12-03): a done creation WITH an email
+  // gets its painting emailed once via Muse Mail. renderEmailedAt is
+  // the one-way marker — set exactly once, ever. The rest is the
+  // drain's claim lease + failure bookkeeping for that send.
+  renderEmailedAt      DateTime?
+  renderEmailError     String?
+  renderEmailAttempts  Int       @default(0)
+  renderEmailClaimedAt DateTime?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+  @@index([email])
 }
