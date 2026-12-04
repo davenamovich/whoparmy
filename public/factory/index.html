@@ -96,11 +96,11 @@ a{-webkit-tap-highlight-color:transparent}
 .part .part-num{font:italic 400 26px var(--font-display);color:var(--gold-deep);display:block;margin-bottom:8px}
 
 /* package status + result */
-.pkg-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px)}
+.pkg-card{border:1px solid var(--border);background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:clamp(20px,4vw,44px);min-width:0}
 .pkg-card h3{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
 .pkg-card>p{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:8px}
-.pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;margin-top:8px}
-@media(max-width:900px){.pkg-grid{grid-template-columns:1fr}}
+.pkg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start;margin-top:8px}
+@media(max-width:900px){.pkg-grid{grid-template-columns:minmax(0,1fr)}}
 .fact-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .fact-list li{display:flex;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px}
 .fact-list .f-name{font-weight:600}
