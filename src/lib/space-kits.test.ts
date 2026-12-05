@@ -15,7 +15,7 @@ describe("SPACE_KITS — only verified kit gits are offered", () => {
     // MANIFEST.json + README.md at root).
     assert.equal(
       SPACE_KITS["mission-control-2"].commit,
-      "55a42eb20310c65354ae63d130479ad7517d3978",
+      "766d90cd0c934dbabc025947987d661e8b0a06a1",
     );
   });
   it("thank-you-engine is pinned to its verified v1.0.2 HEAD", () => {

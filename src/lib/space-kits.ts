@@ -62,7 +62,7 @@ export const SPACE_KITS: Record<string, SpaceKit> = {
     "mission-control-2",
     "Mission Control 2",
     "plunderandriffle/mission-control-2-kit",
-    "55a42eb20310c65354ae63d130479ad7517d3978",
+    "766d90cd0c934dbabc025947987d661e8b0a06a1",
   ),
   "thank-you-engine": kit(
     "thank-you-engine",
