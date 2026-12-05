@@ -561,6 +561,100 @@ export function spaceOutcome(slug: string): string | null {
   return SPACE_OUTCOMES[slug] ?? null;
 }
 
+/**
+ * ─── PER-SPACE STACKS FOR INVITES WITHOUT A PUBLIC KIT GIT (Dave,
+ * 2026-12-05) ─────────────────────────────────────────────────────
+ * The gift prompt customization fix: an invite's doing prompt must
+ * carry the RIGHT Space's stack, not the generic onboarding prompt
+ * with a name slotted in. Spaces with a verified public kit git live
+ * in SPACE_KITS (lib/space-kits) and ride the prompt as a pinned kit
+ * URL. Invite-ready Spaces WITHOUT a public kit git live HERE: their
+ * real install path + lane list, resolved from the invite's slug, so
+ * the recipient's Muse installs (connects, confirms, runs) that
+ * Space clean. NEVER invent a kit git for an entry here — the whole
+ * point of this registry is the honest path for Spaces whose kit is
+ * not publicly fetchable.
+ *
+ * realtor-muse-factory: its kit (realtor-muse-factory-kit) is
+ * private/local-only with zero remotes, so there is no git a
+ * recipient's Muse could fetch. Its install path is the operator
+ * grant rail this file already documents: access is the grant
+ * recorded at handover via grant_space_access, confirmed by the
+ * recipient's Muse through list_my_spaces, and the Factory runs
+ * through the Spaces gateway. Its lanes are the ones its own public
+ * /realtorfactory page names (listing research & marketing angles,
+ * Leads Activation, Call Back, the Closing Experience, Homeowner
+ * Quotes, Grow My Referrals) — sourced from whoparmy-resident data,
+ * not invented.
+ */
+export interface GiftSpaceStack {
+  /** Invite-ready Space slug. */
+  slug: string;
+  /** The Space's display name — the prompt's setup target. */
+  spaceName: string;
+  /** How access + install actually work for this Space, as one
+   *  instruction block a cold Muse can execute. */
+  install: string;
+  /** The same install path as ONE line, for the gift page itself. */
+  pageLine: string;
+  /** The Space's lanes — what the recipient's Muse can run. */
+  lanes: string[];
+}
+
+export const GIFT_SPACE_STACKS: Record<string, GiftSpaceStack> = {
+  "realtor-muse-factory": {
+    slug: "realtor-muse-factory",
+    spaceName: "Realtor Muse Factory",
+    install:
+      "It is an operator gift, not a purchase and not a kit download: the operator grant is recorded on my record at handover (grant_space_access), and there is no kit git to fetch for it. After we connect, call list_my_spaces and confirm Realtor Muse Factory is on my record before anything else; if it is not there, stop and tell me plainly — never work around a missing grant. The Factory then runs through the Plunder & Riffle Spaces gateway (list, run, get).",
+    pageLine:
+      "access is the operator grant recorded at handover — after you connect, your Muse confirms it in your Spaces before anything else. Its lanes: listing research & marketing angles, Leads Activation, Call Back call packs, the Closing Experience, Homeowner Quotes, and Grow My Referrals.",
+    lanes: [
+      "Listing research & marketing angles — I paste one listing link (or the address and facts for a new listing) and you research it first: a research sheet, five marketing angles standing on real facts, social posts and open-house copy, all queued for my approval; a narrated Listing Video script written to the listing photos is a separate, separately-approved step",
+      "Leads Activation — my old leads revived: a three-touch sequence in my voice matched to each lead's type, and for a seller lead their listing film made BEFORE any outreach, so the first message leads with finished work; a reply stops that lead's sequence on the spot",
+      "Call Back — a call pack prepared for a contact I pick: call script, talking points, and email and text drafts; the Factory queues preparation only — it dials nothing and sends nothing itself",
+      "The Closing Experience — one job carries a closing end to end: the personalized house portrait, the thank-you draft, the referral and review drafts, the homeowner invite, and the follow-up plan, each with a status and a next action",
+      "Homeowner Quotes — my buyer gets a personal invite from me, then asks Muse for quotes on anything for their home; Muse finds up to 10 real local vendors, drafts the outreach, handles replies after approval, and brings the findings back side by side — it never hires or commits for them",
+      "Grow My Referrals — partner prospects (agents, mortgage partners, local businesses) found from public business information, every candidate carrying its source, each drafted a personal invite of their own",
+    ],
+  },
+};
+
+/** The stack for an invite's included Space, when that Space is in
+ *  the no-public-kit registry above. Null for a slug with a public
+ *  kit (those ride SPACE_KITS), an unknown slug, or no selection. */
+export function giftSpaceStack(slug: string | null | undefined): GiftSpaceStack | null {
+  if (!slug?.trim()) return null;
+  return GIFT_SPACE_STACKS[slug.trim()] ?? null;
+}
+
+/**
+ * ─── THE PROMPT GATE (Dave, 2026-12-05) ───────────────────────────
+ * The gift page's Muse doors (Get-the-app + Accept) stay LOCKED
+ * until the doing-prompt step is done — the prompt copied, or the
+ * recipient's explicit acknowledgement ("I've copied it / I already
+ * have Muse — continue"). Before this gate, both doors routed
+ * around the instructions entirely: a fresh recipient tapping either
+ * one reached Muse with no prompt, no bridge step, and no route to
+ * Mission Control (verified live 2026-12-05, incognito). The pure
+ * predicate lives here so the page's client wrapper and the unit
+ * tests share exactly one definition of "unlocked".
+ */
+export interface GiftPromptGateState {
+  /** The recipient tapped the prompt's copy button and the copy landed. */
+  promptCopied: boolean;
+  /** The recipient explicitly acknowledged the prompt step instead. */
+  acknowledged: boolean;
+}
+
+export function giftDoorsUnlocked(state: GiftPromptGateState): boolean {
+  return Boolean(state?.promptCopied || state?.acknowledged);
+}
+
+/** What a locked door tap tells the recipient (the wrapper also
+ *  scrolls them to the prompt row). */
+export const GIFT_GATE_HINT = "First copy your prompt — it's the instructions your Muse needs.";
+
 /** The copyable invite note an operator hands to a recipient manually
  *  (Dave, 2026-12-02: SHORT — the note is a pointer, the work happens on
  *  the /gift/<code> page; SPACE-FIRST — when the invite includes a

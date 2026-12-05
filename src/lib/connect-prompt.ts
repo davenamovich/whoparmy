@@ -29,6 +29,8 @@
  * bridge credential — the engine entitlement is the gate.
  */
 
+import type { GiftSpaceStack } from "./gift-invite-core.ts";
+
 export const BRIDGE_MCP_URL = "https://whop.plunderandriffle.com/api/bridge/mcp";
 export const BRIDGE_EXCHANGE_URL = "https://www.plunderandriffle.com/api/bridge/exchange";
 export const BRIDGE_CODE_URL = "https://www.plunderandriffle.com/bridge-code";
@@ -56,17 +58,32 @@ export interface ConnectPromptInput {
    * its name becomes the setup target. Null = the default flow.
    */
   spaceKit?: { spaceName: string; gitUrl: string } | null;
+  /**
+   * The included Space's stack when it has NO public kit git (Dave,
+   * 2026-12-05, gift customization): a GIFT_SPACE_STACKS entry from
+   * lib/gift-invite-core — the Space's real install path (operator
+   * grant → list_my_spaces confirmation → Spaces gateway) + its
+   * lanes, inserted as a prompt step after the onboarding-kit step.
+   * Mutually exclusive with spaceKit in practice (a Space has either
+   * a public kit git or a stack entry, never both).
+   */
+  spaceStack?: GiftSpaceStack | null;
   /** The invite's chosen P&R page — the post-connect landing. */
   destinationPath?: string | null;
 }
 
-function tailSteps(firstWinSpace: string, giftCode?: string | null, destinationPath?: string | null, spaceKit?: { spaceName: string; gitUrl: string } | null): string[] {
+function tailSteps(firstWinSpace: string, giftCode?: string | null, destinationPath?: string | null, spaceKit?: { spaceName: string; gitUrl: string } | null, spaceStack?: GiftSpaceStack | null): string[] {
   const steps: string[] = [
     `Fetch the onboarding kit from GitHub at this exact pinned version: ${ONBOARDING_KIT_URL} — read its MANIFEST.json and README.md first, then follow its skills/super-muse-onboarding skill (and its onboarding-helper) for everything after this prompt. The kit carries the onboarding steps, the per-Space registry, and the scoped first-win prompts; work from the kit, not from memory.`,
   ];
   if (spaceKit) {
     steps.push(
       `For my ${spaceKit.spaceName} setup, also fetch that Space's kit git at this exact pinned version: ${spaceKit.gitUrl} — read its MANIFEST.json and README.md first, then follow it for the ${spaceKit.spaceName} setup.`,
+    );
+  }
+  if (spaceStack) {
+    steps.push(
+      `My ${spaceStack.spaceName} access and stack: ${spaceStack.install} Its lanes: ${spaceStack.lanes.join("; ")}.`,
     );
   }
   steps.push(
@@ -94,7 +111,7 @@ function connectSteps(credentialStep: string): string[] {
  * it) → neither (gift guest: walk them to /bridge-code to get one).
  */
 export function buildConnectPrompt(input: ConnectPromptInput): string {
-  const firstWinSpace = input.spaceKit?.spaceName || input.spaceName?.trim() || DEFAULT_FIRST_WIN_SPACE;
+  const firstWinSpace = input.spaceKit?.spaceName || input.spaceName?.trim() || input.spaceStack?.spaceName || DEFAULT_FIRST_WIN_SPACE;
   const lines: string[] = [];
 
   if (input.token) {
@@ -133,7 +150,7 @@ export function buildConnectPrompt(input: ConnectPromptInput): string {
     );
   }
 
-  const tail = tailSteps(firstWinSpace, input.giftCode, input.destinationPath, input.spaceKit);
+  const tail = tailSteps(firstWinSpace, input.giftCode, input.destinationPath, input.spaceKit, input.spaceStack);
   const start = lines.filter((l) => /^\d+\. /.test(l)).length;
   lines.push(...tail.map((s, i) => `${start + i + 1}. ${s}`));
   return lines.join("\n");

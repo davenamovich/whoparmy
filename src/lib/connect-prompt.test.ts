@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { buildConnectPrompt, ONBOARDING_KIT_URL } from "./connect-prompt.ts";
+import { GIFT_SPACE_STACKS } from "./gift-invite-core.ts";
 import { SPACE_KITS } from "./space-kits.ts";
 
 const PINNED_SHA = "a290e66085332ed298de6ac7280213f2896dc813";
@@ -106,5 +107,55 @@ describe("buildConnectPrompt — picked Space kit (bridge-code selector)", () =>
     assert.match(p, /list_my_spaces/);
     assert.ok(!p.includes("dashboard.thanks.io/r/"), "no pasted thanks.io referral link");
     assertDoingPrompt(p);
+  });
+});
+
+describe("buildConnectPrompt — per-Space gift stack customization (2026-12-05)", () => {
+  const tye = SPACE_KITS["thank-you-engine"];
+  const factoryStack = GIFT_SPACE_STACKS["realtor-muse-factory"];
+  const tyePrompt = buildConnectPrompt({
+    giftCode: "gift_tye_test",
+    museCode: "S8IQY7",
+    spaceName: "Thank You Engine",
+    spaceKit: tye,
+  });
+  const factoryPrompt = buildConnectPrompt({
+    giftCode: "gift_factory_test",
+    museCode: "S8IQY7",
+    spaceName: "Realtor Muse Factory",
+    spaceStack: factoryStack,
+  });
+  it("a thank-you-engine invite's prompt carries its own pinned kit git", () => {
+    assert.ok(tyePrompt.includes(tye.gitUrl), "pinned TYE kit URL");
+    assert.ok(tyePrompt.includes(tye.commit), "full pinned TYE kit sha");
+    assert.match(tyePrompt, /first win in Thank You Engine/);
+  });
+  it("a realtor-muse-factory invite's prompt carries the Factory stack, not a kit git", () => {
+    assert.match(factoryPrompt, /first win in Realtor Muse Factory/);
+    assert.match(factoryPrompt, /list_my_spaces/);
+    assert.match(factoryPrompt, /grant_space_access/);
+    assert.match(factoryPrompt, /Spaces gateway/);
+    for (const lane of ["Leads Activation", "Call Back", "Closing Experience", "Homeowner Quotes", "Grow My Referrals"]) {
+      assert.ok(factoryPrompt.includes(lane), `factory lane in prompt: ${lane}`);
+    }
+    // No invented public kit for the Factory — its kit is private.
+    assert.ok(!factoryPrompt.includes("realtor-muse-factory-kit"), "no invented factory kit git");
+  });
+  it("the two prompts are different and slug-correct (neither is the generic prompt)", () => {
+    assert.notEqual(tyePrompt, factoryPrompt);
+    assert.ok(!tyePrompt.includes("Realtor Muse Factory"), "TYE prompt never names the Factory");
+    assert.ok(!factoryPrompt.includes("thank-you-engine-kit"), "Factory prompt never carries the TYE kit");
+    assert.ok(!factoryPrompt.includes(tye.gitUrl), "Factory prompt never carries the TYE kit URL");
+  });
+  it("a gift prompt with neither kit nor stack stays the generic onboarding prompt", () => {
+    const generic = buildConnectPrompt({ giftCode: "gift_plain", museCode: "S8IQY7", spaceName: "Super Muse Studios" });
+    assert.ok(!generic.includes("thank-you-engine-kit"), "no TYE kit in generic");
+    assert.ok(!generic.includes("Grow My Referrals"), "no Factory stack in generic");
+    assert.ok(!generic.includes("grant_space_access"), "no Factory grant step in generic");
+    assertDoingPrompt(generic);
+  });
+  it("stack-only input still targets the Factory as the first win", () => {
+    const p = buildConnectPrompt({ giftCode: "gift_stack_only", spaceStack: factoryStack });
+    assert.match(p, /first win in Realtor Muse Factory/);
   });
 });

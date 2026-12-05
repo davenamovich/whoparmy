@@ -17,13 +17,20 @@ import styles from "./gift-warm.module.css";
  * Re-skinned 2026-12-03 (15:22 ET) as an app-store row button in the
  * trifecta warm design — one click copies, the label flips to the
  * copied state. Behaviour unchanged.
+ *
+ * PROMPT GATE (Dave, 2026-12-05): a successful copy now also reports
+ * up via onCopied — the gift page's start section (gift-start.tsx)
+ * keeps both Muse doors locked until the prompt is copied or
+ * explicitly acknowledged (the pure predicate is giftDoorsUnlocked
+ * in lib/gift-invite-core).
  */
-export function CopyPromptBlock({ prompt }: { prompt: string }) {
+export function CopyPromptBlock({ prompt, onCopied }: { prompt: string; onCopied?: () => void }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
+      onCopied?.();
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);

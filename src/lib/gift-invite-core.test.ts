@@ -1,8 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  GIFT_GATE_HINT,
+  GIFT_SPACE_STACKS,
   GIFT_TIERS,
   giftAcceptRedirect,
+  giftDoorsUnlocked,
+  giftSpaceStack,
   giftInviteNote,
   giftInviteUrl,
   inviteExpiresAt,
@@ -606,5 +610,57 @@ describe("validatePersonalVideoUrl", () => {
         .personalVideoUrl,
       "https://www.plunderandriffle.com/gift/personal-tye-pat-luck.mp4",
     );
+  });
+});
+
+describe("giftDoorsUnlocked — the prompt gate (2026-12-05)", () => {
+  it("starts locked: neither copied nor acknowledged", () => {
+    assert.equal(giftDoorsUnlocked({ promptCopied: false, acknowledged: false }), false);
+  });
+  it("unlocks when the prompt is copied", () => {
+    assert.equal(giftDoorsUnlocked({ promptCopied: true, acknowledged: false }), true);
+  });
+  it("unlocks on the explicit acknowledgement instead", () => {
+    assert.equal(giftDoorsUnlocked({ promptCopied: false, acknowledged: true }), true);
+  });
+  it("stays unlocked once either has happened", () => {
+    assert.equal(giftDoorsUnlocked({ promptCopied: true, acknowledged: true }), true);
+  });
+  it("carries a hint that names the prompt step", () => {
+    assert.match(GIFT_GATE_HINT, /copy your prompt/i);
+  });
+});
+
+describe("GIFT_SPACE_STACKS — stacks for invites without a public kit git (2026-12-05)", () => {
+  const factory = GIFT_SPACE_STACKS["realtor-muse-factory"];
+  it("carries the Realtor Muse Factory install path: operator grant, list_my_spaces confirmation, Spaces gateway", () => {
+    assert.ok(factory, "factory stack exists");
+    assert.equal(factory.spaceName, "Realtor Muse Factory");
+    assert.match(factory.install, /grant_space_access/);
+    assert.match(factory.install, /list_my_spaces/);
+    assert.match(factory.install, /Spaces gateway/);
+    assert.match(factory.pageLine, /operator grant/);
+  });
+  it("names the Factory lanes from its own public page", () => {
+    const all = factory.lanes.join("\n");
+    for (const lane of ["Listing research", "Leads Activation", "Call Back", "Closing Experience", "Homeowner Quotes", "Grow My Referrals"]) {
+      assert.ok(all.includes(lane), `lane named: ${lane}`);
+    }
+    assert.ok(factory.lanes.length >= 5, "at least five lanes");
+  });
+  it("never invents a kit git for the Factory (its kit is private/local-only)", () => {
+    const serialized = JSON.stringify(factory);
+    assert.ok(!serialized.includes("github.com"), "no git URL anywhere in the stack entry");
+    assert.ok(!serialized.includes("realtor-muse-factory-kit"), "no kit repo name");
+  });
+  it("resolves by slug, and only for registered slugs", () => {
+    assert.equal(giftSpaceStack("realtor-muse-factory")?.slug, "realtor-muse-factory");
+    assert.equal(giftSpaceStack(" realtor-muse-factory ")?.slug, "realtor-muse-factory");
+    // thank-you-engine has a public kit git (SPACE_KITS) — no stack entry.
+    assert.equal(giftSpaceStack("thank-you-engine"), null);
+    assert.equal(giftSpaceStack("no-such-space"), null);
+    assert.equal(giftSpaceStack(null), null);
+    assert.equal(giftSpaceStack(undefined), null);
+    assert.equal(giftSpaceStack(""), null);
   });
 });

@@ -18,12 +18,34 @@ import styles from "./gift-warm.module.css";
  *
  * Re-skinned 2026-12-03 (15:22 ET) as the app-store row button in the
  * trifecta warm design. Behaviour unchanged.
+ *
+ * PROMPT GATE (Dave, 2026-12-05): while `locked` (the doing prompt
+ * neither copied nor acknowledged — giftDoorsUnlocked in
+ * lib/gift-invite-core), a click does NOT POST the accept and does
+ * NOT navigate; it hands back to onLockedTap, which scrolls the
+ * guest to the prompt row and shows the gate hint. The old header
+ * assumption above ("the guest pastes the doing prompt copyable on
+ * the page") is now enforced by the flow instead of assumed.
  */
-export function AcceptButton({ code, alreadyAccepted }: { code: string; alreadyAccepted: boolean }) {
+export function AcceptButton({
+  code,
+  alreadyAccepted,
+  locked,
+  onLockedTap,
+}: {
+  code: string;
+  alreadyAccepted: boolean;
+  locked?: boolean;
+  onLockedTap?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function accept() {
+    if (locked) {
+      onLockedTap?.();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -41,7 +63,7 @@ export function AcceptButton({ code, alreadyAccepted }: { code: string; alreadyA
 
   return (
     <>
-      <button type="button" onClick={accept} disabled={busy} className={styles.btnPrimary}>
+      <button type="button" onClick={accept} disabled={busy} aria-disabled={locked || undefined} className={styles.btnPrimary}>
         {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : null}
         {alreadyAccepted ? "Open Muse & continue" : "Accept & open Muse"}
         <ArrowRight size={17} aria-hidden="true" />

@@ -1,16 +1,10 @@
-import { BookOpen, Check, ClipboardCopy, Download, Gift, MousePointerClick, Play } from "lucide-react";
+import { BookOpen, Check, Gift, Play } from "lucide-react";
 import { db } from "@/lib/db";
-import {
-  isGiftInviteShowable,
-  MUSE_APP_STORE_URL,
-  MUSE_GOOGLE_PLAY_URL,
-  resolveGiftSpace,
-} from "@/lib/gift-invite-core";
+import { giftSpaceStack, isGiftInviteShowable, resolveGiftSpace } from "@/lib/gift-invite-core";
 import { getOwnMuseInviteCode } from "@/lib/bridge";
 import { buildConnectPrompt } from "@/lib/connect-prompt";
-import { AcceptButton } from "./accept-button";
-import { CopyCodeChip } from "./copy-code";
-import { CopyPromptBlock } from "./copy-prompt";
+import { SPACE_KITS } from "@/lib/space-kits";
+import { GiftStartSection } from "./gift-start";
 import styles from "./gift-warm.module.css";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +66,17 @@ export const dynamic = "force-dynamic";
  * photo — never a house/listing/painting (TYE is not realtor-only);
  * Studios uses a real still from Super Muse Episode 1 (a florist
  * in her shop — a working business, not a product screen).
+ *
+ * ─── PROMPT GATE + PER-SPACE STACK (Dave, 2026-12-05) ────────────
+ * The 3 start rows now live in gift-start.tsx behind the prompt
+ * gate: both Muse doors (Get the app + Accept) stay locked until
+ * the doing prompt is copied or explicitly acknowledged — the
+ * pre-fix rows were independent and routed around the instructions
+ * entirely (verified live in incognito: Accept → Muse, no prompt,
+ * no bridge step). The prompt AND the page now also carry the
+ * invite's own Space stack: SPACE_KITS' pinned kit when the Space
+ * has a public kit git, else its GIFT_SPACE_STACKS install path
+ * (Realtor Muse Factory) — never the generic prompt alone.
  */
 
 const DEAD_END = "This invite isn't active — ask the person who sent it for a fresh one.";
@@ -226,6 +231,25 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
     ? await db.user.findUnique({ where: { id: invite.createdById }, select: { name: true, whopUsername: true } }).catch(() => null)
     : null;
   const inviterName = inviter?.whopUsername ?? inviter?.name ?? null;
+  // THE SPACE'S STACK for this invite (Dave, 2026-12-05, gift
+  // customization): the prompt and the page carry the RIGHT Space's
+  // stack, not the generic onboarding prompt with a name slotted in.
+  // A Space with a verified public kit git rides SPACE_KITS as a
+  // pinned kit step; a Space without one (Realtor Muse Factory —
+  // private kit, no public git, never invented) rides its
+  // GIFT_SPACE_STACKS entry: the real install path (operator grant →
+  // list_my_spaces confirmation → Spaces gateway) + its lanes.
+  const spaceKit = space ? (SPACE_KITS[space.slug] ?? null) : null;
+  const spaceStack = space ? giftSpaceStack(space.slug) : null;
+  // The page's own stack line (the instructions section names the
+  // included Space + how it installs, not only the copied prompt).
+  const stackLine = space
+    ? spaceKit
+      ? `This invite includes ${space.name} — your prompt carries its own pinned kit, so its stack installs clean.`
+      : spaceStack
+        ? `This invite includes ${space.name} — ${spaceStack.pageLine}`
+        : `This invite includes ${space.name}.`
+    : null;
   // THE DOING PROMPT for this guest (Dave, 2026-12-03): the canonical
   // builder, with this invite's slots — gift code, the inviter's Muse
   // code, the selected Space as the first win, and the destination as
@@ -234,6 +258,8 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
     giftCode: invite.code,
     museCode: inviterCode.code,
     spaceName,
+    spaceKit: spaceKit ? { spaceName: spaceKit.spaceName, gitUrl: spaceKit.gitUrl } : null,
+    spaceStack,
     destinationPath: invite.destinationPath,
   });
   const expiryLine = invite.expiresAt
@@ -434,91 +460,27 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
           </section>
         )}
 
-        {/* ── START — 3 app-store rows, one tap each ───────────── */}
+        {/* ── START — 3 app-store rows, gated on the prompt step
+            (Dave, 2026-12-05): the rows live in GiftStartSection, one
+            client wrapper holding the prompt gate — both Muse doors
+            (Get the app + Accept) stay locked until the doing prompt
+            is copied or explicitly acknowledged, so no fresh
+            recipient can reach Muse without the instructions. */}
         <section aria-label="How it works" className={styles.section}>
           <p className={styles.eyebrowDark}>How it works</p>
           <h2 className={styles.secTitle}>
             Three taps. <em>That&apos;s it.</em>
           </h2>
-          <div className={styles.rows}>
-            {/* Row 1 — Get Muse */}
-            <div className={styles.row}>
-              <span className={styles.iconTile} aria-hidden="true">
-                <Download size={26} strokeWidth={1.6} />
-              </span>
-              <div className={styles.rowText}>
-                <h3 className={styles.rowTitle}>Get Muse</h3>
-                <p className={styles.rowLine}>Free — download the app (publisher: Meta Platforms, Inc.) and sign up.</p>
-                <p className={styles.smallLinks}>
-                  Also on{" "}
-                  <a href={MUSE_GOOGLE_PLAY_URL} target="_blank" rel="noreferrer">
-                    Google Play
-                  </a>{" "}
-                  ·{" "}
-                  <a href="https://muse.ai" target="_blank" rel="noreferrer">
-                    muse.ai
-                  </a>
-                </p>
-              </div>
-              <div className={styles.rowAction}>
-                <a className={styles.btnPrimary} href={MUSE_APP_STORE_URL} target="_blank" rel="noreferrer">
-                  Get the app
-                </a>
-              </div>
-            </div>
-
-            {/* Row 2 — Copy your prompt (one click) */}
-            <div className={styles.row}>
-              <span className={styles.iconTile} aria-hidden="true">
-                <ClipboardCopy size={26} strokeWidth={1.6} />
-              </span>
-              <div className={styles.rowText}>
-                <h3 className={styles.rowTitle}>Copy your prompt</h3>
-                <p className={styles.rowLine}>One tap copies it — paste it into Muse and it connects for you.</p>
-                {inviterCode.code ? (
-                  <>
-                    <CopyCodeChip code={inviterCode.code} />
-                    <p className={styles.rowLine}>
-                      {inviterName ? `${inviterName}'s` : "Your inviter's"} code — enter it{" "}
-                      <strong>the same day you sign up</strong> (Settings → Redeem token; codes work within 48
-                      hours).
-                    </p>
-                  </>
-                ) : (
-                  <p className={styles.rowLine}>
-                    Also enter the Muse code that came with this invite <strong>the same day you sign up</strong>{" "}
-                    (Settings → Redeem token; codes work within 48 hours).
-                  </p>
-                )}
-              </div>
-              <div className={styles.rowAction}>
-                <CopyPromptBlock prompt={doingPrompt} />
-              </div>
-            </div>
-
-            {/* Row 3 — Accept */}
-            <div className={styles.row}>
-              <span className={styles.iconTile} aria-hidden="true">
-                <MousePointerClick size={26} strokeWidth={1.6} />
-              </span>
-              <div className={styles.rowText}>
-                <h3 className={styles.rowTitle}>Accept &amp; start</h3>
-                <p className={styles.rowLine}>
-                  Muse confirms your {spaceName ? `${spaceName} access` : "access"} live, then walks you in — one
-                  step at a time.
-                  {invite.destinationPath && <> Then it takes you to the page this invite points to.</>}
-                </p>
-                {alreadyAccepted && (
-                  <p className={styles.acceptedNote}>
-                    You&apos;ve already accepted this invite — continue into onboarding any time.
-                  </p>
-                )}
-              </div>
-              <div className={styles.rowAction}>
-                <AcceptButton code={invite.code} alreadyAccepted={alreadyAccepted} />
-              </div>
-            </div>
-          </div>
+          <GiftStartSection
+            code={invite.code}
+            alreadyAccepted={alreadyAccepted}
+            prompt={doingPrompt}
+            spaceName={spaceName}
+            hasDestination={Boolean(invite.destinationPath)}
+            inviterCode={inviterCode.code}
+            inviterName={inviterName}
+            stackLine={stackLine}
+          />
         </section>
 
         {expiryLine && <p className={styles.expiry}>{expiryLine}</p>}
