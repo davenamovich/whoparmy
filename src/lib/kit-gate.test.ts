@@ -49,7 +49,7 @@ test("catalog completeness: every paid Space carries its verified Whop plan + ch
   }
   assert.deepEqual(
     Object.keys(KIT_PRODUCTS).sort(),
-    ["call-desk", "find-leads", "git-search", "google-review-engine", "live-chat-pack", "seo-audit-stage", "super-muse-studios"],
+    ["call-desk", "find-leads", "git-search", "google-review-engine", "live-chat-pack", "seo-audit-stage", "song-studio", "super-muse-studios"],
   );
   // The storefront renders exactly the catalog, in order.
   assert.deepEqual([...STOREFRONT_ORDER].sort(), Object.keys(SPACE_CATALOG).sort());
