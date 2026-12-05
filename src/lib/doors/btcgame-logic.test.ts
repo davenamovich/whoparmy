@@ -143,6 +143,7 @@ describe("Case Game prize drawing", () => {
     assert.deepEqual(cleanPrizeEntryInput("  Ada   Lovelace ", " ada@example.com "), { name: "Ada Lovelace", contact: "ada@example.com" });
     assert.deepEqual(cleanPrizeEntryInput("Bo", "+1 (513) 555-0100"), { name: "Bo", contact: "+1 (513) 555-0100" });
     assert.deepEqual(cleanPrizeEntryInput("Cy", "@cybuilds"), { name: "Cy", contact: "@cybuilds" });
+    assert.deepEqual(cleanPrizeEntryInput("Dee", "@dee-builds.co"), { name: "Dee", contact: "@dee-builds.co" });
     assert.equal(cleanPrizeEntryInput("", "ada@example.com"), null);
     assert.equal(cleanPrizeEntryInput("   ", "ada@example.com"), null);
     assert.equal(cleanPrizeEntryInput("Ada", ""), null);

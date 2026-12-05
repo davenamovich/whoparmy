@@ -160,7 +160,7 @@ export function cleanPrizeEntryInput(name: unknown, contact: unknown): { name: s
   const looksReachable =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact) ||
     /^\+?[\d][\d\s().-]{5,}$/.test(cleanContact) ||
-    /^@[\w.]{2,}$/.test(cleanContact);
+    /^@[\w.-]{2,}$/.test(cleanContact);
   if (!looksReachable) return null;
   return { name: cleanName, contact: cleanContact };
 }
