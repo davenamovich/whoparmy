@@ -5,6 +5,7 @@ import {
   FACTORY_PACKAGE_PRICE_LABEL,
   FACTORY_STACK,
   LOCKED_TAKEOVER_STEPS,
+  MAX_CHALLENGE_CHARS,
   PROGRESS_BANDS,
   isProgressPhase,
   planProgressChange,
@@ -155,6 +156,13 @@ function validResult(): FactoryPackageResult {
     opusReview: null,
     onboarding: null,
     sourceKind: "website",
+    challenge: {
+      stated: null,
+      source: "inferred",
+      builtIn:
+        "The research points at group business: the taproom takes event-rental inquiries, and a small crew answers them between everything else. FIND GROUP CLIENTS works that pile — researched group leads with drafted outreach, approved one by one before anything sends.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    },
   };
   result.onboarding = buildOnboarding(result.config);
   result.opusReview = {
@@ -787,6 +795,178 @@ describe("promoCodeMatches (Addition D — the visitor promo door's check)", () 
     assert.equal(promoCodeMatches(undefined, "TESTCODE"), false);
     assert.equal(promoCodeMatches(42, "TESTCODE"), false);
     assert.equal(promoCodeMatches({ code: "TESTCODE" }, "TESTCODE"), false);
+  });
+});
+
+describe("the biggest challenge (Dave, 2026-12-04 — asked at intake, built into the Space)", () => {
+  const STATED = "Event inquiries sit unanswered for days, and thank-you notes to hosts never get sent.";
+
+  it("intake trims and stores the challenge; blank or absent reads as null", () => {
+    const r = validatePackageInput({ website: "gaidos.com", biggestChallenge: `  ${STATED}  ` });
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.value.biggestChallenge, STATED);
+
+    const blank = validatePackageInput({ website: "gaidos.com", biggestChallenge: "   " });
+    assert.equal(blank.ok, true);
+    if (blank.ok) assert.equal(blank.value.biggestChallenge, null);
+
+    const absent = validatePackageInput({ website: "gaidos.com" });
+    assert.equal(absent.ok, true);
+    if (absent.ok) assert.equal(absent.value.biggestChallenge, null);
+  });
+
+  it("intake refuses an over-long challenge rather than cutting the visitor's words", () => {
+    const r = validatePackageInput({
+      website: "gaidos.com",
+      biggestChallenge: "x".repeat(MAX_CHALLENGE_CHARS + 1),
+    });
+    assert.equal(r.ok, false);
+    const atCap = validatePackageInput({
+      website: "gaidos.com",
+      biggestChallenge: "x".repeat(MAX_CHALLENGE_CHARS),
+    });
+    assert.equal(atCap.ok, true);
+  });
+
+  it("the complete door REQUIRES the challenge block — missing is a refusal", () => {
+    const noChallenge = validResult() as unknown as Record<string, unknown>;
+    delete noChallenge.challenge;
+    const r = validateFactoryPackageResult(noChallenge, { requireChallenge: true, storedChallenge: null });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /challenge block/);
+  });
+
+  it("packages stored before the block existed still validate without it (no context)", () => {
+    const legacy = validResult() as unknown as Record<string, unknown>;
+    delete legacy.challenge;
+    const r = validateFactoryPackageResult(legacy);
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.value.challenge, null);
+  });
+
+  it("an owner challenge must echo the row's stored biggestChallenge VERBATIM", () => {
+    const owned = validResult();
+    owned.challenge = {
+      stated: STATED,
+      source: "owner",
+      builtIn: "ANSWER EVERY EVENT INQUIRY works the pile the owner named.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    };
+    const ok = validateFactoryPackageResult(owned, { requireChallenge: true, storedChallenge: STATED });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.value.challenge?.stated, STATED);
+
+    const paraphrased = validResult();
+    paraphrased.challenge = { ...owned.challenge };
+    paraphrased.challenge.stated = "Event inquiries take too long to answer.";
+    const r = validateFactoryPackageResult(paraphrased, { requireChallenge: true, storedChallenge: STATED });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /verbatim/);
+  });
+
+  it("owner source is refused when the visitor stated nothing, and with no words attached", () => {
+    const claimed = validResult();
+    claimed.challenge = {
+      stated: STATED,
+      source: "owner",
+      builtIn: "Works the pile.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    };
+    const r = validateFactoryPackageResult(claimed, { requireChallenge: true, storedChallenge: null });
+    assert.equal(r.ok, false);
+
+    const wordless = validResult();
+    wordless.challenge = {
+      stated: null,
+      source: "owner",
+      builtIn: "Works the pile.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    };
+    assert.equal(
+      validateFactoryPackageResult(wordless, { requireChallenge: true, storedChallenge: STATED }).ok,
+      false,
+    );
+    assert.equal(validateFactoryPackageResult(wordless).ok, false);
+  });
+
+  it("inferred is refused when the visitor DID state a challenge, and when it borrows their voice", () => {
+    const fixture = validResult(); // challenge: inferred, stated null
+    const r = validateFactoryPackageResult(fixture, { requireChallenge: true, storedChallenge: STATED });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /must be "owner"/);
+
+    const borrowed = validResult();
+    borrowed.challenge = {
+      stated: "We waste hours on email.",
+      source: "inferred",
+      builtIn: "Works the pile.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    };
+    assert.equal(validateFactoryPackageResult(borrowed).ok, false);
+  });
+
+  it("the inferred path validates end-to-end when the visitor stated nothing", () => {
+    const r = validateFactoryPackageResult(validResult(), { requireChallenge: true, storedChallenge: null });
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.value.challenge?.source, "inferred");
+    assert.equal(r.value.challenge?.stated, null);
+  });
+
+  it("at least one targeting command must be named, and every name must be a real command", () => {
+    const none = validResult();
+    none.challenge = { stated: null, source: "inferred", builtIn: "Works the pile.", commandLabels: [] };
+    assert.equal(validateFactoryPackageResult(none).ok, false);
+
+    const invented = validResult();
+    invented.challenge = {
+      stated: null,
+      source: "inferred",
+      builtIn: "Works the pile.",
+      commandLabels: ["ANSWER EVERY EVENT INQUIRY"],
+    };
+    const r = validateFactoryPackageResult(invented);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /not one of the config's commands/);
+
+    const noBuiltIn = validResult();
+    noBuiltIn.challenge = { stated: null, source: "inferred", builtIn: "", commandLabels: ["FIND GROUP CLIENTS"] };
+    assert.equal(validateFactoryPackageResult(noBuiltIn).ok, false);
+  });
+
+  it("the challenge block rides the page view IN FULL — locked and unlocked", () => {
+    const owned = validResult();
+    owned.challenge = {
+      stated: STATED,
+      source: "owner",
+      builtIn: "ANSWER EVERY EVENT INQUIRY works the pile the owner named.",
+      commandLabels: ["FIND GROUP CLIENTS"],
+    };
+    const base = {
+      id: "row1",
+      createdAt: new Date("2026-12-04T18:00:00Z"),
+      website: "https://www.gaidos.com/",
+      status: "completed",
+      resultJson: JSON.stringify(owned),
+      error: null,
+      completedAt: new Date("2026-12-04T18:30:00Z"),
+      unlocked: false,
+      unlockedAt: null,
+      unlockSource: null,
+    } satisfies PackageRowShape;
+    const locked = publicPackageView(base);
+    assert.equal(locked.locked, true);
+    assert.equal(locked.challenge?.stated, STATED);
+    assert.equal(locked.challenge?.source, "owner");
+    assert.deepEqual(locked.challenge?.commandLabels, ["FIND GROUP CLIENTS"]);
+    /* …while the config itself stays behind the lock */
+    assert.equal(locked.config, null);
+    assert.equal(locked.configYaml, null);
+
+    const open = publicPackageView({ ...base, unlocked: true, unlockedAt: new Date() });
+    assert.equal(open.challenge?.stated, STATED);
+    assert.equal(open.challenge?.builtIn, owned.challenge.builtIn);
   });
 });
 

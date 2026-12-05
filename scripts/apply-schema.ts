@@ -74,6 +74,11 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   // purchase unlock ("purchase", operator door) from a promo-code
   // unlock ("promo", visitor door) in the data.
   { table: "FactoryPackageRequest", column: "unlockSource", ddl: '"unlockSource" TEXT' },
+  // The biggest-challenge intake (Dave, 2026-12-04): the visitor's
+  // own words, stored on the row so the claim door can hand them to
+  // the executor and the complete door can verify the package's
+  // challenge block echoes them verbatim.
+  { table: "FactoryPackageRequest", column: "biggestChallenge", ddl: '"biggestChallenge" TEXT' },
 ];
 
 const db = new Database(path, { create: true });

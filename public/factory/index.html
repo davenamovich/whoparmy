@@ -71,6 +71,9 @@ a{-webkit-tap-highlight-color:transparent}
 .field label span{color:var(--muted);font-weight:400}
 .field input{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:100%}
 .field input:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.field textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:12px 14px;width:100%;resize:vertical;line-height:1.55}
+.field textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.field-help{color:var(--muted);font-size:12.5px;line-height:1.6}
 .form-actions{margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .form-error{color:#9c2b2b;font-size:13.5px;font-weight:500;margin-top:14px}
 .form-note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:14px}
@@ -159,6 +162,8 @@ a{-webkit-tap-highlight-color:transparent}
 .app-h{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);margin:12px 0 8px}
 .app-cmds{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .app-cmd{font-size:11px;font-weight:600;line-height:1.35;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 10px;text-align:left}
+.app-cmd.challenge{border-color:var(--gold-deep);border-width:1.5px}
+.app-cmd .cmd-tag{display:block;font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-deep);margin-top:4px}
 .app-item{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:7px}
 .app-item .t{font-weight:600;font-size:12px;line-height:1.4}
 .app-item .m{color:var(--muted);font-size:10.5px;line-height:1.55;margin-top:2px}
@@ -246,6 +251,11 @@ footer{border-top:1px solid var(--border);padding:40px 0}
             <label for="pkg-gbp">Google Business Profile link <span>(optional)</span></label>
             <input id="pkg-gbp" name="googleBusinessProfile" type="text" inputmode="url" autocomplete="off" placeholder="maps link, if you have one"/>
           </div>
+          <div class="field">
+            <label for="pkg-challenge">What’s your biggest challenge right now — or where do the hours disappear each week? <span>(optional)</span></label>
+            <textarea id="pkg-challenge" name="biggestChallenge" rows="3" maxlength="1000" placeholder="e.g. Event inquiries sit for days before anyone answers them."></textarea>
+            <p class="field-help">In your own words. We build your Space around the answer.</p>
+          </div>
           <p class="form-error" id="pkg-error" role="alert" hidden></p>
           <div class="form-actions">
             <button type="submit" class="btn" id="pkg-submit">Build my package
@@ -288,6 +298,17 @@ footer{border-top:1px solid var(--border);padding:40px 0}
     </div>
 
     <div id="pkg-result" hidden>
+      <div class="pkg-card" id="pkg-challenge" hidden style="margin-bottom:24px">
+        <h3>Built around your challenge</h3>
+        <div class="quote" id="challenge-quote-wrap" hidden>
+          <p id="challenge-stated"></p>
+          <cite>In your words, from the form</cite>
+        </div>
+        <p id="challenge-lead" style="margin-top:12px" hidden>From our research, the hours seem to go to the pile below — so the Space was built around that instead.</p>
+        <p id="challenge-builtin" style="margin-top:12px"></p>
+        <div class="toc-h">The commands that take it on</div>
+        <div class="chips" id="challenge-commands"></div>
+      </div>
       <div class="pkg-grid">
         <div class="pkg-card">
           <h3>1 · Your dossier</h3>
@@ -585,13 +606,14 @@ crew: [ •••••••••••• ]</pre></div>
     err.hidden = true;
     var website = el("pkg-website").value.trim();
     var gbp = el("pkg-gbp").value.trim();
+    var challenge = el("pkg-challenge").value.trim();
     if (!website) { err.textContent = "Add your business website — the research starts there."; err.hidden = false; return; }
     var btn = el("pkg-submit");
     btn.disabled = true;
     fetch("/api/factory/package", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ website: website, googleBusinessProfile: gbp || undefined })
+      body: JSON.stringify({ website: website, googleBusinessProfile: gbp || undefined, biggestChallenge: challenge || undefined })
     }).then(function(res){
       return res.json().then(function(data){ return { status: res.status, data: data }; });
     }).then(function(out){
@@ -862,6 +884,8 @@ crew: [ •••••••••••• ]</pre></div>
 
     el("dossier-notes").textContent = d.researchNotes || "";
 
+    renderChallenge(pkg);
+
     /* The lock: a locked package never receives its config values
        or YAML from the server (the withholding is server-side) —
        the page shows the table of contents + unlock panel instead.
@@ -883,6 +907,26 @@ crew: [ •••••••••••• ]</pre></div>
     }
 
     renderPreview(pkg);
+  }
+
+  /* ── built around your challenge (rides above the lock) ── */
+  function renderChallenge(pkg){
+    var card = el("pkg-challenge");
+    var ch = pkg.challenge;
+    if (!ch) { card.hidden = true; return; }
+    card.hidden = false;
+    var owner = ch.source === "owner" && ch.stated;
+    el("challenge-quote-wrap").hidden = !owner;
+    el("challenge-lead").hidden = !!owner;
+    if (owner) el("challenge-stated").textContent = "“" + ch.stated + "”";
+    el("challenge-builtin").textContent = ch.builtIn || "";
+    var chips = el("challenge-commands");
+    chips.innerHTML = "";
+    (ch.commandLabels || []).forEach(function(label){
+      var s = document.createElement("span");
+      s.textContent = label;
+      chips.appendChild(s);
+    });
   }
 
   /* ── Opus review (effect layer above the lock) ──────────── */
@@ -1195,12 +1239,20 @@ crew: [ •••••••••••• ]</pre></div>
     if (!pv) return;
     tourEnd();
 
-    /* Home */
+    /* Home — the primary challenge-targeting command carries a
+       "built for your challenge" tag in the grid (the challenge
+       block rides the payload in full, locked or not). */
+    var primaryChallengeCmd = pkg.challenge && pkg.challenge.commandLabels && pkg.challenge.commandLabels.length
+      ? pkg.challenge.commandLabels[0] : null;
     var home = "<div>" + appHead(pv) +
       "<p style=\"font-size:11.5px;line-height:1.6;color:var(--muted)\">" + esc(pv.offeringLine) + "</p>" +
       "<div class=\"app-h\">Your commands</div><div class=\"app-cmds\">";
     (pv.commands || []).forEach(function(label){
-      home += "<div class=\"app-cmd\">" + esc(label) + "</div>";
+      if (label === primaryChallengeCmd) {
+        home += "<div class=\"app-cmd challenge\">" + esc(label) + "<span class=\"cmd-tag\">Built for your challenge</span></div>";
+      } else {
+        home += "<div class=\"app-cmd\">" + esc(label) + "</div>";
+      }
     });
     home += "</div><div class=\"app-note\"><strong>Preview:</strong> these are your ten commands, from your package’s config. Your Muse wires each one to its crew seat when it builds the real Space.</div></div>";
     el("pv-screen-home").innerHTML = home;

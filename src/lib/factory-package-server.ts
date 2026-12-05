@@ -56,6 +56,7 @@ export async function createPackageRequest(input: NormalizedFactoryPackageInput)
       token,
       website: input.website,
       googleBusinessProfile: input.googleBusinessProfile,
+      biggestChallenge: input.biggestChallenge,
       status: "pending",
     },
     select: { id: true, token: true, status: true },
@@ -86,6 +87,10 @@ export interface ClaimedPackageRequest {
   website: string;
   googleBusinessProfile: string | null;
   sourceKind: PackageSourceKind;
+  /** The visitor's biggest challenge in their own words, or null
+   *  when they left it blank — the executor builds the package's
+   *  challenge block from it (verbatim) or infers, labeled. */
+  biggestChallenge: string | null;
 }
 
 export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest | null> {
@@ -99,7 +104,14 @@ export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest |
         ],
       },
       orderBy: { createdAt: "asc" },
-      select: { id: true, website: true, googleBusinessProfile: true, status: true, claimedAt: true },
+      select: {
+        id: true,
+        website: true,
+        googleBusinessProfile: true,
+        biggestChallenge: true,
+        status: true,
+        claimedAt: true,
+      },
     });
     if (!candidate) return null;
 
@@ -116,6 +128,7 @@ export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest |
       website: candidate.website,
       googleBusinessProfile: candidate.googleBusinessProfile,
       sourceKind: detectSourceKind(candidate.website) ?? "website",
+      biggestChallenge: candidate.biggestChallenge,
     };
   }
   return null;
@@ -128,7 +141,7 @@ export type CompletePackageResult =
 export async function completePackageRequest(rowId: string, result: unknown): Promise<CompletePackageResult> {
   const row = await db.factoryPackageRequest.findUnique({
     where: { id: rowId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, biggestChallenge: true },
   });
   if (!row) return { ok: false, reason: "not_found" };
   if (row.status === "completed") {
@@ -137,7 +150,15 @@ export async function completePackageRequest(rowId: string, result: unknown): Pr
     return { ok: true, alreadyDone: true, status: "completed" };
   }
 
-  const validated = validateFactoryPackageResult(result);
+  /* The complete door is the strict door: the challenge block is
+     REQUIRED here and checked against this row's stored
+     biggestChallenge (an owner-stated challenge echoes the
+     visitor's words verbatim; an inferred one is allowed only
+     when they stated none). */
+  const validated = validateFactoryPackageResult(result, {
+    requireChallenge: true,
+    storedChallenge: row.biggestChallenge,
+  });
   if (!validated.ok) return { ok: false, reason: "bad_result", error: validated.error };
   const resultJson = JSON.stringify(validated.value);
   if (resultJson.length > MAX_PACKAGE_RESULT_JSON_CHARS) {

@@ -772,6 +772,7 @@ CREATE TABLE "FactoryPackageRequest" (
     "token" TEXT NOT NULL,
     "website" TEXT NOT NULL,
     "googleBusinessProfile" TEXT,
+    "biggestChallenge" TEXT,
     "status" TEXT NOT NULL DEFAULT 'pending',
     "resultJson" TEXT,
     "error" TEXT,

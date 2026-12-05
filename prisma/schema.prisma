@@ -768,6 +768,7 @@ model FactoryPackageRequest {
   token                 String    @unique // per-request browser token, shown once at submit
   website               String // the business website the research pass runs on
   googleBusinessProfile String? // optional Google Business Profile / Maps link
+  biggestChallenge      String? // the visitor's own words: their biggest challenge / where the hours go (Dave, 2026-12-04) — the package must build it in; null when they left it blank
   status                String    @default("pending") // pending | claimed | completed | failed
   resultJson            String? // validated FactoryPackageResult JSON (lib/factory-package.ts)
   error                 String?

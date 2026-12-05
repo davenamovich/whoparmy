@@ -8,7 +8,8 @@ export const runtime = "nodejs";
  * POST /api/factory/handoff/claim — the factory-package executor's
  * claim door. Atomically leases the oldest pending
  * FactoryPackageRequest row and returns it with everything the
- * research run needs ({ rowId, website, googleBusinessProfile }).
+ * research run needs ({ rowId, website, googleBusinessProfile,
+ * sourceKind, biggestChallenge }).
  * Returns { row: null } when the queue is empty.
  *
  * Guarded by CLOSING_FRAME_HANDOFF_SECRET (header

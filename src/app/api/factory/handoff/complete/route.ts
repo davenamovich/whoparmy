@@ -19,13 +19,15 @@ export const runtime = "nodejs";
  *       spacePreview: { businessName, city, offeringLine,
  *                       brandColors, brandHashtag, items[],
  *                       commands[10 labels], crew[], localFacts[] },
- *       takeoverSteps[3..10] } }
+ *       takeoverSteps[3..10],
+ *       challenge: { stated, source, builtIn, commandLabels } } }
  *
  * The result is validated by the pure rules
  * (validateFactoryPackageResult) before it is stored — every
  * config profile field carries a source record (Fixture 3), the
- * replica preview mirrors the config, and the whole payload is
- * size-capped. An invalid result is refused with 422 and the row
+ * replica preview mirrors the config, the challenge block is
+ * required and checked against the row's stored biggestChallenge,
+ * and the whole payload is size-capped. An invalid result is refused with 422 and the row
  * is left claimed, never marked completed with a broken package.
  * Idempotent — completing a completed row returns alreadyDone and
  * its stored package is never overwritten.

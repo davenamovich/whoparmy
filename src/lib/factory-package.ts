@@ -29,6 +29,17 @@ import { timingSafeEqual } from "node:crypto";
  * flag is set through the handoff unlock door after a verified
  * purchase.
  *
+ * The intake ALSO asks the visitor their biggest challenge — where
+ * the hours disappear each week (Dave, 2026-12-04) — and the
+ * package must BUILD that challenge in: the result carries a
+ * challenge block (their words verbatim when stated, or an
+ * honestly-labeled inference from the research), and at least one
+ * of the Space's ten commands must target it, named in the block.
+ * The complete door enforces this mechanically (see
+ * validateFactoryPackageResult's challenge rules); the challenge
+ * block itself is never locked — it rides the preview in full,
+ * because their own words are the hook.
+ *
  * Honesty rules (Factory Template Fixture 3, enforced mechanically):
  *  - Every config.profile field carries a profileSources record —
  *    kind "sniper" (sourced from the business's own site by the
@@ -104,15 +115,24 @@ export interface ProfileSource {
 
 /* ─── Intake ─────────────────────────────────────────────────────── */
 
+/** The visitor's biggest challenge, in their own words — capped so
+ *  the form, the row, and the verbatim echo in the package's
+ *  challenge block all carry the same bound. */
+export const MAX_CHALLENGE_CHARS = 1000;
+
 export interface FactoryPackageInput {
   website?: unknown;
   googleBusinessProfile?: unknown;
+  biggestChallenge?: unknown;
 }
 
 export interface NormalizedFactoryPackageInput {
   website: string;
   googleBusinessProfile: string | null;
   sourceKind: PackageSourceKind;
+  /** The visitor's biggest challenge, trimmed; null when they
+   *  left it blank (the executor then infers, labeled as such). */
+  biggestChallenge: string | null;
 }
 
 /**
@@ -202,7 +222,19 @@ export function validatePackageInput(body: FactoryPackageInput): PackageInputVal
       };
     }
   }
-  return { ok: true, value: { website, googleBusinessProfile, sourceKind } };
+  /* The biggest challenge is optional — it never blocks a
+     submission — but it is capped: the stored text is echoed
+     VERBATIM into the package's challenge block, so an over-long
+     answer is refused here rather than silently cut. */
+  const challengeText = trimmed(body?.biggestChallenge);
+  if (challengeText.length > MAX_CHALLENGE_CHARS) {
+    return {
+      ok: false,
+      error: `That challenge runs long — trim it to ${MAX_CHALLENGE_CHARS} characters or fewer and resend.`,
+    };
+  }
+  const biggestChallenge = challengeText || null;
+  return { ok: true, value: { website, googleBusinessProfile, sourceKind, biggestChallenge } };
 }
 
 /* ─── The package (executor write-back) ──────────────────────────── */
@@ -283,6 +315,29 @@ export interface SpacePreview {
   commands: string[];
   crew: FactoryCrewSeat[];
   localFacts: { label: string; value: string; source: string }[];
+}
+
+/* ─── The challenge, built in (Dave, 2026-12-04) ────────────────── */
+
+/**
+ * The visitor's biggest challenge — and the proof the Space was
+ * built around it. `stated` carries the visitor's own words
+ * VERBATIM when they answered the intake question (source
+ * "owner"); when they didn't, the executor infers the challenge
+ * from the research and says so (source "inferred", stated null —
+ * an inference is never dressed up as their words). `builtIn` is
+ * the plain-language answer: how this Space attacks that
+ * challenge. `commandLabels` names the config commands that do the
+ * attacking — at least one, each an exact config command label.
+ * The complete door requires this block on every new package and
+ * checks an owner-stated challenge against the row's stored text;
+ * packages stored before the block existed carry null here.
+ */
+export interface FactoryChallenge {
+  stated: string | null;
+  source: "owner" | "inferred";
+  builtIn: string;
+  commandLabels: string[];
 }
 
 /* ─── Opus review (Dave, 2026-12-04) ────────────────────────────── */
@@ -502,11 +557,30 @@ export interface FactoryPackageResult {
   opusReview: OpusReview | null;
   onboarding: FactoryOnboarding | null;
   sourceKind: PackageSourceKind;
+  /** Null only on packages stored before the challenge block
+   *  existed; the complete door requires it on every new package. */
+  challenge: FactoryChallenge | null;
 }
 
 export type PackageResultValidation =
   | { ok: true; value: FactoryPackageResult }
   | { ok: false; error: string };
+
+/**
+ * What the validator knows about the row a result is being written
+ * to. The complete door passes both fields: requireChallenge makes
+ * the challenge block mandatory (a fresh package without one is
+ * refused), and storedChallenge is the row's stored biggestChallenge
+ * text — an "owner" challenge must echo it verbatim, and an
+ * "inferred" one is allowed only when it is null. The page view
+ * validates stored results with NO context: packages that predate
+ * the block stay readable, and the structural rules (labels match
+ * commands, owner ⇒ words present, inferred ⇒ no words) still hold.
+ */
+export interface PackageResultValidationContext {
+  storedChallenge?: string | null;
+  requireChallenge?: boolean;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -544,7 +618,10 @@ function fail(error: string): PackageResultValidation {
  * real, plain-language list. Anything malformed fails the whole
  * package rather than landing half a package on the page.
  */
-export function validateFactoryPackageResult(value: unknown): PackageResultValidation {
+export function validateFactoryPackageResult(
+  value: unknown,
+  context: PackageResultValidationContext = {},
+): PackageResultValidation {
   if (!isRecord(value)) return fail("Result is not an object.");
   const root = value as Record<string, unknown>;
 
@@ -744,6 +821,69 @@ export function validateFactoryPackageResult(value: unknown): PackageResultValid
 
   const config: FactoryConfig = { profile, profileSources, items, commands, crew };
 
+  /* challenge — the visitor's biggest challenge, built in (Dave,
+     2026-12-04). REQUIRED on the complete door (the context's
+     requireChallenge): a package that doesn't build the challenge
+     in is refused. The enforcement is mechanical: at least one of
+     the config's ten commands must target the challenge, named in
+     commandLabels, and an owner-stated challenge must echo the
+     row's stored text verbatim — the executor may not paraphrase
+     the visitor's words into the block. Stored packages that
+     predate the block validate without it (no context). */
+  let challenge: FactoryChallenge | null = null;
+  if (root.challenge == null) {
+    if (context.requireChallenge) return fail("Result is missing its challenge block.");
+  } else {
+    if (!isRecord(root.challenge)) return fail("challenge is not an object.");
+    const ch = root.challenge;
+    if (ch.source !== "owner" && ch.source !== "inferred") return fail("challenge source is invalid.");
+    let stated: string | null = null;
+    if (ch.stated != null) {
+      if (typeof ch.stated !== "string") return fail("challenge stated is not a string.");
+      if (ch.stated.length > MAX_CHALLENGE_CHARS) return fail("challenge stated is too long.");
+      stated = ch.stated;
+    }
+    const builtIn = cappedText(ch.builtIn, 800);
+    if (!builtIn) return fail("challenge is missing its builtIn — how the Space attacks the challenge.");
+    const labelsRaw = Array.isArray(ch.commandLabels) ? ch.commandLabels : null;
+    if (!labelsRaw || labelsRaw.length < 1) {
+      return fail("challenge commandLabels must name at least one command that targets the challenge.");
+    }
+    if (labelsRaw.length > 10) return fail("Too many challenge commandLabels (max 10).");
+    const commandLabelSet = new Set(commands.map((cmd) => cmd.label));
+    const commandLabels: string[] = [];
+    for (const entry of labelsRaw) {
+      const label = cappedText(entry, 80);
+      if (!label) return fail("A challenge commandLabel is empty.");
+      if (!commandLabelSet.has(label)) {
+        return fail(`challenge commandLabel "${label}" is not one of the config's commands.`);
+      }
+      commandLabels.push(label);
+    }
+    if (ch.source === "owner") {
+      if (!stated || !stated.trim()) {
+        return fail("challenge source is \"owner\" but stated carries none of the visitor's words.");
+      }
+      if (context.storedChallenge !== undefined) {
+        if (context.storedChallenge == null) {
+          return fail("challenge source is \"owner\" but the visitor stated no challenge on the form.");
+        }
+        if (stated !== context.storedChallenge) {
+          return fail("challenge stated does not echo the visitor's biggestChallenge verbatim.");
+        }
+      }
+    } else {
+      /* inferred: the research made the call — it must never
+         borrow the visitor's voice, and it is allowed only when
+         the visitor actually stated nothing. */
+      if (stated !== null) return fail("challenge source is \"inferred\" but stated is not null.");
+      if (context.storedChallenge) {
+        return fail("The visitor stated a biggest challenge — challenge source must be \"owner\", not \"inferred\".");
+      }
+    }
+    challenge = { stated, source: ch.source, builtIn, commandLabels };
+  }
+
   const configYaml = typeof root.configYaml === "string" ? root.configYaml : "";
   if (!configYaml.trim()) return fail("Result is missing its configYaml.");
   if (configYaml.length > 64 * 1024) return fail("configYaml is too large.");
@@ -936,6 +1076,7 @@ export function validateFactoryPackageResult(value: unknown): PackageResultValid
     opusReview,
     onboarding,
     sourceKind,
+    challenge,
   };
   if (JSON.stringify(result).length > MAX_PACKAGE_RESULT_JSON_CHARS) {
     return fail("Result is too large to store.");
@@ -1061,6 +1202,10 @@ export interface PublicPackage {
   onboarding: FactoryOnboarding | null;
   onboardingToc: string[] | null;
   stack: FactoryStack | null;
+  /** The challenge block rides the view IN FULL in both states —
+   *  it is the hook (their own words + what we built for it),
+   *  never part of what the lock withholds. */
+  challenge: FactoryChallenge | null;
   sourceKind: PackageSourceKind;
   sourceBadge: string;
   locked: boolean;
@@ -1197,6 +1342,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
       onboarding: null,
       onboardingToc: null,
       stack: null,
+      challenge: null,
       sourceKind: detectSourceKind(row.website) ?? "website",
       sourceBadge: sourceBadgeText(detectSourceKind(row.website) ?? "website"),
       locked,
@@ -1228,6 +1374,10 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
       onboarding: null,
       onboardingToc: result.onboarding ? result.onboarding.steps.map((s) => s.title) : null,
       stack: null,
+      /* the challenge block is served in full while locked — the
+         visitor's own words and what we built for them are the
+         hook, not part of the locked payload */
+      challenge: result.challenge,
       locked: true,
       unlock,
       error: row.status === "failed" ? row.error : null,
@@ -1254,6 +1404,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     onboarding: result.onboarding,
     onboardingToc: null,
     stack: FACTORY_STACK,
+    challenge: result.challenge,
     locked: false,
     unlock,
     error: row.status === "failed" ? row.error : null,
