@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 /**
  * ─── FACTORY PACKAGE — pure rules ──────────────────────────────────
  *
@@ -879,6 +881,7 @@ export interface PackageRowShape {
   completedAt: Date | null;
   unlocked: boolean;
   unlockedAt: Date | null;
+  unlockSource: string | null;
 }
 
 export type PackageStage = "queued" | "working" | "done" | "failed";
@@ -961,6 +964,27 @@ export function configTableOfContents(config: FactoryConfig): ConfigTableOfConte
     commands: config.commands.map((command) => command.label),
     crew: config.crew.map((seat) => seat.seat),
   };
+}
+
+/**
+ * The promo-code check (Addition D, Dave, 2026-12-04): compares a
+ * submitted code against the expected value from the server
+ * environment (FACTORY_UNLOCK_CODE) in constant time. FAILS
+ * CLOSED: a missing/empty expected value never matches anything,
+ * and a non-string submission never matches. The code itself never
+ * appears in this file, the page, or any payload — it lives only
+ * in the server's environment.
+ */
+export function promoCodeMatches(submitted: unknown, expected: string | undefined): boolean {
+  if (!expected || typeof submitted !== "string" || submitted.length === 0) return false;
+  const a = Buffer.from(submitted, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) {
+    // still burn a same-length compare so length leaks nothing by timing
+    timingSafeEqual(b, b);
+    return false;
+  }
+  return timingSafeEqual(a, b);
 }
 
 /**

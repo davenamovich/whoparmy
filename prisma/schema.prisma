@@ -776,6 +776,7 @@ model FactoryPackageRequest {
   completedAt           DateTime?
   unlocked              Boolean   @default(false) // purchase lock (Dave, 2026-12-04): preview serves until an operator unlocks after a verified purchase
   unlockedAt            DateTime? // stamped on unlock, cleared on re-lock
+  unlockSource          String? // "purchase" (operator door) | "promo" (visitor promo door) — null while locked
 
   @@index([status])
   @@index([createdAt])

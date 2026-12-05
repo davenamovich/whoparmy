@@ -70,6 +70,10 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   // shipped earlier the same day, so the flag + stamp are additive.
   { table: "FactoryPackageRequest", column: "unlocked", ddl: '"unlocked" BOOLEAN NOT NULL DEFAULT false' },
   { table: "FactoryPackageRequest", column: "unlockedAt", ddl: '"unlockedAt" DATETIME' },
+  // Addition D (Dave, 2026-12-04): unlockSource distinguishes a
+  // purchase unlock ("purchase", operator door) from a promo-code
+  // unlock ("promo", visitor door) in the data.
+  { table: "FactoryPackageRequest", column: "unlockSource", ddl: '"unlockSource" TEXT' },
 ];
 
 const db = new Database(path, { create: true });

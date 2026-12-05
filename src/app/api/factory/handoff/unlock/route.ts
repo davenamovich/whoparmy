@@ -16,9 +16,10 @@ export const runtime = "nodejs";
  * full package (config values, configYaml, real takeover steps).
  * The toggle is idempotent both ways — setting the flag to the
  * value it already carries returns alreadyDone; unlocked=false
- * re-locks the row and clears unlockedAt. There is NO visitor
- * self-serve unlock: this door is the only path, and it is
- * secret-gated.
+ * re-locks the row and clears unlockedAt. Unlocks through this
+ * door record unlockSource "purchase". The one visitor-facing
+ * path is the promo door (/api/factory/package/unlock, Addition
+ * D), which records "promo" instead.
  *
  * Guarded by CLOSING_FRAME_HANDOFF_SECRET (header
  * x-closing-frame-handoff), same as the claim door.
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await setPackageUnlocked(rowId, body.unlocked);
+    const result = await setPackageUnlocked(rowId, body.unlocked, "purchase");
     if (!result.ok) {
       return NextResponse.json({ error: `No package row ${rowId}` }, { status: 404 });
     }

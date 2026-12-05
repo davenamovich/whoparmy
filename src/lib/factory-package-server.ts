@@ -69,6 +69,7 @@ const VIEW_SELECT = {
   completedAt: true,
   unlocked: true,
   unlockedAt: true,
+  unlockSource: true,
 } as const;
 
 export async function findPackageByToken(token: string) {
@@ -156,16 +157,22 @@ export type SetPackageUnlockedResult =
   | { ok: false; reason: "not_found" };
 
 /**
- * The operator-side unlock toggle (Dave, 2026-12-04): after a
- * verified purchase, the executor/admin sets the row's unlocked
- * flag through the secret-gated handoff door, and the status view
- * starts serving the full package. Idempotent both ways — setting
- * the flag to the value it already carries reports alreadyDone and
- * changes nothing (unlockedAt is stamped on unlock, cleared on
- * re-lock). There is deliberately NO visitor-facing unlock path:
- * the flag moves only through the handoff door.
+ * The unlock toggle (Dave, 2026-12-04): the operator sets the
+ * row's unlocked flag through the secret-gated handoff door after
+ * a verified purchase (source "purchase"), and the status view
+ * starts serving the full package. The one visitor-facing path is
+ * the promo door (Addition D): a code checked server-side against
+ * the environment unlocks with source "promo", so test unlocks are
+ * distinguishable from real ones in the data. Idempotent both
+ * ways — setting the flag to the value it already carries reports
+ * alreadyDone and changes nothing (unlockedAt + unlockSource are
+ * stamped on unlock, cleared on re-lock).
  */
-export async function setPackageUnlocked(rowId: string, unlocked: boolean): Promise<SetPackageUnlockedResult> {
+export async function setPackageUnlocked(
+  rowId: string,
+  unlocked: boolean,
+  source: "purchase" | "promo" = "purchase",
+): Promise<SetPackageUnlockedResult> {
   const row = await db.factoryPackageRequest.findUnique({
     where: { id: rowId },
     select: { id: true, unlocked: true },
@@ -175,7 +182,11 @@ export async function setPackageUnlocked(rowId: string, unlocked: boolean): Prom
   if (plan.alreadyDone) return { ok: true, alreadyDone: true, unlocked: plan.unlocked };
   await db.factoryPackageRequest.update({
     where: { id: rowId },
-    data: { unlocked: plan.unlocked, unlockedAt: plan.stampUnlockedAt ? new Date() : null },
+    data: {
+      unlocked: plan.unlocked,
+      unlockedAt: plan.stampUnlockedAt ? new Date() : null,
+      unlockSource: plan.unlocked ? source : null,
+    },
   });
   return { ok: true, alreadyDone: false, unlocked: plan.unlocked };
 }

@@ -13,6 +13,7 @@ import {
   placeholderFieldsOf,
   planUnlockChange,
   previewDossier,
+  promoCodeMatches,
   publicPackageView,
   validateFactoryPackageResult,
   validatePackageInput,
@@ -238,6 +239,7 @@ describe("publicPackageView", () => {
     completedAt: null,
     unlocked: false,
     unlockedAt: null,
+    unlockSource: null,
   };
   const completedRow: PackageRowShape = {
     ...row,
@@ -448,6 +450,7 @@ describe("opusReview (Addition A — comment/flag/score/suggest only)", () => {
       completedAt: new Date("2026-12-04T18:30:00Z"),
       unlocked: false,
       unlockedAt: null,
+    unlockSource: null,
     } satisfies PackageRowShape;
     const locked = publicPackageView(base);
     assert.equal(locked.opusReview?.score, 82);
@@ -516,6 +519,7 @@ describe("onboarding (Addition B — the full delivery, unlocked only)", () => {
       completedAt: new Date("2026-12-04T18:30:00Z"),
       unlocked: false,
       unlockedAt: null,
+    unlockSource: null,
     } satisfies PackageRowShape;
     const locked = publicPackageView(base);
     assert.equal(locked.onboarding, null);
@@ -540,6 +544,7 @@ describe("the stack + complimentary Space (Addition C)", () => {
     completedAt: new Date("2026-12-04T18:30:00Z"),
     unlocked: false,
     unlockedAt: null,
+    unlockSource: null,
   } satisfies PackageRowShape;
 
   it("the onboarding carries the complimentary Thank You Engine step", () => {
@@ -570,6 +575,29 @@ describe("the stack + complimentary Space (Addition C)", () => {
     assert.ok(!/\$\d/.test(text), "no invented prices");
     assert.ok(!/free tokens/i.test(text), "tokens are never claimed free");
     assert.match(text, /wholesale/i);
+  });
+});
+
+describe("promoCodeMatches (Addition D — the visitor promo door's check)", () => {
+  it("matches only the exact code", () => {
+    assert.equal(promoCodeMatches("TESTCODE", "TESTCODE"), true);
+    assert.equal(promoCodeMatches("testcode", "TESTCODE"), false);
+    assert.equal(promoCodeMatches("TESTCOD", "TESTCODE"), false);
+    assert.equal(promoCodeMatches("TESTCODE!", "TESTCODE"), false);
+    assert.equal(promoCodeMatches("", "TESTCODE"), false);
+  });
+
+  it("fails closed when the env var is missing or empty — the door is disabled", () => {
+    assert.equal(promoCodeMatches("TESTCODE", undefined), false);
+    assert.equal(promoCodeMatches("TESTCODE", ""), false);
+    assert.equal(promoCodeMatches("", undefined), false);
+  });
+
+  it("never matches a non-string submission", () => {
+    assert.equal(promoCodeMatches(null, "TESTCODE"), false);
+    assert.equal(promoCodeMatches(undefined, "TESTCODE"), false);
+    assert.equal(promoCodeMatches(42, "TESTCODE"), false);
+    assert.equal(promoCodeMatches({ code: "TESTCODE" }, "TESTCODE"), false);
   });
 });
 

@@ -779,7 +779,8 @@ CREATE TABLE "FactoryPackageRequest" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "completedAt" DATETIME,
     "unlocked" BOOLEAN NOT NULL DEFAULT false,
-    "unlockedAt" DATETIME
+    "unlockedAt" DATETIME,
+    "unlockSource" TEXT
 );
 
 -- CreateIndex

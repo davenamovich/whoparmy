@@ -121,6 +121,13 @@ a{-webkit-tap-highlight-color:transparent}
 .unlock-panel{margin-top:18px;border-top:1px solid var(--border);padding-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .unlock-price{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
 .unlock-launch{color:var(--muted);font-size:13.5px;line-height:1.6}
+.promo-box{margin-top:14px}
+.promo-toggle{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+#promo-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#promo-form[hidden]{display:none}
+#promo-code{font:inherit;font-size:14.5px;padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:var(--paper);color:var(--ink);min-width:180px}
+#promo-code:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.promo-error{color:#a83226;font-size:13.5px;width:100%;margin:2px 0 0}
 .link-btn{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .link-btn:disabled{opacity:.4;cursor:default}
 .step-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;counter-reset:tstep}
@@ -331,6 +338,14 @@ crew: [ •••••••••••• ]</pre></div>
               <span class="unlock-price" id="unlock-price"></span>
               <a class="btn" id="unlock-buy" href="#" target="_blank" rel="noopener">Unlock my package</a>
               <p class="unlock-launch" id="unlock-launch" hidden>Checkout opens at launch — your preview stays saved to this page.</p>
+            </div>
+            <div class="promo-box">
+              <button type="button" class="promo-toggle" id="promo-toggle" aria-expanded="false" aria-controls="promo-form">Have a promo code?</button>
+              <div id="promo-form" hidden>
+                <input id="promo-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Promo code" aria-label="Promo code">
+                <button type="button" class="btn ghost" id="promo-apply">Unlock</button>
+                <p class="promo-error" id="promo-error" hidden>That code didn’t unlock this package.</p>
+              </div>
             </div>
           </div>
           <div class="pkg-card" id="pkg-config-full">
@@ -919,6 +934,46 @@ crew: [ •••••••••••• ]</pre></div>
       el("unlock-price").hidden = true;
       el("unlock-launch").hidden = false;
     }
+  }
+
+  /* ── promo code (checked server-side only) ──────────────── */
+  el("promo-toggle").addEventListener("click", function(){
+    var form = el("promo-form");
+    var opening = form.hidden;
+    form.hidden = !opening;
+    el("promo-toggle").setAttribute("aria-expanded", opening ? "true" : "false");
+    if (opening) el("promo-code").focus();
+  });
+  el("promo-apply").addEventListener("click", submitPromo);
+  el("promo-code").addEventListener("keydown", function(e){
+    if (e.key === "Enter") { e.preventDefault(); submitPromo(); }
+  });
+
+  function submitPromo(){
+    var code = el("promo-code").value.trim();
+    el("promo-error").hidden = true;
+    if (!code || !token) { el("promo-error").hidden = false; return; }
+    var btn = el("promo-apply");
+    btn.disabled = true;
+    fetch("/api/factory/package/unlock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token, code: code })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(res){
+      btn.disabled = false;
+      if (res.ok && res.j && res.j.unlocked) {
+        /* re-fetch and render the unlocked state in place */
+        return fetch("/api/factory/package/status?token=" + encodeURIComponent(token))
+          .then(function(r){ return r.json(); })
+          .then(function(j){ if (j.package) showResult(j.package); });
+      }
+      el("promo-error").hidden = false;
+    }).catch(function(){
+      btn.disabled = false;
+      el("promo-error").hidden = false;
+    });
   }
 
   el("config-copy").addEventListener("click", function(){
