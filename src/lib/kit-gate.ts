@@ -134,12 +134,13 @@ export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
   // Space-to-git-to-whop run 2026-12-05: catalog slug "song-studio"
   // for the Space named Truth Bomb Studio (kit repo:
   // truth-bomb-studio-kit, pinned at the S2 commit). whopPlanId /
-  // checkoutUrl are filled from the S5 Whop product read-back; the
-  // Space sits in COMING_SOON_SLUGS until its kit is pinned +
-  // manifest-verified + cold-build proven (clearing is a later step).
+  // checkoutUrl filled from the S5 Whop read-back (product
+  // prod_NOZ3a6H1AFw7m, production, 2026-12-05); the Space sits in
+  // COMING_SOON_SLUGS until its kit is pinned + manifest-verified +
+  // cold-build proven (clearing is a later step).
   "song-studio": {
     slug: "song-studio", name: "Song Studio", paid: true, priceUsd: 19, requiresKey: true,
-    whopPlanId: null, checkoutUrl: null,
+    whopPlanId: "plan_lMvZtbhYyFswu", checkoutUrl: "https://whop.com/checkout/plan_lMvZtbhYyFswu",
     pitch: "Your own song studio inside Muse: give Ralph a topic, shape the lyrics together in chat, tap Generate, and hear a real song. Your first song is free on the public studio page — the Space is where your library, your styles, and your own GPU lane live.",
     icon: "music", getHref: null, detailHref: "/kits/song-studio/",
   },
