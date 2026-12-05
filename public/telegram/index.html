@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Telegram Bot — Your Joe on Telegram | Plunder &amp; Riffle</title>
+<meta name="author" content="Plunder &amp; Riffle" />
+<meta name="description" content="Your own Joe on Telegram: a Joe-style bot on your own Agent37 instance, connected to your Spaces and your own memory, running on your own keys. The Thank You Engine upgrade. $19 one-time." />
+<meta property="og:title" content="Telegram Bot — Your Joe on Telegram" />
+<meta property="og:description" content="Tap Spaces in Telegram and your Joe runs them — starting with the Thank You Engine. On your instance, your keys, your memory. $19 one-time, no subscription." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.plunderandriffle.com/telegram" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" />
+<style>
+  :root{
+    --background:oklch(98.6% .004 90);
+    --foreground:oklch(24% .025 155);
+    --card:oklch(100% 0 0);
+    --primary:oklch(30% .042 158);
+    --primary-foreground:oklch(99% .007 90);
+    --muted-foreground:oklch(49% .018 140);
+    --accent:oklch(92% .025 143);
+    --gold:oklch(62% .11 82);
+    --border:oklch(88% .013 115);
+    --font-display:"Cormorant Garamond",Georgia,serif;
+    --font-sans:"DM Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .site-width{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+  header.site-nav{display:flex;align-items:center;justify-content:space-between;padding-top:1.25rem;padding-bottom:1.25rem}
+  .wordmark{font-family:var(--font-display);font-size:1.5rem;font-weight:600;color:var(--foreground);text-decoration:none}
+  nav.nav-links{display:flex;gap:1.5rem;align-items:center}
+  nav.nav-links a{color:var(--foreground);text-decoration:none;font-size:.95rem}
+  nav.nav-links a:hover{text-decoration:underline}
+  .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:var(--primary-foreground);padding:.7rem 1.6rem;border-radius:.5rem;font-weight:500;font-size:.95rem;text-decoration:none;box-shadow:0 8px 25px oklch(24% .025 155/.12)}
+  .btn:hover{opacity:.92}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:600;color:var(--gold);margin-bottom:1rem}
+  h1{font-family:var(--font-display);font-size:clamp(2.4rem,6vw,4rem);line-height:1.05;font-weight:600;margin:0 0 1.25rem}
+  h1 em{font-style:italic;color:var(--primary)}
+  h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.5rem);font-weight:600;line-height:1.15;margin:0 0 1rem}
+  .hero{padding:3.5rem 0 3rem}
+  .hero-copy{font-size:1.15rem;max-width:38rem;color:var(--foreground)}
+  .hero-sub{color:var(--muted-foreground);max-width:38rem}
+  .price-line{font-weight:600;margin-top:1.5rem}
+  section{padding:2.75rem 0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1.25rem;margin-top:1.5rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.5rem;box-shadow:0 8px 25px oklch(24% .025 155/.06)}
+  .card h3{font-family:var(--font-display);font-size:1.4rem;margin:0 0 .5rem;font-weight:600}
+  .card p{margin:0;color:var(--muted-foreground)}
+  ol.steps{max-width:44rem;padding-left:1.4rem}
+  ol.steps li{margin-bottom:.9rem}
+  ol.steps strong{color:var(--primary)}
+  .price-card{background:var(--primary);color:var(--primary-foreground);border-radius:.75rem;padding:2rem;max-width:32rem;margin-top:1.5rem}
+  .price-card .amount{font-family:var(--font-display);font-size:3rem;line-height:1}
+  .price-card p{color:var(--primary-foreground);opacity:.9}
+  .price-card .btn{background:var(--background);color:var(--primary);margin-top:1rem}
+  .faq{max-width:44rem}
+  .faq h3{font-size:1.05rem;margin:1.6rem 0 .4rem}
+  .faq p{color:var(--muted-foreground);margin:0}
+  footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--muted-foreground);font-size:.9rem}
+  footer a{color:var(--primary)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="site-width site-nav">
+  <a class="wordmark" href="/">Plunder &amp; Riffle</a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#how">How it works</a>
+    <a href="#cost">What it costs</a>
+    <a href="#questions">Questions</a>
+    <a href="#start" class="btn">Get the bot</a>
+  </nav>
+</header>
+<main>
+  <section class="hero site-width" aria-labelledby="hero-heading">
+    <div class="eyebrow">Telegram Bot — the Thank You Engine upgrade</div>
+    <h1 id="hero-heading">Your Spaces, in your pocket. Meet <em>your Joe</em> on Telegram.</h1>
+    <p class="hero-copy">This is the same build our own Joe runs on — a Joe-style bot that lives on <strong>your</strong> Agent37 instance, connected to <strong>your</strong> Spaces and <strong>your</strong> own memory, running on <strong>your</strong> keys. Open Telegram, tap Spaces, pick what you're entitled to, and Joe runs it and reports back in the chat.</p>
+    <p class="hero-sub">It starts with the Thank You Engine: check your thank-you status, see who's waiting, and run your Spaces without opening a single dashboard. Every Space you own shows up the same way.</p>
+    <p class="price-line">$19 one-time. No subscription.</p>
+    <p><a class="btn" href="https://whop.com/checkout/plan_I6y0fFdQePcuK">Get your Joe on Telegram — $19</a></p>
+  </section>
+
+  <section class="site-width" aria-labelledby="what-heading">
+    <h2 id="what-heading">What you actually get</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Your bot, your handle</h3>
+        <p>You create your bot in BotFather — it's yours, with your name on it. The token goes straight into your own instance. We never store it, log it, or see it again.</p>
+      </article>
+      <article class="card">
+        <h3>Your Spaces, one tap away</h3>
+        <p>Tap <strong>Spaces</strong> in Telegram, pick a Space, tap the plain-word button, answer the one thing Joe asks — the result lands back in the chat. No free-chat guessing; the flow runs on a fixed path.</p>
+      </article>
+      <article class="card">
+        <h3>Your own memory</h3>
+        <p>Your bot remembers you in your own private Mnemos — the same memory your Muse and your other agents share, scoped to you alone. Nobody else's bot can read it, including ours.</p>
+      </article>
+      <article class="card">
+        <h3>Opus &amp; Fable, on your key</h3>
+        <p>When Joe needs a hard critique he asks Opus; for a creative angle, Fable. Both run through your own Starimg key at wholesale token prices — about a penny for a quick look, billed to you, never to us.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="site-width" id="how" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <p><strong>With your Muse (the way most people do it):</strong></p>
+    <ol class="steps">
+      <li><strong>Buy once</strong> on Whop. That purchase is the switch — it's what entitles your bot to run your Spaces.</li>
+      <li><strong>Your Muse sets it up.</strong> It checks your entitlement, stands up your Agent37 instance on your own account, and pushes your saved Starimg key in as the brain.</li>
+      <li><strong>Your one manual step:</strong> create your bot in BotFather and hand the token to your Muse. It goes into your instance and nowhere else.</li>
+      <li><strong>Your memory gets wired</strong> — a private Mnemos token is minted for you and connected to your instance, then proven with a capture-and-recall test.</li>
+      <li><strong>Message your bot /start.</strong> Joe answers, lists your Spaces, and runs a first Thank You Engine status check as the live proof.</li>
+    </ol>
+    <p><strong>Without Muse:</strong> the same steps exist as a click-by-click path — you save your keys through the bot's own /keys flow, stand the instance up from the web, and paste the BotFather token through the provisioning form. It works; a Muse just makes it a conversation instead of a checklist.</p>
+  </section>
+
+  <section class="site-width" id="cost" aria-labelledby="cost-heading">
+    <h2 id="cost-heading">What it costs — all of it</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>$19, once, to us</h3>
+        <p>One-time purchase on Whop. No subscription, no per-message fee from us, ever.</p>
+      </article>
+      <article class="card">
+        <h3>Your keys, your meters</h3>
+        <p>The bot runs on your accounts: your Starimg key powers Opus, Fable and everyday chat; your Agent37 account hosts the instance. A quick Opus or Fable look is about $0.01. Heavy work is quoted by your own agent before it spends.</p>
+      </article>
+      <article class="card">
+        <h3>Yours to keep</h3>
+        <p>Your instance, your bot, your memory — they live on your infrastructure. The $19 entitlement is what switches the Spaces connection on; everything it builds is yours.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="site-width" id="start" aria-labelledby="start-heading">
+    <h2 id="start-heading">Start here</h2>
+    <p>Already sending thank-yous with the Thank You Engine? This is your upgrade — your Engine, in your pocket. New here? The bot stands alone too, and the Thank You Engine's Send is free when you're ready for it.</p>
+    <div class="price-card">
+      <div class="amount">$19</div>
+      <p>One-time. Telegram Bot — Your Joe on Telegram. Includes setup through your own Muse, your Mnemos wiring, and the Spaces connection for every Space you're entitled to.</p>
+      <a class="btn" href="https://whop.com/checkout/plan_I6y0fFdQePcuK">Buy on Whop — $19 one-time</a>
+    </div>
+  </section>
+
+  <section class="site-width faq" id="questions" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Questions</h2>
+    <h3>Is this the same bot as Plunder &amp; Riffle's Joe?</h3>
+    <p>Same build, your copy. Our Joe runs on our instance with our memory; yours runs on your instance with yours. They never mix.</p>
+    <h3>Do I need my own Muse?</h3>
+    <p>It's the smoothest path — your Muse does the whole setup in one sitting. A manual click-by-click path exists if you'd rather do it yourself.</p>
+    <h3>Whose keys does it spend?</h3>
+    <p>Yours. Opus and Fable run through your own Starimg key; the instance runs on your own Agent37 account. We don't meter your bot and we can't spend on it.</p>
+    <h3>What can it run?</h3>
+    <p>Every Space you're entitled to, starting with the Thank You Engine. If a Space isn't yours yet, Joe shows you the buy link instead of running it.</p>
+    <h3>What if I stop using it?</h3>
+    <p>Your bot and your memory stay on your infrastructure. Nothing here rents you your own agent back.</p>
+  </section>
+</main>
+<footer class="site-width">
+  <p>Plunder &amp; Riffle — <a href="/thankyouengine/">Thank You Engine</a> · <a href="/spaces">All Spaces</a> · <a href="/">Home</a></p>
+  <p>Telegram Bot is a one-time purchase. Agent37 and Starimg are your own accounts and are billed by those services, not by Plunder &amp; Riffle.</p>
+</footer>
+</body>
+</html>
