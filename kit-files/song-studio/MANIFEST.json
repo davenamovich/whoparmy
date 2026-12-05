@@ -1,0 +1,84 @@
+{
+  "kit": "truth-bomb-studio-kit",
+  "version": "1.0.0",
+  "generated": "2026-12-05",
+  "note": "sha256 + byte size for every content file; re-verified against disk at generation. A handover that doesn't match its manifest doesn't ship.",
+  "files": {
+    "BUILD-PROMPT.md": {
+      "sha256": "a102472b2ef4199e1ed5ea5ab54a90d03e38c2606b86db58afa21e8472eef164",
+      "bytes": 9291
+    },
+    "EXECUTOR.md": {
+      "sha256": "df408f5b428cacc1862cd0444224d4b2717a065254a831732874fbd2efe86606",
+      "bytes": 6604
+    },
+    "KEYS.md": {
+      "sha256": "99933ea84672d5173b912ce11f6da49dd0cf8310e3e45d87ae7163cb08396da5",
+      "bytes": 3632
+    },
+    "ONBOARDING-AUDIT.md": {
+      "sha256": "e9f6104668c1951f4be69c83a743a9800fe66a3b9a0c3ee9e85a65763df1ec21",
+      "bytes": 3779
+    },
+    "README.md": {
+      "sha256": "47751114d93f08d80aa7b89163472c9e47f4d546337936fe23e1f8023e1fda25",
+      "bytes": 7597
+    },
+    "SCHEMA.md": {
+      "sha256": "87b1f41e98786199e986da00ff9affe6d431013a79fcbefbaa55724c955229cd",
+      "bytes": 5243
+    },
+    "VERSION": {
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+      "bytes": 6
+    },
+    "catalog.json": {
+      "sha256": "79006ca8747b99a959de6765db294f1739deded82cec93f11fe4e7a19f8e2106",
+      "bytes": 11680
+    },
+    "skills/space_build_brief/SKILL.md": {
+      "sha256": "3b5ae7d88cb5728f88b34a8e37efc1d895e4140215e4269b970e49330db9a127",
+      "bytes": 3134
+    },
+    "skills/space_build_brief/skill.yaml": {
+      "sha256": "c0bcc18a2340b24c3881ed4bcbc28a75f579d8508754757105231c9c66257c1b",
+      "bytes": 2032
+    },
+    "skills/design_engine/SKILL.md": {
+      "sha256": "84704d10f165554f0a46ae5a460a0726a482b2588410ef6f8a6cb99ebb6f1070",
+      "bytes": 3912
+    },
+    "skills/design_engine/skill.yaml": {
+      "sha256": "5c306113d40787465034d5e0f724571df9f8a3f0abf5492fb3e97199c91add57",
+      "bytes": 331
+    },
+    "skills/ninety_nine_nine/SKILL.md": {
+      "sha256": "4c7a0e9c01bdf6351eed1b1eb181257510711cedc322fcdc5aafbcaaae4c8e25",
+      "bytes": 10877
+    },
+    "skills/ninety_nine_nine/skill.yaml": {
+      "sha256": "5c995dfd1869949264c9f4932a73d3d7574fe025d58ecf449a704dd948d41e8e",
+      "bytes": 301
+    },
+    "screenshots/README.md": {
+      "sha256": "25051dd23e220afb24067078ec8bbfddb651322a9e734246c5df6062e1813c48",
+      "bytes": 1373
+    },
+    "screenshots/front-door-desktop.png": {
+      "sha256": "f3c2529e1ac5db83a1c393598369f492cf5b843990137b6e6b8515d2d4f2df4b",
+      "bytes": 117379
+    },
+    "screenshots/front-door-full.png": {
+      "sha256": "594fc37ee42dcf6ccd7e954d0dfda54d89f7a393a291aae90bfeca91554ebca4",
+      "bytes": 1635754
+    },
+    "screenshots/front-door-library.png": {
+      "sha256": "28fb61083661410fcce621bb42525b4532500b79e26bcf2f49dff1a3de8232f3",
+      "bytes": 1175676
+    },
+    "screenshots/front-door-mobile.png": {
+      "sha256": "49254104994d70c3d783d0b0af27a8fd3cc0cc7c75734c435a6e4b4cf57381cc",
+      "bytes": 59386
+    }
+  }
+}

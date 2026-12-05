@@ -1,0 +1,24 @@
+name: space_build_brief
+title: Space build brief
+category: Work and knowledge
+description: Write a Space or app build brief that names every house rule the builder cannot guess, so the build ships complete instead of coming back for a rebuild.
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 days after install, no Space build ships a queue without an executor cron, a second key store, a second chat surface, or an unnamed design contract, and no build needs a rebuild for a rule the brief omitted.
+    window_days: 30
+  rationale: 'Build briefs omitted house rules the builder could not guess, and each omission cost a rebuild in this window: the Chatbot plus Review Pack brief never named the Design Engine contract (assistant-msg-cc3df4bd), the Review Manager shipped a queue with no executor in the scheduler list (assistant-msg-7db2afd3), the SEO Audit Stage build created a new in-Space BYOK system instead of using the existing BYOK (assistant-msg-7b571c4b), a copy button failed silently in a sandboxed frame (assistant-msg-243fb9fc), an injected widget inherited white host text (assistant-msg-0d70d5e3), and Sniper grew a second chatbot that had to be merged into one (assistant-msg-470bfcef). The rules themselves already exist in design_engine, demanded_job_dispatch, and space-demo-and-replicate, and in AGENTS.md, yet the briefs still omitted them, so the failure sits at brief-writing time. Skill search found no skill covering how to write a build brief, so this one new skill addresses the mechanism without duplicating an existing document.'
+  evidence_handles:
+  - assistant-msg-cc3df4bd
+  - assistant-msg-7db2afd3
+  - assistant-msg-7b571c4b
+  - assistant-msg-243fb9fc
+  - assistant-msg-0d70d5e3
+  - assistant-msg-470bfcef
+  needs_review: false
+  review_after: 2026-12-31T00:34:30.139504+00:00
+  reviewed_at: 2026-12-01T00:34:30.139504+00:00
+  run_id: sirun_0d90977ffc584a50abf592bdf6c1511f

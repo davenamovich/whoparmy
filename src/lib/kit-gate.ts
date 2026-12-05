@@ -131,12 +131,24 @@ export const SPACE_CATALOG: Readonly<Record<string, SpaceCatalogEntry>> = {
     pitch: "Joe, the AI caller, welcomes every fresh lead by phone — on your own Fish number, with your own keys: thanks them, confirms what they need, and asks what time suits for your callback. Your Muse maps your lead sources free, then three secure saves (Fish, LLM, your Joe on Agent37) open the dialling gate.",
     icon: "phone-call", getHref: null, detailHref: "/calldesk/",
   },
+  // Space-to-git-to-whop run 2026-12-05: catalog slug "song-studio"
+  // for the Space named Truth Bomb Studio (kit repo:
+  // truth-bomb-studio-kit, pinned at the S2 commit). whopPlanId /
+  // checkoutUrl are filled from the S5 Whop product read-back; the
+  // Space sits in COMING_SOON_SLUGS until its kit is pinned +
+  // manifest-verified + cold-build proven (clearing is a later step).
+  "song-studio": {
+    slug: "song-studio", name: "Song Studio", paid: true, priceUsd: 19, requiresKey: true,
+    whopPlanId: null, checkoutUrl: null,
+    pitch: "Your own song studio inside Muse: give Ralph a topic, shape the lyrics together in chat, tap Generate, and hear a real song. Your first song is free on the public studio page — the Space is where your library, your styles, and your own GPU lane live.",
+    icon: "music", getHref: null, detailHref: "/kits/song-studio/",
+  },
 };
 
 /** Storefront display order — free shelf first, then the $19 Spaces. */
 export const STOREFRONT_ORDER: readonly string[] = [
   "super-muse", "mission-control-2", "thank-you-engine",
-  "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "call-desk", "find-leads",
+  "super-muse-studios", "seo-audit-stage", "google-review-engine", "live-chat-pack", "git-search", "call-desk", "find-leads", "song-studio",
 ];
 
 /**
@@ -168,7 +180,7 @@ export const CLEARED_SLUGS: readonly string[] = ["thank-you-engine", "super-muse
 
 export const COMING_SOON_SLUGS: readonly string[] = [
   "mission-control-2", "super-muse-studios", "seo-audit-stage", "google-review-engine",
-  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes",
+  "live-chat-pack", "git-search", "closing-frame", "homeowner-quotes", "song-studio",
 ];
 
 export function isClearedSpace(slug: string): boolean {

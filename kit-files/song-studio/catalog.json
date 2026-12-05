@@ -1,0 +1,208 @@
+{
+  "catalogVersion": "1.0.0",
+  "source": "Space read-back (getStudio, 2026-12-05) for labels/BPM/key/instrumental + the Space's build source profiles for caption/vocalist/guidance; trap_rap_bounce cross-checked field-for-field against the production song-1 profile snapshot in the Space.",
+  "contentTypes": [
+    {
+      "id": "truth_bomb",
+      "label": "Truth Bomb",
+      "blurb": "Hard truth that snaps the viewer out of autopilot."
+    },
+    {
+      "id": "motivation",
+      "label": "Motivation",
+      "blurb": "Push-through, get-after-it energy. Nike commercial in 60 seconds."
+    },
+    {
+      "id": "name_song",
+      "label": "Name Song",
+      "blurb": "Highly addictive custom songs centered around a person's name."
+    },
+    {
+      "id": "meme",
+      "label": "Meme",
+      "blurb": "Short, addictive meme songs for TikTok & Reels."
+    },
+    {
+      "id": "business_commercial",
+      "label": "Business Commercial",
+      "blurb": "30-second spot that converts. Brand-forward, lead with proof."
+    },
+    {
+      "id": "founder_story",
+      "label": "Founder Story",
+      "blurb": "How it started. How it almost ended. Why it didn't."
+    }
+  ],
+  "styles": [
+    {
+      "id": "trap_rap_bounce",
+      "label": "Trap Rap Bounce",
+      "caption": "2026 trap rap banger with syncopated halftime bounce, rattling hi-hat rolls, heavy 808 sub line that thumps in the chest, verse rides sparse drums and clipped bass, pre-chorus tightens with rising synth blur, chorus drops with stacked gang doubles on the anchor phrase, shoe-squeak stutter ad-libs, crowd chant responses, short filtered drop before the final hook, bright hard-hitting mix with glossy top end and chest-thump low end, sounds like it just dropped on WorldStar and went viral, streaming-mastered, repeat-listen quality",
+      "bpm": 142,
+      "keyscale": "G Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.5,
+      "defaultVocalist": "male rap vocal, confident and gritty, gang double ad-libs, crowd-leading energy, Travis Scott x Sheck Wes bounce",
+      "instrumental": false,
+      "blurb": "Syncopated halftime trap. Rattling hi-hats, heavy 808 sub, gang doubles. Shoe-squeak stutters and crowd chants. Bright, chest-thump mix."
+    },
+    {
+      "id": "pop_anthem",
+      "label": "Pop Anthem",
+      "caption": "2026 mainstream pop hit, Sabrina Carpenter x Olivia Rodrigo x Charli xcx energy, polished streaming-era production, punchy 808 kick, bright synth lead, earworm chorus that loops in your head all day, sounds like it just debuted at number one on Spotify Global, radio-ready mix, repeat-listen quality, makes you feel unstoppable",
+      "bpm": 112,
+      "keyscale": "G Major",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.0,
+      "defaultVocalist": "female pop vocalist, bright and powerful, belt in chorus",
+      "instrumental": false,
+      "blurb": "Radio pop with sung vocals. Sabrina / Olivia energy. Catchy hook."
+    },
+    {
+      "id": "hiphop_banger",
+      "label": "Hip-Hop Banger",
+      "caption": "2026 hip-hop chart banger, trap 808 bass slide, crisp hi-hat triplets, punchy snare, melodic vocal hook that gets stuck in your head, atmospheric pads, Post Malone x Drake x Future energy, sounds like it was just mastered for Spotify New Music Friday and went viral, streaming-ready mix, repeat-listen quality",
+      "bpm": 140,
+      "keyscale": "F# Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.0,
+      "defaultVocalist": "male rap vocal, melodic flow, Post Malone x Drake energy, smooth autotune hook",
+      "instrumental": false,
+      "blurb": "Trap 808s + rapped / sung vocals. Post Malone / Drake energy."
+    },
+    {
+      "id": "nf_cinematic_rap",
+      "label": "Cinematic Rap",
+      "caption": "2026 cinematic rap, dark grand piano loop, heavy sliding 808 bass, crisp syncopated hi-hat triplets, intense confessional spoken-word-to-rap delivery, double-time bars that escalate into cathartic scream-sung hooks, NF x Hopsin x early Eminem energy, sparse theatrical mix, lots of headroom, sounds like it just dropped as the intro to a mental health documentary, streaming-mastered, repeat-listen quality",
+      "bpm": 140,
+      "keyscale": "D Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.5,
+      "defaultVocalist": "male rap vocal, intense confessional NF-style delivery, spoken-to-scream dynamic range, raw emotion",
+      "instrumental": false,
+      "blurb": "Dark grand piano + heavy 808s. Intense double-time confessional bars. NF energy."
+    },
+    {
+      "id": "comedy_rap",
+      "label": "Comedy Rap",
+      "caption": "2026 comedy rap banger, fast-paced punchline delivery, sparse trap drums with bouncy 808s, comedic timing over hard-hitting beats, exaggerated vocal delivery with ad-libs and crowd reactions, Bo Burnham x Lil Dicky x Weird Al energy, dense rhyme schemes with comedic twist endings, sounds like it just went viral on TikTok, punchy mastered mix, streaming-ready, repeat-listen quality",
+      "bpm": 145,
+      "keyscale": "G Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.0,
+      "defaultVocalist": "male comedy rapper, fast-paced punchline delivery, exaggerated ad-libs, Lil Dicky x Bo Burnham energy, comedic timing",
+      "instrumental": false,
+      "blurb": "Fast-paced punchline rap with bouncy 808s. Lil Dicky x Bo Burnham energy. Dense rhyme schemes with comedic twist endings."
+    },
+    {
+      "id": "motivational_rock",
+      "label": "Motivational Rock",
+      "caption": "2026 modern rock anthem, electric guitar power chord, punchy kick and snare, driving bass line, Imagine Dragons x Foo Fighters x Twenty One Pilots energy, anthemic and determined, sounds like it just dropped on rock radio and went viral, raw punchy mix, streaming-ready, repeat-listen quality",
+      "bpm": 130,
+      "keyscale": "E Major",
+      "timesignature": "4/4",
+      "vocalLanguage": "instrumental",
+      "guidanceScale": 9.0,
+      "defaultVocalist": null,
+      "instrumental": true,
+      "blurb": "Driving guitar pulse. Build-then-burst. Nike ad energy."
+    },
+    {
+      "id": "edm_festival",
+      "label": "EDM Festival",
+      "caption": "2026 festival EDM banger, four-on-the-floor kick, supersaw chord stab, sidechain bass pump, Martin Garrix x Tiesto x Alesso energy, sounds like it just dropped and went to number one, euphoric festival drop that makes the crowd lose it, punchy mastered mix, streaming-ready, repeat-listen quality",
+      "bpm": 128,
+      "keyscale": "A Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "instrumental",
+      "guidanceScale": 9.0,
+      "defaultVocalist": null,
+      "instrumental": true,
+      "blurb": "Festival drop energy. Sidechain pump. Big-room lead."
+    },
+    {
+      "id": "cinematic_trailer",
+      "label": "Cinematic Trailer",
+      "caption": "2026 cinematic trailer score, hybrid orchestral x modern electronic, Hans Zimmer x Audiomachine x Two Steps From Hell DNA, dark piano motif, rising tension that builds and builds then releases into a massive percussive hit, sparse but driving, designed to sit behind voiceover, no vocals, punchy broadcast mix, high-fidelity, streaming-ready, repeat-listen quality",
+      "bpm": 120,
+      "keyscale": "D Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "instrumental",
+      "guidanceScale": 9.0,
+      "defaultVocalist": null,
+      "instrumental": true,
+      "blurb": "Hollywood trailer hybrid. Epic orchestra meets modern sub bass. Tension that builds, then hits. The default fallback bed."
+    },
+    {
+      "id": "country_pop",
+      "label": "Country Pop",
+      "caption": "2026 country pop crossover hit, acoustic guitar strum, warm kick drum, lap steel accent, catchy hook you sing in the shower for a week, Morgan Wallen x Zach Bryan x Post Malone energy, sounds like it just hit number one on country radio and crossed over to pop, streaming-ready mix, repeat-listen quality",
+      "bpm": 104,
+      "keyscale": "A Major",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.0,
+      "defaultVocalist": "male country vocal, warm and weathered, Morgan Wallen x Zach Bryan energy, conversational delivery",
+      "instrumental": false,
+      "blurb": "Acoustic guitar + warm kick + sung vocals. Morgan Wallen / Zach Bryan energy."
+    },
+    {
+      "id": "rnb_chill",
+      "label": "R&B Chill",
+      "caption": "2026 contemporary R&B hit, smooth chord pads, warm 808 bass, soft trap hi-hats, soulful intimate vocals with emotional depth, late-night atmospheric texture, SZA x The Weeknd x Frank Ocean energy, sounds like it just dropped and everyone is playing it at 2am, streaming-mastered mix, makes you feel everything, repeat-listen quality",
+      "bpm": 85,
+      "keyscale": "D Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.0,
+      "defaultVocalist": "female R&B vocalist, soulful and breathy, SZA x Jhené Aiko energy, intimate falsetto runs",
+      "instrumental": false,
+      "blurb": "Smooth late-night R&B with sung vocals. SZA / Weeknd vibes."
+    },
+    {
+      "id": "kpop",
+      "label": "K-Pop",
+      "caption": "2026 K-pop production, BLΛƆKPINK x TWICE x NewJeans x LE SSERAFIM energy, polished maximalist stream-era sound, bright synth stabs, punchy 808 kick with syncopated bassline, glossy hi-hat rolls, layered vocal stacks with tight harmonies, earworm chorus hook that loops in your head for days, Korean-pop sheen with global pop crossover appeal, sounds like it just debuted at number one on MelOn and Billboard, radio-ready mix, repeat-listen quality, makes you want to learn the choreography",
+      "bpm": 120,
+      "keyscale": "F# Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "English",
+      "guidanceScale": 9.5,
+      "defaultVocalist": "female K-pop vocal, BLΛƆKPINK x TWICE energy, bright polished delivery, layered harmonies, confident pop sheen",
+      "instrumental": false,
+      "blurb": "Polished K-pop production. BLΛƆKPINK x TWICE x NewJeans energy. Bright synth hooks, punchy 808s, earworm chorus."
+    },
+    {
+      "id": "lofi_chill",
+      "label": "Lo-Fi Chill",
+      "caption": "2026 lo-fi hip-hop, dusty vinyl crackle, mellow Rhodes electric piano chords, warm sub bass, soft brushed trap hats at a drowsy 78bpm, tape wobble and gentle lowpass, jazzy minor-seventh color, no vocals, sparse mix with lots of headroom for voiceover, chill study beats, repeat-listen, streaming-ready",
+      "bpm": 78,
+      "keyscale": "A Minor",
+      "timesignature": "4/4",
+      "vocalLanguage": "instrumental",
+      "guidanceScale": 9.0,
+      "defaultVocalist": null,
+      "instrumental": true,
+      "blurb": "Dusty late-night lo-fi hip-hop. Vinyl crackle, mellow Rhodes, soft trap hats at a drowsy tempo. A study/chill bed that ducks under voiceover."
+    }
+  ],
+  "defaults": {
+    "durationSec": 30,
+    "durationOptionsSec": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "mastering": "on (not a setting)",
+    "vocalist": "auto from style profile (profile.defaultVocalist; no custom prompt field)",
+    "inferSteps": 12,
+    "lmTemperatureBase": 0.68,
+    "note": "Infer defaults per the Space's build notes: 12 steps, lm_temperature 0.68 base with per-style overrides in the source profiles (e.g. trap_rap_bounce 0.84). Instrumental styles send structural stage-direction lyrics and vocal_language 'instrumental' to the engine."
+  }
+}

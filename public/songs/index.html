@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Song Studio — describe a song, hear it | Plunder &amp; Riffle</title>
+<meta name="description" content="Song Studio is a song studio inside your Muse: give Ralph a topic, shape the lyrics together, tap Generate, and hear a real song. Your first song is free." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+<style>
+  :root{
+    --ink:#101418; --paper:#F6F7F9; --steel:#5B6770; --amber:#E8A33D;
+    --teal:#147D7A; --success:#2E7D4F; --border:#D9DEE3; --border-dark:#262D33;
+    --surface:#FFFFFF; --surface-dark:#171D23;
+    --shadow-soft:0 1px 2px rgba(16,20,24,.06),0 8px 24px rgba(16,20,24,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif}
+  a{color:var(--teal)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  header.site{background:var(--ink);color:var(--paper);border-bottom:1px solid var(--border-dark)}
+  header.site .wrap{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+  .mark{width:34px;height:34px;flex:0 0 auto;border-radius:8px;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 20px/1 Archivo,sans-serif}
+  .wordmark{font:800 15px/1.1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  header.site nav{margin-left:auto}
+  header.site nav a{color:var(--paper);text-decoration:none;font-weight:500;font-size:14px;margin-left:20px}
+  header.site nav a:hover{text-decoration:underline}
+
+  .hero{background:var(--ink);color:var(--paper);padding:64px 0 56px}
+  .hero h1{font:800 56px/1.05 Archivo,sans-serif;letter-spacing:-.01em;margin:0 0 16px;max-width:14ch}
+  .hero p.lede{font-size:20px;line-height:1.5;color:#C7CDD3;max-width:62ch;margin:0 0 32px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .btn{display:inline-block;border-radius:8px;padding:14px 24px;font-weight:600;font-size:16px;text-decoration:none}
+  .btn-amber{background:var(--amber);color:var(--ink)}
+  .btn-amber:hover{background:#D8942B}
+  .btn-ghost{border:1px solid var(--border-dark);color:var(--paper)}
+  .btn-ghost:hover{border-color:var(--steel)}
+  .hero .fineprint{margin-top:16px;font-size:14px;color:#8A939B}
+
+  .strip{margin-top:48px;border:1px solid var(--border-dark);border-radius:10px;background:var(--surface-dark);padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .strip .cell{font-weight:600;font-size:15px}
+  .strip .cell small{display:block;font-weight:400;color:#8A939B;font-size:13px;margin-top:2px}
+  .strip .arrow{color:var(--amber);font-weight:700;font-size:18px}
+  .strip .engine{color:#4FB3AF}
+
+  section{padding:56px 0}
+  section h2{font:700 32px/1.15 Archivo,sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+  section p.sub{color:var(--steel);max-width:68ch;margin:0 0 32px;font-size:17px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;box-shadow:var(--shadow-soft)}
+  .card .n{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:13px;font-weight:500}
+  .card h3{font:700 20px/1.25 Archivo,sans-serif;margin:8px 0 8px}
+  .card p{margin:0;color:var(--steel);font-size:15px}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card .price{font:800 32px/1 Archivo,sans-serif;margin:8px 0}
+  .card ul{margin:12px 0 0;padding-left:20px;color:var(--steel);font-size:15px}
+  .card ul li{margin:6px 0}
+  .tag{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--steel)}
+
+  .styles{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
+  .chip span{color:var(--steel);font-family:"IBM Plex Mono",monospace;font-size:12px;margin-left:6px}
+
+  .honest{background:var(--ink);color:var(--paper)}
+  .honest h2{color:var(--paper)}
+  .honest p{color:#C7CDD3;max-width:72ch}
+  .honest .mono{color:var(--amber);font-size:13px}
+
+  .final{background:var(--paper);text-align:left}
+  footer.site{border-top:1px solid var(--border);padding:32px 0;color:var(--steel);font-size:14px}
+  footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  @media (max-width:860px){
+    .steps,.split{grid-template-columns:1fr}
+    .hero h1{font-size:40px}
+    .hero{padding:48px 0 40px}
+    section{padding:40px 0}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="mark" aria-hidden="true">P</div>
+    <div class="wordmark">Plunder &amp; Riffle</div>
+    <nav aria-label="Site">
+      <a href="/spaces">Spaces</a>
+      <a href="/kits/song-studio/">The kit</a>
+      <a href="/bridge-code">Bridge code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Describe a song. Hear it.</h1>
+      <p class="lede">Song Studio is a working song studio inside your Muse. Give Ralph — the
+      creative partner in the studio — a topic, shape the lyrics together in plain chat,
+      tap <strong>Generate</strong> once, and get back a real, finished song you can play.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="/bridge-code">Get your bridge code</a>
+        <a class="btn btn-ghost" href="https://song-studio-4d2.pages.dev/">Make your first song — free</a>
+      </div>
+      <p class="fineprint">The first song is free, before any payment, no account needed. The bridge code is how your Muse connects when you want the studio to be yours.</p>
+
+      <div class="strip" role="img" aria-label="Your words go in, the studio works them, a finished song comes out">
+        <div class="cell">Your words<small>a topic, a name, a story</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="cell engine">The Studio<small>Ralph drafts · you approve · one tap renders</small></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="cell">Your song<small>real audio, ready to play and share</small></div>
+      </div>
+    </div>
+  </div>
+
+  <section aria-labelledby="how">
+    <div class="wrap">
+      <h2 id="how">How a song gets made</h2>
+      <p class="sub">Three steps, and your Muse does the work in each one. Nothing renders until you tap — chat is for shaping, the button is for making.</p>
+      <div class="steps">
+        <div class="card">
+          <div class="n">01</div>
+          <h3>Pick the kind of song</h3>
+          <p>Six kinds — a truth bomb, a motivation anthem, a name song, a meme song, a business commercial, a founder story — across twelve finished styles, from trap bounce to lo-fi chill.</p>
+        </div>
+        <div class="card">
+          <div class="n">02</div>
+          <h3>Shape it with Ralph</h3>
+          <p>Every song has its own chat thread. Ralph drafts the lyrics, you push back in plain words — &ldquo;make the chorus about the night shift&rdquo; — and he edits the draft, never the other way around.</p>
+        </div>
+        <div class="card">
+          <div class="n">03</div>
+          <h3>Tap Generate, hear it</h3>
+          <p>One tap sends the finished draft to the studio&rsquo;s render lanes. Most songs come back in a few minutes, as real audio, in your library, ready to play.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="get" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="get">Free first. Yours when you&rsquo;re ready.</h2>
+      <p class="sub">The order matters: the win comes first, the offer comes after. You can run all of this on a free Muse plan.</p>
+      <div class="split">
+        <div class="card">
+          <span class="tag">Free — right now</span>
+          <div class="price">$0</div>
+          <ul>
+            <li>Your first real song on the public studio page — topic, style, done.</li>
+            <li>Draft lyrics and pick styles with your own Muse, as long as you like.</li>
+            <li>No account, no connection, no card.</li>
+          </ul>
+          <p style="margin-top:16px"><a href="https://song-studio-4d2.pages.dev/">Open the free studio →</a></p>
+        </div>
+        <div class="card">
+          <span class="tag">The Space — when you want it</span>
+          <div class="price">$19 <span style="font-size:16px;font-weight:600;color:var(--steel)">one-time</span></div>
+          <ul>
+            <li>The Song Studio Space inside your Muse, with Ralph on every song.</li>
+            <li>Your song library, saved on your record — drafts, threads, finished tracks.</li>
+            <li>The full replication kit included: rebuild the studio as your own product.</li>
+            <li>Connect your own render credit later if you outgrow the shared lanes.</li>
+          </ul>
+          <p style="margin-top:16px"><a href="/kits/song-studio/">See the kit →</a></p>
+        </div>
+      </div>
+      <p style="color:var(--steel);font-size:14px;margin-top:16px">The $19 is a retail price, as listed — it buys access and the kit, nothing dressed up as anything else. Super Muse, the shell every Space plugs into, is free.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="styles" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="styles">Twelve styles, already tuned</h2>
+      <p class="sub">Every style ships with its own finished sound profile — tempo, key, vocalist, and mix character — so a first song sounds like a song, not a demo of a song.</p>
+      <div class="styles">
+        <span class="chip">Trap Rap Bounce <span>142 BPM</span></span>
+        <span class="chip">Pop Anthem <span>112 BPM</span></span>
+        <span class="chip">Hip-Hop Banger <span>140 BPM</span></span>
+        <span class="chip">Cinematic Rap <span>140 BPM</span></span>
+        <span class="chip">Comedy Rap <span>145 BPM</span></span>
+        <span class="chip">Motivational Rock <span>130 BPM</span></span>
+        <span class="chip">EDM Festival <span>128 BPM</span></span>
+        <span class="chip">Cinematic Trailer <span>120 BPM</span></span>
+        <span class="chip">Country Pop <span>104 BPM</span></span>
+        <span class="chip">R&amp;B Chill <span>85 BPM</span></span>
+        <span class="chip">K-Pop <span>120 BPM</span></span>
+        <span class="chip">Lo-Fi Chill <span>78 BPM</span></span>
+      </div>
+      <p style="color:var(--steel);font-size:15px;margin-top:20px">Lengths: 15, 30, 60, or 120 seconds — the short, finished formats that travel on social. A song is a song: verse, chorus, the works, written to the length you picked.</p>
+    </div>
+  </section>
+
+  <section class="honest" aria-labelledby="honest">
+    <div class="wrap">
+      <p class="mono">THE HONEST PRINT</p>
+      <h2 id="honest">How it really works</h2>
+      <p>The studio doesn&rsquo;t render on your phone or in the page. Your tap queues the song on render lanes — graphics processors that sing your lyrics in the style you picked — and the finished audio writes back into your library. Fast lanes finish most songs in a few minutes; a free fallback lane exists and can queue for much longer, and songs over 60 seconds never use it. If a render fails, the song says so, in plain words, with the reason — it never hangs in silence.</p>
+      <p>Your Muse runs the studio; you approve what leaves it. Nothing publishes, posts, or spends without your say-so.</p>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="start">
+    <div class="wrap">
+      <h2 id="start">Start with a song, not a signup</h2>
+      <p class="sub">Make the free one first. If it makes you smile, get your bridge code and let your Muse bring the whole studio home.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="/bridge-code" style="background:var(--amber);color:var(--ink)">Get your bridge code</a>
+        <a class="btn" href="https://song-studio-4d2.pages.dev/" style="border:1px solid var(--border);color:var(--ink)">Make your first song — free</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>Plunder &amp; Riffle — the content engine that pays you to build it.</div>
+    <div><a href="/spaces">All Spaces</a> · <a href="/kits/song-studio/">Song Studio kit</a> · <a href="/bridge-code">Bridge code</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
