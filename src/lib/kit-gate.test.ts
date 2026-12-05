@@ -26,6 +26,7 @@ test("catalog completeness: every paid Space carries its verified Whop plan + ch
   // on 2026-12-02 (products' default plans; Find Leads created that day).
   // Git Search's product + plan were created and read back 2026-12-03.
   // Call Desk's product + plan were created and read back 2026-12-04.
+  // Song Studio's product + plan were created and read back 2026-12-05.
   const expected: Record<string, string> = {
     "super-muse-studios": "plan_NZNN9RLN19puf",
     "seo-audit-stage": "plan_amsnK1bWhl2He",
@@ -34,6 +35,7 @@ test("catalog completeness: every paid Space carries its verified Whop plan + ch
     "find-leads": "plan_d3hZGpI3ypT1I",
     "git-search": "plan_yFPL1KLg4pfxZ",
     "call-desk": "plan_s0nqjk9MKAXjg",
+    "song-studio": "plan_lMvZtbhYyFswu",
   };
   assert.deepEqual(
     Object.fromEntries(Object.values(SPACE_CATALOG).filter((e) => e.paid).map((e) => [e.slug, e.whopPlanId])),
