@@ -27,7 +27,8 @@ export default async function MemoryGraphPage() {
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         What the shared Mnemos store remembers — the same graph model as the /agents
         dashboard, drawn from the Bridge. Bigger, brighter dots are stronger memories;
-        faint ones are fading. Click a dot to read it, and export the whole graph as JSON.
+        faint ones are fading. Click a dot to read it, correct it, or forget it, search
+        by meaning, and export the whole graph as JSON or Markdown.
       </p>
       <div className="mt-6">
         <MemoryGraphPanel />

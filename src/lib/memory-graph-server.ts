@@ -1,4 +1,12 @@
-import { normalizeBridgeGraph, type MemGraph } from "@/lib/memory-graph";
+import {
+  normalizeBridgeGraph,
+  parseMnemosHealth,
+  parseRecallHits,
+  type MemGraph,
+  type MemHealth,
+  type RecallHit,
+} from "@/lib/memory-graph";
+import { bridgeCallResult, mnemosCorrect } from "@/lib/mnemos-bridge";
 
 /**
  * Server-side read of the Mnemos Bridge memory graph.
@@ -56,4 +64,55 @@ export async function fetchBridgeMemoryGraph(
     throw new MemoryGraphError("The memory bridge answered something unexpected.", 502);
   }
   return normalizeBridgeGraph(payload);
+}
+
+// ─── Slice 1/2 server calls (MCP bridge tools, via mnemos-bridge) ───
+//
+// The graph payload above rides the bridge's REST endpoint; health,
+// recall and correct ride its MCP tools through lib/mnemos-bridge —
+// the one established client, which scopes every call by the person
+// header and keeps the token server-side. Each wrapper here returns
+// null / false on any bridge failure so the routes can degrade
+// honestly (health unavailable, substring-only search) instead of
+// failing the whole graph read.
+
+/** The scope's health card, parsed — null when the bridge did not
+ *  answer or the card carried nothing recognizable. */
+export async function fetchBridgeMemoryHealth(
+  person: string = MEMORY_GRAPH_SCOPE.person,
+  project: string = MEMORY_GRAPH_SCOPE.project,
+): Promise<MemHealth | null> {
+  const r = await bridgeCallResult(person, "mnemos_health", {}, { project });
+  if (!r.ok) return null;
+  return parseMnemosHealth(r.text);
+}
+
+/** Semantic recall for one query in one scope — hits ranked as the
+ *  bridge returned them, best first. Null = recall unavailable (the
+ *  caller degrades to substring and says so); [] = recall answered
+ *  and matched nothing. */
+export async function searchBridgeMemory(
+  person: string,
+  query: string,
+  project: string = MEMORY_GRAPH_SCOPE.project,
+): Promise<RecallHit[] | null> {
+  const r = await bridgeCallResult(person, "mnemos_recall", { query }, { project });
+  if (!r.ok) return null;
+  const hits = parseRecallHits(r.text);
+  return [...hits].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+}
+
+/** Correct (update) or forget (archive — Mnemos never hard-deletes)
+ *  one memory in the caller's scope. True only when the bridge
+ *  confirmed the change. Same mnemos_correct call the /bridge-code
+ *  Memory card uses, signed as the memory graph. */
+export async function correctBridgeMemory(
+  person: string,
+  targetId: string,
+  correction: string,
+  action: "update" | "forget",
+): Promise<boolean> {
+  return mnemosCorrect(person, targetId, correction, action, {
+    signedAs: "plunderandriffle.com memory graph",
+  });
 }

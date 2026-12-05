@@ -17,8 +17,11 @@ import { Card, CardContent } from "@/components/ui/card";
  * the connect card below — a signed-out visitor learns nothing, not
  * even that a graph exists.
  *
- * Read-only: this is a window into what your Muse remembers, not
- * an editor (corrections live on the /bridge-code Memory card).
+ * Actionable since the Slice 1+2 upgrade (2026-12-05): click a
+ * memory to correct it or forget it (archive) right here, search
+ * by meaning, ask your memory a question, and export as JSON or
+ * Obsidian markdown — all through /api/member/memory-graph, which
+ * resolves the scope from the session.
  */
 
 const EMPTY_MESSAGE =
@@ -51,8 +54,9 @@ export default function MemoryGraphPage() {
       <h1 className="mt-1 text-2xl font-bold">Memory graph</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         What your Muse remembers about you — no one else&apos;s. Bigger, brighter dots are
-        stronger memories; faint ones are fading. Click a dot to read it, and export the
-        whole graph as JSON whenever you want a copy.
+        stronger memories; faint ones are fading. Click a dot to read it, correct it, or
+        forget it, search by meaning, and export the whole graph as JSON or Markdown
+        whenever you want a copy.
       </p>
       <div className="mt-6">
         <MemoryGraphPanel

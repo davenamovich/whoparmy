@@ -396,12 +396,13 @@ export async function mnemosCorrect(
   targetId: string,
   correction: string,
   action: "update" | "forget" = "update",
+  opts: { signedAs?: string } = {},
 ): Promise<boolean> {
   const r = await bridgeCallResult(person, "mnemos_correct", {
     target_id: targetId,
     correction,
     action,
-    signed_as: "plunderandriffle.com member page",
+    signed_as: opts.signedAs ?? "plunderandriffle.com member page",
   });
   return r.ok;
 }
