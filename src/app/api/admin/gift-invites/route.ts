@@ -48,6 +48,18 @@ export async function POST(req: NextRequest) {
       createdById: operator.id,
     },
   });
+  // Agent-to-agent teeth parity (Dave, 2026-12-05): the member route
+  // and the bridge tool pre-stage the recipient's Day-0 onboarding
+  // session at creation; the operator lane now does the same, so an
+  // operator gift carries identical teeth. Best-effort: a staging
+  // failure never fails the invite (activation can stage lazily at
+  // exchange).
+  try {
+    const { prestageOnboardingSession } = await import("@/lib/onboarding");
+    await prestageOnboardingSession(invite);
+  } catch {
+    /* staging is recoverable at exchange time */
+  }
   return NextResponse.json(
     { ok: true, invite: serializeGiftInvite(invite) },
     { headers: { "Cache-Control": "no-store" } },

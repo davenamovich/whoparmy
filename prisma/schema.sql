@@ -489,6 +489,37 @@ CREATE INDEX "GiftInvite_status_idx" ON "GiftInvite"("status");
 -- CreateIndex
 CREATE INDEX "GiftInvite_createdAt_idx" ON "GiftInvite"("createdAt");
 
+-- CreateTable
+CREATE TABLE "InviteDraft" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "requestedById" TEXT NOT NULL,
+    "lane" TEXT NOT NULL,
+    "recipientName" TEXT NOT NULL,
+    "recipientEmail" TEXT,
+    "tier" TEXT,
+    "keyName" TEXT,
+    "accountLabel" TEXT,
+    "notes" TEXT,
+    "spaceSlug" TEXT,
+    "destinationPath" TEXT,
+    "personalVideoUrl" TEXT,
+    "source" TEXT NOT NULL DEFAULT 'telegram-bot',
+    "status" TEXT NOT NULL DEFAULT 'pending_approval',
+    "dropReason" TEXT,
+    "giftInviteId" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+-- CreateIndex
+CREATE INDEX "InviteDraft_status_idx" ON "InviteDraft"("status");
+
+-- CreateIndex
+CREATE INDEX "InviteDraft_requestedById_idx" ON "InviteDraft"("requestedById");
+
+-- CreateIndex
+CREATE INDEX "InviteDraft_createdAt_idx" ON "InviteDraft"("createdAt");
+
 
 -- CreateTable
 CREATE TABLE "OnboardingSession" (

@@ -4,6 +4,8 @@ import { SUPPORT_TOOLS, callSupportTool, isSupportTool } from "@/lib/support/too
 import { ONBOARDING_TOOLS, callOnboardingTool, isOnboardingTool } from "@/lib/onboarding-tools";
 import { GIFT_INVITE_TOOLS, isGiftInviteTool } from "@/lib/gift-invite-tools";
 import { callGiftInviteTool } from "@/lib/gift-invite-tools-server";
+import { INVITE_DRAFT_TOOLS, isInviteDraftTool } from "@/lib/invite-draft-tools";
+import { callInviteDraftTool } from "@/lib/invite-draft-tools-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -95,7 +97,7 @@ export async function POST(req: NextRequest) {
       // (The formal standalone connection lives at /api/support/mcp on
       // the same handlers.)
       const proxied = (await proxyToolsList(session)) as { tools?: unknown[] };
-      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS, ...GIFT_INVITE_TOOLS, ...ONBOARDING_TOOLS] });
+      return rpcResult(id, { ...proxied, tools: [...(proxied.tools ?? []), ...SUPPORT_TOOLS, ...GIFT_INVITE_TOOLS, ...INVITE_DRAFT_TOOLS, ...ONBOARDING_TOOLS] });
     }
     if (method === "tools/call") {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
@@ -107,6 +109,9 @@ export async function POST(req: NextRequest) {
       }
       if (isGiftInviteTool(name)) {
         return rpcResult(id, await callGiftInviteTool(session.user, name, args));
+      }
+      if (isInviteDraftTool(name)) {
+        return rpcResult(id, await callInviteDraftTool(session.user, name, args));
       }
       if (isOnboardingTool(name)) {
         return rpcResult(id, await callOnboardingTool(session.user, name, args, session.inviteId));
