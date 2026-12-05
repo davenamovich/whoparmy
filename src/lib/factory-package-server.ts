@@ -4,9 +4,13 @@ import { db } from "@/lib/db";
 import {
   MAX_PACKAGE_RESULT_JSON_CHARS,
   PACKAGE_CLAIM_LEASE_MS,
+  detectSourceKind,
+  planProgressChange,
   planUnlockChange,
   validateFactoryPackageResult,
   type NormalizedFactoryPackageInput,
+  type PackageSourceKind,
+  type ProgressPhase,
 } from "@/lib/factory-package";
 
 /**
@@ -81,6 +85,7 @@ export interface ClaimedPackageRequest {
   rowId: string;
   website: string;
   googleBusinessProfile: string | null;
+  sourceKind: PackageSourceKind;
 }
 
 export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest | null> {
@@ -110,6 +115,7 @@ export async function claimNextPackageRequest(): Promise<ClaimedPackageRequest |
       rowId: candidate.id,
       website: candidate.website,
       googleBusinessProfile: candidate.googleBusinessProfile,
+      sourceKind: detectSourceKind(candidate.website) ?? "website",
     };
   }
   return null;
@@ -189,6 +195,33 @@ export async function setPackageUnlocked(
     },
   });
   return { ok: true, alreadyDone: false, unlocked: plan.unlocked };
+}
+
+export type SetPackageProgressResult =
+  | { ok: true; alreadyDone: boolean; phase: ProgressPhase }
+  | { ok: false; reason: "not_found" | "finished" };
+
+/**
+ * The progress door's write (Addition F): the executor reports
+ * its phase as it crosses each one, and the row's status carries
+ * it so the page's waiting bar runs on the real phase. Forward
+ * only — a stale or repeated report is an alreadyDone no-op; a
+ * finished row refuses.
+ */
+export async function setPackageProgress(rowId: string, phase: ProgressPhase): Promise<SetPackageProgressResult> {
+  const row = await db.factoryPackageRequest.findUnique({
+    where: { id: rowId },
+    select: { id: true, status: true },
+  });
+  if (!row) return { ok: false, reason: "not_found" };
+  const plan = planProgressChange(row.status, phase);
+  if (plan.finished) return { ok: false, reason: "finished" };
+  if (plan.alreadyDone) return { ok: true, alreadyDone: true, phase: plan.phase };
+  await db.factoryPackageRequest.update({
+    where: { id: rowId },
+    data: { status: plan.phase },
+  });
+  return { ok: true, alreadyDone: false, phase: plan.phase };
 }
 
 export type FailPackageResult =

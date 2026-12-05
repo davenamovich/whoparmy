@@ -5,12 +5,18 @@ import {
   FACTORY_PACKAGE_PRICE_LABEL,
   FACTORY_STACK,
   LOCKED_TAKEOVER_STEPS,
+  PROGRESS_BANDS,
+  isProgressPhase,
+  planProgressChange,
+  stageForStatus,
   PROFILE_FIELDS,
   buildOnboarding,
   configTableOfContents,
+  detectSourceKind,
   normalizePublicUrl,
   opusReviewView,
   placeholderFieldsOf,
+  sourceBadgeText,
   planUnlockChange,
   previewDossier,
   promoCodeMatches,
@@ -148,6 +154,7 @@ function validResult(): FactoryPackageResult {
     ],
     opusReview: null,
     onboarding: null,
+    sourceKind: "website",
   };
   result.onboarding = buildOnboarding(result.config);
   result.opusReview = {
@@ -250,7 +257,7 @@ describe("publicPackageView", () => {
 
   it("maps statuses to stages and hides the result until completed", () => {
     assert.equal(publicPackageView(row).stage, "queued");
-    assert.equal(publicPackageView({ ...row, status: "claimed" }).stage, "working");
+    assert.equal(publicPackageView({ ...row, status: "claimed" }).stage, "researching");
     const failed = publicPackageView({ ...row, status: "failed", error: "fetch failed" });
     assert.equal(failed.stage, "failed");
     assert.equal(failed.error, "fetch failed");
@@ -575,6 +582,188 @@ describe("the stack + complimentary Space (Addition C)", () => {
     assert.ok(!/\$\d/.test(text), "no invented prices");
     assert.ok(!/free tokens/i.test(text), "tokens are never claimed free");
     assert.match(text, /wholesale/i);
+  });
+});
+
+describe("real progress phases (Addition F)", () => {
+  it("stageForStatus maps stored statuses, with legacy claimed/working → researching", () => {
+    assert.equal(stageForStatus("pending"), "queued");
+    assert.equal(stageForStatus("claimed"), "researching");
+    assert.equal(stageForStatus("working"), "researching");
+    assert.equal(stageForStatus("researching"), "researching");
+    assert.equal(stageForStatus("configuring"), "configuring");
+    assert.equal(stageForStatus("reviewing"), "reviewing");
+    assert.equal(stageForStatus("rendering"), "rendering");
+    assert.equal(stageForStatus("completed"), "done");
+    assert.equal(stageForStatus("failed"), "failed");
+  });
+
+  it("planProgressChange moves forward only — repeats and regressions are no-ops", () => {
+    assert.deepEqual(planProgressChange("claimed", "researching"), {
+      finished: false, alreadyDone: true, phase: "researching",
+    });
+    assert.deepEqual(planProgressChange("claimed", "configuring"), {
+      finished: false, alreadyDone: false, phase: "configuring",
+    });
+    assert.deepEqual(planProgressChange("researching", "reviewing"), {
+      finished: false, alreadyDone: false, phase: "reviewing",
+    });
+    assert.deepEqual(planProgressChange("rendering", "configuring"), {
+      finished: false, alreadyDone: true, phase: "rendering",
+    });
+    assert.deepEqual(planProgressChange("reviewing", "reviewing"), {
+      finished: false, alreadyDone: true, phase: "reviewing",
+    });
+  });
+
+  it("a finished row refuses further progress", () => {
+    assert.deepEqual(planProgressChange("completed", "rendering"), { finished: true });
+    assert.deepEqual(planProgressChange("failed", "researching"), { finished: true });
+  });
+
+  it("isProgressPhase accepts exactly the four phases", () => {
+    for (const p of ["researching", "configuring", "reviewing", "rendering"]) {
+      assert.equal(isProgressPhase(p), true);
+    }
+    for (const p of ["queued", "done", "working", "", null, undefined, 3]) {
+      assert.equal(isProgressPhase(p), false);
+    }
+  });
+
+  it("the status payload returns the phase for in-flight rows", () => {
+    const row = {
+      id: "row1",
+      createdAt: new Date("2026-12-04T18:00:00Z"),
+      website: "https://galvestonislandbrewing.com/",
+      status: "reviewing",
+      resultJson: null,
+      error: null,
+      completedAt: null,
+      unlocked: false,
+      unlockedAt: null,
+      unlockSource: null,
+    } satisfies PackageRowShape;
+    const view = publicPackageView(row);
+    assert.equal(view.stage, "reviewing");
+    assert.equal(view.phase, "reviewing");
+  });
+
+  it("the bar bands are monotonic, start at 5, and only done reaches 100", () => {
+    const order = ["queued", "researching", "configuring", "reviewing", "rendering", "done"] as const;
+    let lastHigh = 0;
+    for (const stage of order) {
+      const band = PROGRESS_BANDS[stage];
+      assert.ok(band.low >= lastHigh, `${stage} band starts before the previous band ended`);
+      assert.ok(band.high >= band.low, `${stage} band is well-formed`);
+      if (stage !== "done") assert.ok(band.high < 100, `${stage} never shows 100`);
+      lastHigh = band.high;
+    }
+    assert.equal(PROGRESS_BANDS.queued.low, 5);
+    assert.equal(PROGRESS_BANDS.done.low, 100);
+  });
+});
+
+describe("source kinds (Addition E — website, Facebook, or LinkedIn in)", () => {
+  it("detectSourceKind classifies by host + path shape", () => {
+    assert.equal(detectSourceKind("https://galvestonislandbrewing.com/"), "website");
+    assert.equal(detectSourceKind("https://www.facebook.com/GaidosSeafood"), "facebook");
+    assert.equal(detectSourceKind("https://facebook.com/p/IslandFoodTruck"), "facebook");
+    assert.equal(detectSourceKind("https://m.facebook.com/SomeTruck"), "facebook");
+    assert.equal(detectSourceKind("https://fb.com/SomeTruck"), "facebook");
+    assert.equal(detectSourceKind("https://www.linkedin.com/company/gaidos-seafood"), "linkedin");
+    assert.equal(detectSourceKind("https://linkedin.com/in/jane-owner"), "linkedin");
+  });
+
+  it("rejects shapes that carry no business page", () => {
+    assert.equal(detectSourceKind("https://facebook.com/"), null);
+    assert.equal(detectSourceKind("https://fb.com"), null);
+    assert.equal(detectSourceKind("https://www.linkedin.com/feed/"), null);
+    assert.equal(detectSourceKind("https://www.linkedin.com/"), null);
+    assert.equal(detectSourceKind("not a url"), null);
+  });
+
+  it("intake accepts all three kinds and rejects the bare social roots with the new message", () => {
+    const fb = validatePackageInput({ website: "facebook.com/GaidosSeafood" });
+    assert.equal(fb.ok, true);
+    if (fb.ok) assert.equal(fb.value.sourceKind, "facebook");
+
+    const li = validatePackageInput({ website: "https://www.linkedin.com/company/acme-detailing" });
+    assert.equal(li.ok, true);
+    if (li.ok) assert.equal(li.value.sourceKind, "linkedin");
+
+    const bad = validatePackageInput({ website: "https://facebook.com/" });
+    assert.equal(bad.ok, false);
+    if (!bad.ok) assert.equal(bad.error, "Enter a website, Facebook page, or LinkedIn page link.");
+
+    const empty = validatePackageInput({ website: "" });
+    assert.equal(empty.ok, false);
+    if (!empty.ok) assert.equal(empty.error, "Enter a website, Facebook page, or LinkedIn page link.");
+  });
+
+  const PAGE_PH = "[not stated on the page — owner to supply]";
+  const SITE_PH = "[not stated on the site — owner to supply]";
+  function asKind(result: FactoryPackageResult, kind: "facebook" | "linkedin"): FactoryPackageResult {
+    const swapped = JSON.parse(
+      JSON.stringify(result).split(SITE_PH).join(PAGE_PH),
+    ) as FactoryPackageResult;
+    swapped.sourceKind = kind;
+    swapped.onboarding = buildOnboarding(swapped.config, kind);
+    return swapped;
+  }
+
+  it("a Facebook package validates with PAGE placeholder wording — and fails with SITE wording", () => {
+    const fb = asKind(validResult(), "facebook");
+    assert.equal(validateFactoryPackageResult(fb).ok, true);
+
+    const wrong = asKind(validResult(), "facebook");
+    wrong.config.profile.goals = SITE_PH;
+    const r = validateFactoryPackageResult(wrong);
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /wrong placeholder wording/);
+  });
+
+  it("a LinkedIn package uses the same page wording; a website package keeps the site wording", () => {
+    assert.equal(validateFactoryPackageResult(asKind(validResult(), "linkedin")).ok, true);
+    const web = validResult();
+    web.config.profile.goals = PAGE_PH;
+    assert.equal(validateFactoryPackageResult(web).ok, false);
+    // legacy stored results (no sourceKind at all) read as website packages
+    const legacy = validResult() as unknown as Record<string, unknown>;
+    delete legacy.sourceKind;
+    const r = validateFactoryPackageResult(legacy);
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.value.sourceKind, "website");
+  });
+
+  it("the view carries the source badge in locked and unlocked states", () => {
+    assert.equal(sourceBadgeText("facebook"), "Built from their Facebook page");
+    assert.equal(sourceBadgeText("linkedin"), "Built from their LinkedIn page");
+    assert.equal(sourceBadgeText("website"), "Built from their website");
+
+    const fbResult = asKind(validResult(), "facebook");
+    const base = {
+      id: "row1",
+      createdAt: new Date("2026-12-04T18:00:00Z"),
+      website: "https://www.facebook.com/GaidosSeafood",
+      status: "completed",
+      resultJson: JSON.stringify(fbResult),
+      error: null,
+      completedAt: new Date("2026-12-04T18:30:00Z"),
+      unlocked: false,
+      unlockedAt: null,
+      unlockSource: null,
+    } satisfies PackageRowShape;
+    const locked = publicPackageView(base);
+    assert.equal(locked.sourceKind, "facebook");
+    assert.equal(locked.sourceBadge, "Built from their Facebook page");
+    const open = publicPackageView({ ...base, unlocked: true, unlockedAt: new Date() });
+    assert.equal(open.sourceBadge, "Built from their Facebook page");
+  });
+
+  it("buildOnboarding speaks of the page, not the site, for social packages", () => {
+    const fb = asKind(validResult(), "facebook");
+    const step = fb.onboarding?.steps.find((s) => /placeholder/i.test(s.title));
+    assert.match(step?.body ?? "", /Your page didn't state these/);
   });
 });
 

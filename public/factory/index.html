@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>The Factory — enter your website, get a complete Space package</title>
+<title>The Factory — enter your website, Facebook, or LinkedIn link, get a complete Space package</title>
 <meta name="author" content="Plunder &amp; Riffle"/>
 <meta name="description" content="Enter your business website and get a complete Factory package: a deep-research dossier on your business, a filled Factory config, a preview of the Space it builds, and the steps for your Muse to take over. Every fact sourced from your own site — what your site doesn't say stays a placeholder, never invented."/>
 <meta property="og:title" content="The Factory — enter your website, get a complete Space package"/>
@@ -128,6 +128,15 @@ a{-webkit-tap-highlight-color:transparent}
 #promo-code{font:inherit;font-size:14.5px;padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:var(--paper);color:var(--ink);min-width:180px}
 #promo-code:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .promo-error{color:#a83226;font-size:13.5px;width:100%;margin:2px 0 0}
+/* waiting state: real-phase progress + tips (Addition F) */
+.progress{height:10px;border-radius:999px;background:#e9dfc9;border:1px solid var(--border);overflow:hidden;margin:16px 0 8px}
+.progress-fill{height:100%;width:5%;background:var(--green);border-radius:999px;transition:width .9s ease}
+.progress-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13.5px;margin:0 0 6px;flex-wrap:wrap}
+.tip-card{margin-top:18px;border:1px dashed var(--border);border-radius:14px;padding:14px 16px}
+.tip-kicker{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:6px}
+.tip-text{margin:0;font-size:15px;line-height:1.55;transition:opacity .45s ease}
+.tip-text.fading{opacity:0}
+@media (prefers-reduced-motion: reduce){.tip-text{transition:none}.progress-fill{transition:none}}
 .link-btn{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .link-btn:disabled{opacity:.4;cursor:default}
 .step-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;counter-reset:tstep}
@@ -218,8 +227,8 @@ footer{border-top:1px solid var(--border);padding:40px 0}
     <div class="site-width hero-inner">
       <div>
         <div class="eyebrow">The Factory — a Plunder &amp; Riffle build system</div>
-        <h1>Enter your website. <em>Get the whole package.</em></h1>
-        <p class="hero-copy">One input — your business website. A deep-research pass reads your site the way a good researcher would: services, hours, prices where you state them, reviews, competitors. It comes back as a complete package: your dossier, your Factory config filled in, a preview of the Space it builds — ready for your Muse to take over and run.</p>
+        <h1>Enter your link. <em>Get the whole package.</em></h1>
+        <p class="hero-copy">One input — your business website, your Facebook page, or your LinkedIn page. A deep-research pass reads it the way a good researcher would: services, hours, prices where you state them, reviews, competitors. It comes back as a complete package: your dossier, your Factory config filled in, a preview of the Space it builds — ready for your Muse to take over and run.</p>
         <p class="hero-note">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
           Every fact in the package is sourced from your own site — what your site doesn’t say stays a bracketed placeholder, never invented.
@@ -227,11 +236,11 @@ footer{border-top:1px solid var(--border);padding:40px 0}
       </div>
       <div class="hero-card">
         <h2>Build my package</h2>
-        <p>Your website is the only required input. A Google Business Profile link helps the research cross-check hours and reviews.</p>
+        <p>Your link is the only required input — a website, a Facebook page, or a LinkedIn page all work. A Google Business Profile link helps the research cross-check hours and reviews.</p>
         <form id="pkg-form" novalidate>
           <div class="field">
-            <label for="pkg-website">Your business website</label>
-            <input id="pkg-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required/>
+            <label for="pkg-website">Your website, Facebook, or LinkedIn link</label>
+            <input id="pkg-website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com — or a Facebook / LinkedIn page link" required/>
           </div>
           <div class="field">
             <label for="pkg-gbp">Google Business Profile link <span>(optional)</span></label>
@@ -256,24 +265,33 @@ footer{border-top:1px solid var(--border);padding:40px 0}
         <div class="eyebrow">Your package</div>
         <h2 id="pkg-title">Research running</h2>
       </div>
-      <p id="pkg-sub">Your package is being built from your own website.</p>
+      <p id="pkg-sub">Your package is being built from the link you gave.</p>
     </div>
 
     <div class="pkg-card" id="pkg-pending">
       <h3 id="pkg-pending-title">Reading your site…</h3>
-      <p id="pkg-pending-copy" aria-live="polite">The research pass is fetching your website first, then cross-checking the facts it finds. This page checks automatically — you can leave it open, or come back to it in this browser.</p>
+      <div class="progress" id="pkg-progress" role="progressbar" aria-label="Package progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5">
+        <div class="progress-fill" id="pkg-progress-fill"></div>
+      </div>
+      <p class="progress-meta"><span id="pkg-phase-label">Researching your site…</span><span id="pkg-elapsed"></span></p>
+      <p id="pkg-pending-copy" aria-live="polite">The research pass is reading your link first, then cross-checking the facts it finds. This page checks automatically — you can leave it open, or come back to it in this browser.</p>
+      <div class="tip-card" id="pkg-tip-card">
+        <div class="tip-kicker">While you wait</div>
+        <p class="tip-text" id="pkg-tip-text"></p>
+      </div>
     </div>
 
     <div class="pkg-card" id="pkg-failed" hidden>
       <h3>That one didn’t finish</h3>
       <p id="pkg-failed-copy">The research hit a problem.</p>
-      <p style="margin-top:14px"><button type="button" class="link-btn" id="pkg-retry">Start over with a different website</button></p>
+      <p style="margin-top:14px"><button type="button" class="link-btn" id="pkg-retry">Start over with a different link</button></p>
     </div>
 
     <div id="pkg-result" hidden>
       <div class="pkg-grid">
         <div class="pkg-card">
           <h3>1 · Your dossier</h3>
+          <p style="margin-bottom:10px"><span class="tag" id="pkg-source-badge"></span></p>
           <p id="dossier-summary"></p>
           <div class="chips" id="dossier-services"></div>
           <ul class="fact-list" id="dossier-facts"></ul>
@@ -585,7 +603,7 @@ crew: [ •••••••••••• ]</pre></div>
       }
       token = out.data.package.token;
       try { localStorage.setItem(KEY, token); } catch (e) {}
-      showPending("queued");
+      showPending({ phase: "queued", stage: "queued" });
       el("package").scrollIntoView({ behavior: "smooth", block: "start" });
       startPolling();
     }).catch(function(){
@@ -607,7 +625,7 @@ crew: [ •••••••••••• ]</pre></div>
   function startPolling(){
     stopPolling();
     poll();
-    pollTimer = setInterval(poll, 20000);
+    pollTimer = setInterval(poll, 10000);
   }
   function stopPolling(){ if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
@@ -625,23 +643,150 @@ crew: [ •••••••••••• ]</pre></div>
         if (!pkg) return;
         if (pkg.stage === "done") { stopPolling(); showResult(pkg); }
         else if (pkg.stage === "failed") { stopPolling(); showFailed(pkg.error || "The research hit a problem."); }
-        else showPending(pkg.stage);
+        else showPending(pkg);
       })
       .catch(function(){ /* a missed check is not a failure — the next one retries */ });
   }
 
   /* ── states ─────────────────────────────────────────────── */
-  function showPending(stage){
+  /* ── waiting state: the bar runs on the REAL phase the
+     executor reports (Addition F) — bands per phase, easing
+     inside the current band, jumping on a phase change, never
+     backwards, never 100 before done. ── */
+  var BANDS = {
+    queued: { low: 5, high: 5 },
+    researching: { low: 10, high: 40 },
+    configuring: { low: 40, high: 60 },
+    reviewing: { low: 60, high: 80 },
+    rendering: { low: 80, high: 95 },
+    done: { low: 100, high: 100 },
+    failed: { low: 0, high: 0 }
+  };
+  var PHASE_LABELS = {
+    queued: "Queued — your research starts shortly…",
+    configuring: "Building your config…",
+    reviewing: "Opus is reviewing…",
+    rendering: "Rendering your Space preview…",
+    done: "Your package is ready",
+    failed: "The research hit a problem"
+  };
+  var PHASE_TITLES = {
+    queued: "Your package is queued",
+    researching: "Research running",
+    configuring: "Building your config…",
+    reviewing: "Opus is reviewing…",
+    rendering: "Rendering your preview…"
+  };
+  function researchLabel(kind){
+    if (kind === "facebook") return "Researching their Facebook page…";
+    if (kind === "linkedin") return "Researching their LinkedIn page…";
+    return "Researching your site…";
+  }
+  var barPct = 0, barPhase = null, waitStartedAt = null, easeTimer = null, elapsedTimer = null;
+
+  function renderBar(){
+    el("pkg-progress-fill").style.width = barPct + "%";
+    el("pkg-progress").setAttribute("aria-valuenow", String(Math.round(barPct)));
+  }
+  function setBar(phase, kind){
+    var band = BANDS[phase] || BANDS.researching;
+    if (phase !== barPhase) {
+      barPhase = phase;
+      if (barPct < band.low) barPct = band.low;
+    }
+    if (phase === "done") barPct = 100;
+    renderBar();
+    el("pkg-phase-label").textContent = phase === "researching" ? researchLabel(kind) : (PHASE_LABELS[phase] || "");
+  }
+  function tickElapsed(){
+    if (!waitStartedAt) return;
+    var secs = Math.max(0, Math.floor((Date.now() - waitStartedAt) / 1000));
+    var m = Math.floor(secs / 60), r = secs % 60;
+    el("pkg-elapsed").textContent = "Elapsed " + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function startWaitFx(createdAt){
+    if (!waitStartedAt) waitStartedAt = createdAt ? Date.parse(createdAt) : Date.now();
+    if (easeTimer) return;
+    easeTimer = setInterval(function(){
+      var band = BANDS[barPhase] || BANDS.researching;
+      if (barPhase && barPhase !== "done" && barPct < band.high) {
+        barPct = Math.min(band.high - 0.5, barPct + Math.max(0.15, (band.high - barPct) * 0.03));
+        renderBar();
+      }
+    }, 1000);
+    elapsedTimer = setInterval(tickElapsed, 1000);
+    tickElapsed();
+  }
+  function stopWaitFx(){
+    if (easeTimer) { clearInterval(easeTimer); easeTimer = null; }
+    if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+    stopTips();
+  }
+
+  /* ── tips rotator (waiting state only) ── */
+  var TIPS = [
+    "Your Muse works from one instruction — “promote today” is a whole work order.",
+    "Meet the Thank You Engine: thank-yous to your own customers, drafted by Muse, approved by you. Free to start.",
+    "Find Leads: Muse researches 50 real businesses near you and drafts the outreach. You approve every send.",
+    "Closing Frame turns a listing photo into a painting — the closing gift realtors hand over at the table.",
+    "Git Search puts your Muse inside your own code and repos.",
+    "SEO Audit Stage: one link earns a full audit of how your business shows up in search. Audits are free.",
+    "Call Desk answers your calls and takes the message — you see everything.",
+    "Super Muse is free — the office where your Spaces live and work together.",
+    "Every creative runs on the Plunder & Riffle engine — memes, carousels, commercials. Your Muse just asks.",
+    "The rule everywhere in this stack: your Muse never sends, posts, or spends without your approval.",
+    "Tokens at wholesale — your own key, your own account, no retail API markup.",
+    "This package is researched from your own link. Every fact in it carries its source."
+  ];
+  var tipIdx = 0, tipTimer = null, tipPaused = false, tipsStarted = false;
+  function startTips(){
+    if (tipsStarted) return;
+    tipsStarted = true;
+    tipIdx = Math.floor(Math.random() * TIPS.length);
+    el("pkg-tip-text").textContent = TIPS[tipIdx];
+    tipTimer = setInterval(rotateTip, 9000);
+    var card = el("pkg-tip-card");
+    card.addEventListener("mouseenter", function(){ tipPaused = true; });
+    card.addEventListener("mouseleave", function(){ tipPaused = false; });
+    card.addEventListener("touchstart", function(){ tipPaused = true; }, { passive: true });
+    card.addEventListener("touchend", function(){ tipPaused = false; });
+  }
+  function rotateTip(){
+    if (tipPaused) return;
+    var textEl = el("pkg-tip-text");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      textEl.textContent = TIPS[tipIdx];
+      return;
+    }
+    textEl.classList.add("fading");
+    setTimeout(function(){
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      textEl.textContent = TIPS[tipIdx];
+      textEl.classList.remove("fading");
+    }, 460);
+  }
+  function stopTips(){
+    if (tipTimer) { clearInterval(tipTimer); tipTimer = null; }
+    tipsStarted = false;
+  }
+
+  function showPending(pkg){
+    var phase = pkg.phase || pkg.stage || "queued";
     el("package").hidden = false;
     el("pkg-pending").hidden = false;
     el("pkg-failed").hidden = true;
     el("pkg-result").hidden = true;
-    el("pkg-title").textContent = stage === "working" ? "Research running" : "Your package is queued";
-    el("pkg-sub").textContent = "Your package is being built from your own website.";
-    el("pkg-pending-title").textContent = stage === "working" ? "Cross-checking the facts…" : "Reading your site…";
+    el("pkg-title").textContent = phase === "queued" ? "Your package is queued" : "Research running";
+    el("pkg-sub").textContent = "Your package is being built from the link you gave.";
+    el("pkg-pending-title").textContent = PHASE_TITLES[phase] || "Research running";
+    setBar(phase, pkg.sourceKind);
+    startWaitFx(pkg.createdAt);
+    startTips();
   }
 
   function showFailed(message){
+    stopWaitFx();
     el("package").hidden = false;
     el("pkg-pending").hidden = true;
     el("pkg-result").hidden = true;
@@ -653,13 +798,15 @@ crew: [ •••••••••••• ]</pre></div>
 
   /* ── result ─────────────────────────────────────────────── */
   function showResult(pkg){
+    stopWaitFx();
     el("package").hidden = false;
     el("pkg-pending").hidden = true;
     el("pkg-failed").hidden = true;
     el("pkg-result").hidden = false;
     var d = pkg.dossier || {};
     el("pkg-title").textContent = "Your package is ready";
-    el("pkg-sub").textContent = (d.businessName || "Your business") + (d.city ? " — " + d.city : "") + ". Built from your own website, every fact sourced.";
+    el("pkg-sub").textContent = (d.businessName || "Your business") + (d.city ? " — " + d.city : "") + ". " + (pkg.sourceBadge || "Built from their website") + ", every fact sourced.";
+    el("pkg-source-badge").textContent = pkg.sourceBadge || "";
     el("dossier-summary").textContent = d.summary || "";
 
     var svc = el("dossier-services");
@@ -1101,7 +1248,7 @@ crew: [ •••••••••••• ]</pre></div>
   }
 
   /* ── resume ─────────────────────────────────────────────── */
-  if (token) { showPending("queued"); startPolling(); }
+  if (token) { showPending({ phase: "queued", stage: "queued" }); startPolling(); }
 })();
 </script>
 <script>

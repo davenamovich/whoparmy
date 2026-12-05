@@ -112,6 +112,49 @@ export interface FactoryPackageInput {
 export interface NormalizedFactoryPackageInput {
   website: string;
   googleBusinessProfile: string | null;
+  sourceKind: PackageSourceKind;
+}
+
+/**
+ * Where a package's research starts (Addition E, Dave, 2026-12-04):
+ * the form accepts a website, a Facebook page, or a LinkedIn page.
+ * The kind is a PURE function of the submitted URL — it is derived
+ * wherever needed (intake, claim, view) and never stored.
+ */
+export type PackageSourceKind = "website" | "facebook" | "linkedin";
+
+export function detectSourceKind(normalizedUrl: string): PackageSourceKind | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(normalizedUrl);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "").replace(/^m\./, "");
+  const path = parsed.pathname.replace(/\/+$/, "");
+  if (host === "facebook.com" || host === "fb.com") {
+    // a page lives below the root; the bare domain is not a business
+    return path.length > 1 ? "facebook" : null;
+  }
+  if (host === "linkedin.com") {
+    // company and personal profile pages carry the business facts
+    return /^\/(company|in)\/[^/]+/.test(path) ? "linkedin" : null;
+  }
+  return "website";
+}
+
+/** The bracketed placeholder wording, keyed to where the research
+ *  started: a website "site", a Facebook/LinkedIn "page". */
+export const PLACEHOLDER_TEXT: Record<PackageSourceKind, string> = {
+  website: "[not stated on the site — owner to supply]",
+  facebook: "[not stated on the page — owner to supply]",
+  linkedin: "[not stated on the page — owner to supply]",
+};
+
+export function sourceBadgeText(kind: PackageSourceKind): string {
+  if (kind === "facebook") return "Built from their Facebook page";
+  if (kind === "linkedin") return "Built from their LinkedIn page";
+  return "Built from their website";
 }
 
 export type PackageInputValidation =
@@ -145,8 +188,9 @@ export function normalizePublicUrl(raw: unknown): string | null {
 
 export function validatePackageInput(body: FactoryPackageInput): PackageInputValidation {
   const website = normalizePublicUrl(body?.website);
-  if (!website) {
-    return { ok: false, error: "Add your business website — the research starts there." };
+  const sourceKind = website ? detectSourceKind(website) : null;
+  if (!website || !sourceKind) {
+    return { ok: false, error: "Enter a website, Facebook page, or LinkedIn page link." };
   }
   let googleBusinessProfile: string | null = null;
   if (trimmed(body?.googleBusinessProfile)) {
@@ -158,7 +202,7 @@ export function validatePackageInput(body: FactoryPackageInput): PackageInputVal
       };
     }
   }
-  return { ok: true, value: { website, googleBusinessProfile } };
+  return { ok: true, value: { website, googleBusinessProfile, sourceKind } };
 }
 
 /* ─── The package (executor write-back) ──────────────────────────── */
@@ -391,14 +435,15 @@ export function placeholderFieldsOf(config: FactoryConfig): ProfileField[] {
  * supply because their site didn't state them. Deterministic: the
  * same config always produces the same onboarding.
  */
-export function buildOnboarding(config: FactoryConfig): FactoryOnboarding {
+export function buildOnboarding(config: FactoryConfig, sourceKind: PackageSourceKind = "website"): FactoryOnboarding {
   const name = String(config.profile.name ?? "your business");
   const placeholders = placeholderFieldsOf(config);
   const firstCommand = config.commands[0]?.label ?? "your first command";
+  const sourceWord = sourceKind === "website" ? "site" : "page";
   const placeholderBody = placeholders.length
-    ? `Your site didn't state these, so they are bracketed placeholders in your config: ${placeholders.join(", ")}. ` +
+    ? `Your ${sourceWord} didn't state these, so they are bracketed placeholders in your config: ${placeholders.join(", ")}. ` +
       `Clear each one with the real fact in one sitting with your Muse — until then, any output that touches a placeholder field says so instead of guessing.`
-    : `Good news: this config has no placeholders — every field came in sourced from your site or your own input. Nothing to clear before the build.`;
+    : `Good news: this config has no placeholders — every field came in sourced from your ${sourceWord} or your own input. Nothing to clear before the build.`;
   const steps: OnboardingStep[] = [
     {
       title: "Save the package into your Muse workspace",
@@ -456,6 +501,7 @@ export interface FactoryPackageResult {
   takeoverSteps: string[];
   opusReview: OpusReview | null;
   onboarding: FactoryOnboarding | null;
+  sourceKind: PackageSourceKind;
 }
 
 export type PackageResultValidation =
@@ -501,6 +547,19 @@ function fail(error: string): PackageResultValidation {
 export function validateFactoryPackageResult(value: unknown): PackageResultValidation {
   if (!isRecord(value)) return fail("Result is not an object.");
   const root = value as Record<string, unknown>;
+
+  /* sourceKind — where the research started (Addition E). Optional
+     for packages stored before it existed (they were all website
+     packages); when present it must be a real kind, and it keys
+     the placeholder wording the config must use. */
+  let sourceKind: PackageSourceKind = "website";
+  if (root.sourceKind != null) {
+    if (root.sourceKind !== "website" && root.sourceKind !== "facebook" && root.sourceKind !== "linkedin") {
+      return fail("Result sourceKind is invalid.");
+    }
+    sourceKind = root.sourceKind;
+  }
+  const expectedPlaceholder = PLACEHOLDER_TEXT[sourceKind];
 
   /* dossier */
   if (!isRecord(root.dossier)) return fail("Result is missing its dossier.");
@@ -613,6 +672,20 @@ export function validateFactoryPackageResult(value: unknown): PackageResultValid
     const ref = cappedText(rawSource.ref, 400);
     if (!ref) return fail(`Config profile field "${field}" has an empty source ref.`);
     profileSources[field] = { kind: rawSource.kind, ref };
+    /* Placeholder wording is keyed to the research source
+       (Addition E): a website package says "the site", a
+       Facebook/LinkedIn package says "the page". A bracketed
+       placeholder string in the wrong wording is refused. */
+    if (
+      rawSource.kind === "placeholder" &&
+      typeof v === "string" &&
+      v.startsWith("[not stated") &&
+      v !== expectedPlaceholder
+    ) {
+      return fail(
+        `Config profile field "${field}" uses the wrong placeholder wording for a ${sourceKind} package ("${expectedPlaceholder}").`,
+      );
+    }
   }
 
   const itemsRaw = Array.isArray(c.items) ? c.items : [];
@@ -862,6 +935,7 @@ export function validateFactoryPackageResult(value: unknown): PackageResultValid
     takeoverSteps,
     opusReview,
     onboarding,
+    sourceKind,
   };
   if (JSON.stringify(result).length > MAX_PACKAGE_RESULT_JSON_CHARS) {
     return fail("Result is too large to store.");
@@ -884,7 +958,75 @@ export interface PackageRowShape {
   unlockSource: string | null;
 }
 
-export type PackageStage = "queued" | "working" | "done" | "failed";
+/**
+ * Real progress (Addition F, Dave, 2026-12-04): the executor
+ * reports its phase through the handoff progress door as it works
+ * — researching → configuring → reviewing → rendering — and the
+ * row's status carries the phase, so the page's waiting bar runs
+ * on the ACTUAL phase, never a fake timer. Legacy statuses stay
+ * readable: "claimed" (and any stray "working") map to researching.
+ */
+export const PROGRESS_PHASES = ["researching", "configuring", "reviewing", "rendering"] as const;
+export type ProgressPhase = (typeof PROGRESS_PHASES)[number];
+
+export type PackageStage = "queued" | ProgressPhase | "done" | "failed";
+
+export function stageForStatus(status: string): PackageStage {
+  if (status === "completed") return "done";
+  if (status === "failed") return "failed";
+  if (status === "pending") return "queued";
+  if ((PROGRESS_PHASES as readonly string[]).includes(status)) return status as ProgressPhase;
+  return "researching"; // claimed / legacy "working"
+}
+
+const PHASE_ORDER: Record<string, number> = {
+  pending: 0,
+  claimed: 1,
+  working: 1,
+  researching: 1,
+  configuring: 2,
+  reviewing: 3,
+  rendering: 4,
+  completed: 5,
+  failed: 5,
+};
+
+export function isProgressPhase(value: unknown): value is ProgressPhase {
+  return typeof value === "string" && (PROGRESS_PHASES as readonly string[]).includes(value);
+}
+
+export type ProgressPlan =
+  | { finished: true }
+  | { finished: false; alreadyDone: boolean; phase: ProgressPhase };
+
+/**
+ * The progress door's pure decision: phases only ever move
+ * forward. Reporting the current or an earlier phase is a no-op
+ * (alreadyDone, carrying the effective current phase); a finished
+ * row (completed/failed) refuses further progress.
+ */
+export function planProgressChange(currentStatus: string, phase: ProgressPhase): ProgressPlan {
+  if (currentStatus === "completed" || currentStatus === "failed") return { finished: true };
+  const currentOrder = PHASE_ORDER[currentStatus] ?? 1;
+  const targetOrder = PHASE_ORDER[phase];
+  if (targetOrder <= currentOrder) {
+    return { finished: false, alreadyDone: true, phase: stageForStatus(currentStatus) as ProgressPhase };
+  }
+  return { finished: false, alreadyDone: false, phase };
+}
+
+/** The waiting bar's bands, keyed to the real phase (Addition F):
+ *  the fill eases within the current band and jumps on a phase
+ *  change; it never runs backwards and never shows 100 before done. */
+export const PROGRESS_BANDS: Record<PackageStage, { low: number; high: number; label: string }> = {
+  queued: { low: 5, high: 5, label: "Queued — your research starts shortly…" },
+  researching: { low: 10, high: 40, label: "Researching your site…" },
+  configuring: { low: 40, high: 60, label: "Building your config…" },
+  reviewing: { low: 60, high: 80, label: "Opus is reviewing…" },
+  rendering: { low: 80, high: 95, label: "Rendering your Space preview…" },
+  done: { low: 100, high: 100, label: "Your package is ready" },
+  failed: { low: 0, high: 0, label: "The research hit a problem" },
+};
 
 /** One row of the locked config's table of contents: the field NAME
  *  and the KIND of its source — never the value (Dave, 2026-12-04:
@@ -904,6 +1046,7 @@ export interface ConfigTableOfContents {
 export interface PublicPackage {
   id: string;
   stage: PackageStage;
+  phase: PackageStage;
   status: string;
   website: string;
   createdAt: string;
@@ -918,6 +1061,8 @@ export interface PublicPackage {
   onboarding: FactoryOnboarding | null;
   onboardingToc: string[] | null;
   stack: FactoryStack | null;
+  sourceKind: PackageSourceKind;
+  sourceBadge: string;
   locked: boolean;
   unlock: { priceLabel: string; checkoutUrl: string };
   error: string | null;
@@ -1018,11 +1163,7 @@ export function planUnlockChange(
  * happens here, server-side — the locked values never leave.
  */
 export function publicPackageView(row: PackageRowShape): PublicPackage {
-  let stage: PackageStage;
-  if (row.status === "completed") stage = "done";
-  else if (row.status === "failed") stage = "failed";
-  else if (row.status === "claimed") stage = "working";
-  else stage = "queued";
+  const stage: PackageStage = stageForStatus(row.status);
 
   let result: FactoryPackageResult | null = null;
   if (row.status === "completed" && row.resultJson) {
@@ -1041,6 +1182,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     return {
       id: row.id,
       stage,
+    phase: stage,
       status: row.status,
       website: row.website,
       createdAt: row.createdAt.toISOString(),
@@ -1055,6 +1197,8 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
       onboarding: null,
       onboardingToc: null,
       stack: null,
+      sourceKind: detectSourceKind(row.website) ?? "website",
+      sourceBadge: sourceBadgeText(detectSourceKind(row.website) ?? "website"),
       locked,
       unlock,
       error: row.status === "failed" ? row.error : null,
@@ -1065,6 +1209,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     return {
       id: row.id,
       stage,
+    phase: stage,
       status: row.status,
       website: row.website,
       createdAt: row.createdAt.toISOString(),
@@ -1077,6 +1222,8 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
       takeoverSteps: [...LOCKED_TAKEOVER_STEPS],
       /* the review's effect layer rides above the lock; its full
          findings + suggestions stay behind it */
+      sourceKind: result.sourceKind,
+      sourceBadge: sourceBadgeText(result.sourceKind),
       opusReview: opusReviewView(result.opusReview, true),
       onboarding: null,
       onboardingToc: result.onboarding ? result.onboarding.steps.map((s) => s.title) : null,
@@ -1090,6 +1237,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
   return {
     id: row.id,
     stage,
+    phase: stage,
     status: row.status,
     website: row.website,
     createdAt: row.createdAt.toISOString(),
@@ -1100,6 +1248,8 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     configToc: null,
     spacePreview: result.spacePreview,
     takeoverSteps: result.takeoverSteps,
+    sourceKind: result.sourceKind,
+    sourceBadge: sourceBadgeText(result.sourceKind),
     opusReview: opusReviewView(result.opusReview, false),
     onboarding: result.onboarding,
     onboardingToc: null,

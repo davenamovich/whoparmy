@@ -193,6 +193,7 @@ const PUBLIC_API_PREFIXES = [
   "/api/factory/handoff/complete",
   "/api/factory/handoff/fail",
   "/api/factory/handoff/unlock",
+  "/api/factory/handoff/progress",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the
