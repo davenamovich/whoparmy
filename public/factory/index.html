@@ -346,6 +346,7 @@ footer{border-top:1px solid var(--border);padding:40px 0}
               <li><span class="f-name">Wholesale tokens</span><span class="f-val">Your own keys, the wholesale route — not retail list prices</span></li>
               <li><span class="f-name">Plunder &amp; Riffle engine</span><span class="f-val">Wired in — every creative from the engine</span></li>
               <li><span class="f-name">Muse Mail + Meta lanes</span><span class="f-val">Connected through onboarding, on your accounts</span></li>
+              <li><span class="f-name">Telegram bot</span><span class="f-val">Tied to your Space — send it a quote, a photo, or today’s special and it lands in your Space; drafts and replies come back to your phone. Nothing sends without your approval.</span></li>
               <li><span class="f-name">Complimentary: Thank You Engine Space</span><span class="f-val">Bundled in — installed during onboarding as your first working Space</span></li>
             </ul>
             <div class="toc-h">Inside the package — profile (18 fields, each sourced)</div>
@@ -410,6 +411,16 @@ crew: [ •••••••••••• ]</pre></div>
             <p>What your Muse works with, unlocked with this package.</p>
             <ul class="fact-list" id="stack-list"></ul>
             <p id="stack-comp" style="margin-top:14px"></p>
+          </div>
+          <div class="pkg-card" id="pkg-telegram-full" style="margin-top:24px" hidden>
+            <h3>6 · Your Telegram bot</h3>
+            <p id="telegram-role"></p>
+            <div class="toc-h">Send it — it lands in your Space</div>
+            <ul class="fact-list" id="telegram-intake"></ul>
+            <div class="toc-h">It sends back</div>
+            <ul class="fact-list" id="telegram-notifications"></ul>
+            <p id="telegram-bind" style="margin-top:14px"></p>
+            <p style="margin-top:10px">The binding is a build step in your onboarding: your Space ships with a bind card that names the house bot, you message it with the one-time code, and that chat is tied to your Space. The bot is a front door, never a sender — approvals in your Space still gate every send.</p>
           </div>
         </div>
       </div>
@@ -898,12 +909,14 @@ crew: [ •••••••••••• ]</pre></div>
     if (locked) {
       el("pkg-onboarding-full").hidden = true;
       el("pkg-stack-full").hidden = true;
+      el("pkg-telegram-full").hidden = true;
       renderLocked(pkg);
     } else {
       el("config-yaml").textContent = pkg.configYaml || "";
       fillSteps(el("takeover-steps"), pkg.takeoverSteps || []);
       renderOnboarding(pkg);
       renderStack(pkg);
+      renderTelegram(pkg);
     }
 
     renderPreview(pkg);
@@ -1041,6 +1054,29 @@ crew: [ •••••••••••• ]</pre></div>
     el("stack-comp").textContent = stack.complimentarySpace
       ? "Complimentary Space — " + stack.complimentarySpace.name + ": " + stack.complimentarySpace.note
       : "";
+  }
+
+  /* ── your Telegram bot (unlocked delivery) ──────────────── */
+  function renderTelegram(pkg){
+    var card = el("pkg-telegram-full");
+    var tg = pkg.telegram;
+    if (!tg || !tg.intake || !tg.notifications) { card.hidden = true; return; }
+    card.hidden = false;
+    el("telegram-role").textContent = tg.botRole || "";
+    function fillList(listEl, entries){
+      listEl.innerHTML = "";
+      entries.forEach(function(entry){
+        var li = document.createElement("li");
+        var n = document.createElement("span");
+        n.className = "f-name";
+        n.textContent = entry;
+        li.appendChild(n);
+        listEl.appendChild(li);
+      });
+    }
+    fillList(el("telegram-intake"), tg.intake);
+    fillList(el("telegram-notifications"), tg.notifications);
+    el("telegram-bind").textContent = "Binding: " + (tg.bindMethod || "") + ".";
   }
 
   /* ── locked package panel ───────────────────────────────── */

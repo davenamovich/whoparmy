@@ -163,8 +163,24 @@ function validResult(): FactoryPackageResult {
         "The research points at group business: the taproom takes event-rental inquiries, and a small crew answers them between everything else. FIND GROUP CLIENTS works that pile — researched group leads with drafted outreach, approved one by one before anything sends.",
       commandLabels: ["FIND GROUP CLIENTS"],
     },
+    telegram: {
+      model: "house-bot-bind",
+      botRole:
+        "The brewery's front door on the owner's phone: what the owner sends the bot lands in the Space, and drafts and replies come back through the same chat.",
+      intake: [
+        "Forward an event-rental inquiry that landed in your texts",
+        "Send a photo of today's tap list for the daily post",
+        "Forward a regular's question you want drafted",
+      ],
+      notifications: [
+        "A follow-up draft is ready for your approval",
+        "A customer replied to an outreach thread",
+        "Your daily pack is ready in the Vault",
+      ],
+      bindMethod: "one-time code shown in the Space",
+    },
   };
-  result.onboarding = buildOnboarding(result.config);
+  result.onboarding = buildOnboarding(result.config, "website", result.telegram);
   result.opusReview = {
     model: "claude-opus-5-5",
     reviewedAt: "2026-12-04T19:50:00.000Z",
@@ -488,7 +504,7 @@ describe("onboarding (Addition B — the full delivery, unlocked only)", () => {
     const step = onboarding.steps.find((s) => /placeholder/i.test(s.title));
     assert.ok(step, "a placeholder step exists");
     for (const field of expected) assert.ok(step!.body.includes(field), `step enumerates ${field}`);
-    assert.equal(onboarding.steps.length, 11);
+    assert.equal(onboarding.steps.length, 12);
   });
 
   it("validates when the onboarding matches the config", () => {
@@ -538,12 +554,12 @@ describe("onboarding (Addition B — the full delivery, unlocked only)", () => {
     } satisfies PackageRowShape;
     const locked = publicPackageView(base);
     assert.equal(locked.onboarding, null);
-    assert.equal(locked.onboardingToc?.length, 11);
+    assert.equal(locked.onboardingToc?.length, 12);
     assert.ok(locked.onboardingToc?.some((t) => /placeholder/i.test(t)));
     assert.ok(!JSON.stringify(locked.onboardingToc).includes("bracketed placeholders in your config:"));
 
     const open = publicPackageView({ ...base, unlocked: true, unlockedAt: new Date() });
-    assert.equal(open.onboarding?.steps.length, 11);
+    assert.equal(open.onboarding?.steps.length, 12);
     assert.equal(open.onboardingToc, null);
   });
 });
@@ -715,7 +731,7 @@ describe("source kinds (Addition E — website, Facebook, or LinkedIn in)", () =
       JSON.stringify(result).split(SITE_PH).join(PAGE_PH),
     ) as FactoryPackageResult;
     swapped.sourceKind = kind;
-    swapped.onboarding = buildOnboarding(swapped.config, kind);
+    swapped.onboarding = buildOnboarding(swapped.config, kind, swapped.telegram);
     return swapped;
   }
 
@@ -974,5 +990,127 @@ describe("unlock constants", () => {
   it("carry Dave's $99 Package Unlock checkout", () => {
     assert.equal(FACTORY_PACKAGE_CHECKOUT_URL, "https://whop.com/checkout/plan_9eUMaZqz9f8lU");
     assert.equal(FACTORY_PACKAGE_PRICE_LABEL, "$99 one-time");
+  });
+});
+
+describe("the telegram block (Dave, 2026-12-04 — a bot tied to their Space, package only)", () => {
+  it("a complete package carries it and validates at the strict door", () => {
+    const r = validateFactoryPackageResult(validResult(), {
+      requireChallenge: true,
+      requireTelegram: true,
+      storedChallenge: null,
+    });
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.value.telegram?.model, "house-bot-bind");
+    assert.equal(r.value.telegram?.bindMethod, "one-time code shown in the Space");
+    assert.ok((r.value.telegram?.intake.length ?? 0) >= 1);
+    assert.ok((r.value.telegram?.notifications.length ?? 0) >= 1);
+  });
+
+  it("the complete door REQUIRES the telegram block — missing is a refusal", () => {
+    const noTg = validResult() as unknown as Record<string, unknown>;
+    delete noTg.telegram;
+    const r = validateFactoryPackageResult(noTg, { requireTelegram: true });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /telegram block/);
+  });
+
+  it("refuses an empty intake, empty notifications, a wrong model, and a wrong bind method", () => {
+    const emptyIntake = validResult();
+    emptyIntake.telegram = { ...emptyIntake.telegram!, intake: [] };
+    assert.equal(validateFactoryPackageResult(emptyIntake).ok, false);
+
+    const emptyNotes = validResult();
+    emptyNotes.telegram = { ...emptyNotes.telegram!, notifications: [] };
+    assert.equal(validateFactoryPackageResult(emptyNotes).ok, false);
+
+    const wrongModel = validResult();
+    wrongModel.telegram = { ...wrongModel.telegram!, model: "their-own-bot" };
+    assert.equal(validateFactoryPackageResult(wrongModel).ok, false);
+
+    const wrongBind = validResult();
+    wrongBind.telegram = { ...wrongBind.telegram!, bindMethod: "a link we email you" };
+    assert.equal(validateFactoryPackageResult(wrongBind).ok, false);
+
+    const noRole = validResult();
+    noRole.telegram = { ...noRole.telegram!, botRole: " " };
+    assert.equal(validateFactoryPackageResult(noRole).ok, false);
+  });
+
+  it("is optional for stored packages that predate it", () => {
+    const old = validResult();
+    old.telegram = null;
+    assert.equal(validateFactoryPackageResult(old).ok, true);
+  });
+
+  it("names no bot handle anywhere in the block — no house bot exists yet", () => {
+    const text = JSON.stringify(validResult().telegram);
+    assert.ok(!/@\w{3,}/.test(text), "no @handle");
+    assert.ok(!/t\.me\//.test(text), "no t.me link");
+    assert.ok(!/telegram\.me/.test(text), "no telegram.me link");
+  });
+
+  it("buildOnboarding puts the bind step right after Muse Mail, mirroring the block", () => {
+    const result = validResult();
+    const onboarding = buildOnboarding(result.config, "website", result.telegram);
+    assert.equal(onboarding.steps.length, 12);
+    const mailIdx = onboarding.steps.findIndex((s) => s.title === "Connect Muse Mail");
+    const tgIdx = onboarding.steps.findIndex((s) => s.title === "Bind your Telegram");
+    assert.ok(mailIdx >= 0 && tgIdx === mailIdx + 1, "bind step follows Muse Mail");
+    assert.equal(onboarding.steps[2].title, "Install your complimentary Space — Thank You Engine");
+    const body = onboarding.steps[tgIdx].body;
+    for (const item of result.telegram!.intake) {
+      assert.ok(body.includes(item), `bind step mirrors intake: ${item}`);
+    }
+    for (const item of result.telegram!.notifications) {
+      assert.ok(body.includes(item), `bind step mirrors notification: ${item}`);
+    }
+    const firstWin = onboarding.steps.find((s) => /first-win/i.test(s.title));
+    assert.ok(firstWin, "first-win step exists");
+    assert.ok(
+      firstWin!.body.includes(result.config.commands[0].label),
+      "first-win step names commands[0]",
+    );
+  });
+
+  it("the strict door refuses an onboarding that lost the bind step — or the onboarding entirely", () => {
+    const noBind = validResult();
+    noBind.onboarding = {
+      ...noBind.onboarding!,
+      steps: noBind.onboarding!.steps.filter((s) => !/telegram/i.test(s.title)),
+    };
+    const r = validateFactoryPackageResult(noBind, { requireTelegram: true });
+    assert.equal(r.ok, false);
+    if (!r.ok) assert.match(r.error, /12 steps|Telegram bind step/);
+
+    const noOnboarding = validResult();
+    noOnboarding.onboarding = null;
+    assert.equal(validateFactoryPackageResult(noOnboarding, { requireTelegram: true }).ok, false);
+  });
+
+  it("the locked view carries the delivery copy but not the lists; unlock serves them in full", () => {
+    const base = {
+      id: "row1",
+      createdAt: new Date("2026-12-04T18:00:00Z"),
+      website: "https://galvestonislandbrewing.com/",
+      status: "completed",
+      resultJson: JSON.stringify(validResult()),
+      error: null,
+      completedAt: new Date("2026-12-04T18:30:00Z"),
+      unlocked: false,
+      unlockedAt: null,
+      unlockSource: null,
+    } satisfies PackageRowShape;
+    const fixture = validResult();
+    const locked = publicPackageView(base);
+    assert.equal(locked.telegram?.botRole, fixture.telegram!.botRole);
+    assert.equal(locked.telegram?.bindMethod, "one-time code shown in the Space");
+    assert.equal(locked.telegram?.intake, null);
+    assert.equal(locked.telegram?.notifications, null);
+
+    const open = publicPackageView({ ...base, unlocked: true, unlockedAt: new Date() });
+    assert.deepEqual(open.telegram?.intake, fixture.telegram!.intake);
+    assert.deepEqual(open.telegram?.notifications, fixture.telegram!.notifications);
   });
 });

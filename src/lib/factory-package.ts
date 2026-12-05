@@ -40,6 +40,15 @@ import { timingSafeEqual } from "node:crypto";
  * block itself is never locked — it rides the preview in full,
  * because their own words are the hook.
  *
+ * Every package ALSO carries a telegram block (Dave, 2026-12-04):
+ * the spec for a Telegram bot tied to the Space the package builds
+ * — one house bot, bound per member by a one-time code shown in
+ * the Space (the house bot pattern: Bot API, one poller per token,
+ * saved offset, a keeper). The block is a BUILD SPEC the buyer's
+ * Muse implements at takeover, not a live handle: no bot username
+ * is named anywhere, because no house bot for Spaces exists yet.
+ * The complete door requires the block on every new package.
+ *
  * Honesty rules (Factory Template Fixture 3, enforced mechanically):
  *  - Every config.profile field carries a profileSources record —
  *    kind "sniper" (sourced from the business's own site by the
@@ -340,6 +349,60 @@ export interface FactoryChallenge {
   commandLabels: string[];
 }
 
+/* ─── The Telegram bot, tied to their Space (Dave, 2026-12-04) ──── */
+
+/**
+ * The Telegram tie-in every package ships: a bot bound to the
+ * member's Space, on the house pattern — ONE house bot, bound per
+ * member by a one-time code shown in the Space; a poller reads the
+ * bot's messages with a saved offset (Bot API, one poller per
+ * token) and a keeper keeps it alive. `botRole` says what the bot
+ * does for THIS business, in their terms; `intake` lists what the
+ * owner can send it that lands in their Space; `notifications`
+ * lists what the executor pushes back through it. HONESTY RULE:
+ * no bot username/handle is named — no house bot for Spaces exists
+ * yet, so this block is the build spec + bind flow the buyer's
+ * Muse implements at takeover, and all copy reads that way. The
+ * bot is a front door, never a sender: approvals in the Space
+ * still gate every send.
+ */
+export const TELEGRAM_MODEL = "house-bot-bind";
+export const TELEGRAM_BIND_METHOD = "one-time code shown in the Space";
+
+export interface FactoryTelegram {
+  model: string;
+  botRole: string;
+  intake: string[];
+  notifications: string[];
+  bindMethod: string;
+}
+
+/**
+ * What the page view serves of the telegram block. The delivery
+ * copy — the model, the per-business botRole, the bind method —
+ * rides the LOCKED preview (it is part of what the unlock buys,
+ * pitched like the rest of the stack); the full intake and
+ * notifications lists serve only on unlock.
+ */
+export interface FactoryTelegramView {
+  model: string;
+  botRole: string;
+  bindMethod: string;
+  intake: string[] | null;
+  notifications: string[] | null;
+}
+
+export function telegramView(telegram: FactoryTelegram | null, locked: boolean): FactoryTelegramView | null {
+  if (!telegram) return null;
+  return {
+    model: telegram.model,
+    botRole: telegram.botRole,
+    bindMethod: telegram.bindMethod,
+    intake: locked ? null : [...telegram.intake],
+    notifications: locked ? null : [...telegram.notifications],
+  };
+}
+
 /* ─── Opus review (Dave, 2026-12-04) ────────────────────────────── */
 
 /**
@@ -485,16 +548,28 @@ export function placeholderFieldsOf(config: FactoryConfig): ProfileField[] {
 /**
  * The per-business takeover onboarding, generated FROM the config
  * in the shape of the Factory Template kit's ONBOARDING.md. The
- * killer detail is step 6: it enumerates THIS business's actual
- * placeholder fields by name — the exact fields the owner must
- * supply because their site didn't state them. Deterministic: the
- * same config always produces the same onboarding.
+ * killer detail is the placeholder step: it enumerates THIS
+ * business's actual placeholder fields by name — the exact fields
+ * the owner must supply because their site didn't state them. The
+ * Telegram bind step (after Muse Mail) mirrors the package's
+ * telegram block when one is supplied — what the owner can send
+ * the bot, what it sends back. Deterministic: the same inputs
+ * always produce the same onboarding.
  */
-export function buildOnboarding(config: FactoryConfig, sourceKind: PackageSourceKind = "website"): FactoryOnboarding {
+export function buildOnboarding(
+  config: FactoryConfig,
+  sourceKind: PackageSourceKind = "website",
+  telegram: FactoryTelegram | null = null,
+): FactoryOnboarding {
   const name = String(config.profile.name ?? "your business");
   const placeholders = placeholderFieldsOf(config);
   const firstCommand = config.commands[0]?.label ?? "your first command";
   const sourceWord = sourceKind === "website" ? "site" : "page";
+  const telegramBody = telegram
+    ? `Your Space ships with a Telegram bind card that names the house bot. Message it and enter the one-time code shown in your Space — that chat is now tied to your Space. ` +
+      `Send it: ${telegram.intake.join("; ")}. It sends back: ${telegram.notifications.join("; ")}. ` +
+      `The bot is a front door, never a sender: what it files waits in your Space, and nothing goes out without your approval there.`
+    : `Your Space ships with a Telegram bind card that names the house bot. Message it and enter the one-time code shown in your Space — that chat is now tied to your Space, so quotes, photos, and updates you send from your phone land in the Space, and drafts and replies come back the same way. The bot is a front door, never a sender: nothing goes out without your approval in the Space.`;
   const placeholderBody = placeholders.length
     ? `Your ${sourceWord} didn't state these, so they are bracketed placeholders in your config: ${placeholders.join(", ")}. ` +
       `Clear each one with the real fact in one sitting with your Muse — until then, any output that touches a placeholder field says so instead of guessing.`
@@ -519,6 +594,10 @@ export function buildOnboarding(config: FactoryConfig, sourceKind: PackageSource
     {
       title: "Connect Muse Mail",
       body: "Connect Muse Mail so outreach your Space drafts can be sent from your own mailbox — only ever after you approve each message, word for word. Drafts wait for your yes; nothing sends itself.",
+    },
+    {
+      title: "Bind your Telegram",
+      body: telegramBody,
     },
     {
       title: "Connect your socials",
@@ -560,6 +639,9 @@ export interface FactoryPackageResult {
   /** Null only on packages stored before the challenge block
    *  existed; the complete door requires it on every new package. */
   challenge: FactoryChallenge | null;
+  /** Null only on packages stored before the telegram block
+   *  existed; the complete door requires it on every new package. */
+  telegram: FactoryTelegram | null;
 }
 
 export type PackageResultValidation =
@@ -572,14 +654,18 @@ export type PackageResultValidation =
  * the challenge block mandatory (a fresh package without one is
  * refused), and storedChallenge is the row's stored biggestChallenge
  * text — an "owner" challenge must echo it verbatim, and an
- * "inferred" one is allowed only when it is null. The page view
- * validates stored results with NO context: packages that predate
- * the block stay readable, and the structural rules (labels match
- * commands, owner ⇒ words present, inferred ⇒ no words) still hold.
+ * "inferred" one is allowed only when it is null. requireTelegram
+ * (also complete-door only) makes the telegram block mandatory AND
+ * requires the full 12-step onboarding with its Telegram bind
+ * step. The page view validates stored results with NO context:
+ * packages that predate the blocks stay readable, and the
+ * structural rules (labels match commands, owner ⇒ words present,
+ * inferred ⇒ no words) still hold.
  */
 export interface PackageResultValidationContext {
   storedChallenge?: string | null;
   requireChallenge?: boolean;
+  requireTelegram?: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -884,6 +970,46 @@ export function validateFactoryPackageResult(
     challenge = { stated, source: ch.source, builtIn, commandLabels };
   }
 
+  /* telegram — the bot tied to their Space (Dave, 2026-12-04).
+     REQUIRED on the complete door (the context's requireTelegram):
+     a package whose Space ships without its Telegram spec is
+     refused. The shape is fixed on purpose — one house bot, bound
+     by the one-time code shown in the Space — and no handle is
+     carried, because none exists yet: the block is the build spec
+     the buyer's Muse implements at takeover. Stored packages
+     that predate the block validate without it (no context). */
+  let telegram: FactoryTelegram | null = null;
+  if (root.telegram == null) {
+    if (context.requireTelegram) return fail("Result is missing its telegram block.");
+  } else {
+    if (!isRecord(root.telegram)) return fail("telegram is not an object.");
+    const t = root.telegram;
+    if (t.model !== TELEGRAM_MODEL) {
+      return fail(`telegram model must be "${TELEGRAM_MODEL}" — one house bot, bound per member.`);
+    }
+    const botRole = cappedText(t.botRole, 400);
+    if (!botRole) return fail("telegram is missing its botRole — what the bot does for this business.");
+    if (t.bindMethod !== TELEGRAM_BIND_METHOD) {
+      return fail(`telegram bindMethod must be "${TELEGRAM_BIND_METHOD}".`);
+    }
+    const readTelegramList = (raw: unknown): string[] | null => {
+      if (!Array.isArray(raw) || raw.length < 1) return null;
+      if (raw.length > 8) return null;
+      const out: string[] = [];
+      for (const entry of raw) {
+        const text = cappedText(entry, 200);
+        if (!text) return null;
+        out.push(text);
+      }
+      return out;
+    };
+    const intake = readTelegramList(t.intake);
+    if (!intake) return fail("telegram intake must name at least one thing the owner can send the bot.");
+    const notifications = readTelegramList(t.notifications);
+    if (!notifications) return fail("telegram notifications must name at least one thing the bot sends back.");
+    telegram = { model: TELEGRAM_MODEL, botRole, intake, notifications, bindMethod: TELEGRAM_BIND_METHOD };
+  }
+
   const configYaml = typeof root.configYaml === "string" ? root.configYaml : "";
   if (!configYaml.trim()) return fail("Result is missing its configYaml.");
   if (configYaml.length > 64 * 1024) return fail("configYaml is too large.");
@@ -1029,8 +1155,14 @@ export function validateFactoryPackageResult(
   /* onboarding — optional for stored packages that predate it.
      When present: steps carry title + body, placeholderFields
      must equal the config's actual placeholder fields exactly,
-     and the placeholder step must enumerate them by name. */
+     and the placeholder step must enumerate them by name. On the
+     complete door (requireTelegram) the onboarding is mandatory
+     and full-length: exactly 12 steps, the Telegram bind step
+     among them. */
   let onboarding: FactoryOnboarding | null = null;
+  if (root.onboarding == null && context.requireTelegram) {
+    return fail("Result is missing its onboarding — a complete package carries the 12-step onboarding.");
+  }
   if (root.onboarding != null) {
     if (!isRecord(root.onboarding)) return fail("onboarding is not an object.");
     const o = root.onboarding;
@@ -1043,6 +1175,14 @@ export function validateFactoryPackageResult(
       const body = cappedText(entry.body, 900);
       if (!title || !body) return fail("An onboarding step is missing its title or body.");
       steps.push({ title, body });
+    }
+    if (context.requireTelegram) {
+      if (steps.length !== 12) {
+        return fail("Onboarding must carry exactly 12 steps on a complete package — the Telegram bind step included.");
+      }
+      if (!steps.some((s) => /telegram/i.test(s.title))) {
+        return fail("Onboarding has no Telegram bind step.");
+      }
     }
     const expectedPlaceholders = placeholderFieldsOf(config);
     const declaredRaw = Array.isArray(o.placeholderFields) ? o.placeholderFields : null;
@@ -1077,6 +1217,7 @@ export function validateFactoryPackageResult(
     onboarding,
     sourceKind,
     challenge,
+    telegram,
   };
   if (JSON.stringify(result).length > MAX_PACKAGE_RESULT_JSON_CHARS) {
     return fail("Result is too large to store.");
@@ -1206,6 +1347,10 @@ export interface PublicPackage {
    *  it is the hook (their own words + what we built for it),
    *  never part of what the lock withholds. */
   challenge: FactoryChallenge | null;
+  /** The telegram block's view: delivery copy (botRole, bind
+   *  method) in both states; the full intake + notifications
+   *  lists only on unlock. Null on packages that predate it. */
+  telegram: FactoryTelegramView | null;
   sourceKind: PackageSourceKind;
   sourceBadge: string;
   locked: boolean;
@@ -1343,6 +1488,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
       onboardingToc: null,
       stack: null,
       challenge: null,
+      telegram: null,
       sourceKind: detectSourceKind(row.website) ?? "website",
       sourceBadge: sourceBadgeText(detectSourceKind(row.website) ?? "website"),
       locked,
@@ -1378,6 +1524,10 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
          visitor's own words and what we built for them are the
          hook, not part of the locked payload */
       challenge: result.challenge,
+      /* the telegram delivery copy rides the locked preview —
+         what the bot does for THIS business is part of the pitch;
+         the full intake + notifications lists unlock with it */
+      telegram: telegramView(result.telegram, true),
       locked: true,
       unlock,
       error: row.status === "failed" ? row.error : null,
@@ -1405,6 +1555,7 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     onboardingToc: null,
     stack: FACTORY_STACK,
     challenge: result.challenge,
+    telegram: telegramView(result.telegram, false),
     locked: false,
     unlock,
     error: row.status === "failed" ? row.error : null,

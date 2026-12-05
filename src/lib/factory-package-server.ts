@@ -154,10 +154,12 @@ export async function completePackageRequest(rowId: string, result: unknown): Pr
      REQUIRED here and checked against this row's stored
      biggestChallenge (an owner-stated challenge echoes the
      visitor's words verbatim; an inferred one is allowed only
-     when they stated none). */
+     when they stated none), and the telegram block is REQUIRED
+     too, with the full 12-step onboarding behind it. */
   const validated = validateFactoryPackageResult(result, {
     requireChallenge: true,
     storedChallenge: row.biggestChallenge,
+    requireTelegram: true,
   });
   if (!validated.ok) return { ok: false, reason: "bad_result", error: validated.error };
   const resultJson = JSON.stringify(validated.value);
