@@ -519,6 +519,43 @@ model GiftInvite {
   @@index([createdAt])
 }
 
+/// Joe-bot invite drafts (Dave, 2026-12-05): the PRE-MINT approval
+/// layer for bot-originated gift invites. A draft is a request, not an
+/// invite — it creates no GiftInvite, starts no 24h clock, pre-stages
+/// nothing, and sends nothing. On the operator's approval the draft
+/// mints through the exact member/operator create paths the routes
+/// use (see src/lib/invite-draft-core.ts + invite-draft-tools.ts) and
+/// flips to approved_minted with giftInviteId set. Payload fields
+/// mirror the gift-invite validators; like GiftInvite there is
+/// deliberately NO column for a raw key value (reference only).
+/// Member-lane drafts store the forced member markers in tier /
+/// tokenCap / keyName / accountLabel at mint time, not on the draft,
+/// so those columns stay null for the member lane.
+model InviteDraft {
+  id               String   @id @default(cuid())
+  requestedById    String // whoparmy User id of the paired requester (member or operator)
+  lane             String // member | operator
+  recipientName    String
+  recipientEmail   String?
+  tier             String? // operator lane only: 1m | 10m (validated by validateGiftInviteInput)
+  keyName          String? // operator lane only: Starimg sub-key NAME, reference only
+  accountLabel     String? // operator lane only: which Starimg account the sub-key lives on
+  notes            String?
+  spaceSlug        String?
+  destinationPath  String?
+  personalVideoUrl String? // rides the draft; attached at mint via the existing attach rules
+  source           String   @default("telegram-bot")
+  status           String   @default("pending_approval") // pending_approval | approved_minted | dropped | expired_unapproved
+  dropReason       String? // why an approval-time check failed / why the operator dropped it
+  giftInviteId     String? // the GiftInvite minted on approval (null until then)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([requestedById])
+  @@index([createdAt])
+}
+
 // ─── AGENT-TO-AGENT TEETH — server-tracked Day-0 onboarding (2026-12-03) ───
 // The generic agent-to-agent handoff used to end at "has an MCP
 // connection": attribution, entitlements and the Day-0 checklist lived
