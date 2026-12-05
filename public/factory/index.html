@@ -298,7 +298,7 @@ footer{border-top:1px solid var(--border);padding:40px 0}
     </div>
 
     <div id="pkg-result" hidden>
-      <div class="pkg-card" id="pkg-challenge" hidden style="margin-bottom:24px">
+      <div class="pkg-card" id="pkg-challenge-panel" hidden style="margin-bottom:24px">
         <h3>Built around your challenge</h3>
         <div class="quote" id="challenge-quote-wrap" hidden>
           <p id="challenge-stated"></p>
@@ -911,7 +911,7 @@ crew: [ •••••••••••• ]</pre></div>
 
   /* ── built around your challenge (rides above the lock) ── */
   function renderChallenge(pkg){
-    var card = el("pkg-challenge");
+    var card = el("pkg-challenge-panel");
     var ch = pkg.challenge;
     if (!ch) { card.hidden = true; return; }
     card.hidden = false;
