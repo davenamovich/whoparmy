@@ -141,6 +141,16 @@ const offers = [
     go: "See the Studio →",
   },
   {
+    name: "The Muse Factory",
+    href: "/factory",
+    img: "/previews/v2/factory.jpg",
+    alt: "Preview of The Muse Factory page",
+    chip: "Free preview",
+    free: true,
+    line: "Enter your website — Muse builds your Space around your biggest challenge.",
+    go: "Build my package →",
+  },
+  {
     name: "Every Space",
     href: "/spaces",
     img: "/previews/v2/kits.jpg",
@@ -296,6 +306,28 @@ export default async function HomePage() {
                 </div>
               </a>
             ))}
+          </div>
+
+          {/* ── The Muse Factory band (Dave, 2026-12-04): the
+              lead magnet gets its own band under the grid — enter
+              your website, Muse builds the Space around your
+              biggest challenge. Free preview; the package unlocks
+              when you're ready. ── */}
+          <div className={styles.closing}>
+            <h2 id="factory-heading">
+              The Muse Factory — your website in, <em>your Space out.</em>
+            </h2>
+            <p className={styles.closingCopy}>
+              Enter your website and name your biggest challenge — where the hours disappear each week. Muse
+              researches your business, fills your config, and shows you the Space it builds, built around that
+              challenge. The preview is free; the full package unlocks when you&apos;re ready.
+            </p>
+            <Link href="/factory" className={`${styles.btn} ${styles.btnLight} ${styles.btnBig}`}>
+              Build my package →
+            </Link>
+            <p className={styles.closingNote}>
+              Free preview · Nothing emailed, nothing posted — your package waits for you on the page.
+            </p>
           </div>
         </section>
 

@@ -499,6 +499,13 @@
   font-size: 13.5px;
   opacity: 0.8;
 }
+.closingCopy {
+  max-width: 640px;
+  margin: 16px auto 0;
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0.88;
+}
 .footer {
   border-top: 1px solid var(--border);
   margin-top: 64px;

@@ -577,11 +577,11 @@ export function buildOnboarding(
   const steps: OnboardingStep[] = [
     {
       title: "Save the package into your Muse workspace",
-      body: `Copy the full config (the YAML in this package) into your Muse workspace as ${name}'s Factory config. This file is the single source the build runs from — keep the original package somewhere safe as the record of what the research found.`,
+      body: `Copy the full config (the YAML in this package) into your Muse workspace as ${name}'s Muse Factory config. This file is the single source the build runs from — keep the original package somewhere safe as the record of what the research found.`,
     },
     {
       title: "Install the skills bundle",
-      body: "Install the Factory skills bundle that ships with the template (the kit's SKILLS.md list) so your Muse runs every command the same way the package specifies — research, creatives through the engine, outreach drafts, and the approval gates.",
+      body: "Install the Muse Factory skills bundle that ships with the template (the kit's SKILLS.md list) so your Muse runs every command the same way the package specifies — research, creatives through the engine, outreach drafts, and the approval gates.",
     },
     {
       title: "Install your complimentary Space — Thank You Engine",
