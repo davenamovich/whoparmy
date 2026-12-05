@@ -131,6 +131,16 @@ describe("composeEnginePrompt v3", () => {
     assert.match(p, /BotFather/);
   });
 
+  it("defers Giphy by design — no account creation in setup (Dave, 2026-12-05)", () => {
+    const p = composeEnginePrompt({ ...base, link: null });
+    const giphy = p.slice(p.indexOf("### 3. Giphy"), p.indexOf("### 4. Your own agent (Agent37)"));
+    assert.match(giphy, /house Giphy key and the shared meme library/);
+    assert.match(giphy, /Deferred — house key\/library covers you/);
+    assert.match(giphy, /graduation step, offered only if the house Giphy key ever hits its limit/);
+    assert.doesNotMatch(giphy, /Open developers\.giphy\.com in my browser|drive the dashboard steps/);
+    assert.match(giphy, /do NOT create a Giphy account/);
+  });
+
   it("keeps Muse Mail and Gmail in Step 0 and explains LLM key choices plus existing keys", () => {
     const p = composeEnginePrompt({ ...base, link: null });
     assert.match(p, /Muse Mail FIRST/);
@@ -283,7 +293,8 @@ describe("composeEnginePrompt v3", () => {
     assert.match(step0, /Decide my email with me FIRST, before you create any account anywhere/);
     assert.match(step0, /Muse Mail setup card/);
     assert.match(step0, /confirm the address once, then use it throughout/);
-    assert.match(step0, /my LLM provider, Giphy, Agent37, Fish Audio, and DH Media \/ my offers/);
+    assert.match(step0, /my LLM provider, Agent37, Fish Audio, and DH Media \/ my offers/);
+    assert.equal(step0.includes("Giphy"), false, "Giphy is not an account this setup creates (Dave, 2026-12-05)");
     const intro = p.slice(p.indexOf("## Step 4 — I set up your five keys with you"), p.indexOf("### 1. Your links"));
     assert.match(intro, /Create every account below with the email I chose in Step 0/);
     assert.match(intro, /that same email for every account in this setup/);
