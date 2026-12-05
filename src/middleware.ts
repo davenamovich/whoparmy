@@ -182,13 +182,17 @@ const PUBLIC_API_PREFIXES = [
   "/api/factory/package",
   // Factory Package handoff (2026-12-04): POST
   // /api/factory/handoff/claim + /complete + /fail are the
-  // factory-package executor's doors into the package queue —
-  // secret-gated inside the handlers (CLOSING_FRAME_HANDOFF_SECRET,
-  // timingSafeEqual), same class as the food-truck handoff above.
-  // Without the secret they serve nothing.
+  // factory-package executor's doors into the package queue, and
+  // /unlock is the operator-side purchase-unlock toggle (Dave,
+  // 2026-12-04 — the package previews free, buying unlocks it) —
+  // all secret-gated inside the handlers
+  // (CLOSING_FRAME_HANDOFF_SECRET, timingSafeEqual), same class as
+  // the food-truck handoff above. Without the secret they serve
+  // nothing.
   "/api/factory/handoff/claim",
   "/api/factory/handoff/complete",
   "/api/factory/handoff/fail",
+  "/api/factory/handoff/unlock",
   "/api/showcase",
   // Whop Army 2.0 public agent profiles (Slice 2, 2026-11-21):
   // read-only directory/profile JSON. Handlers serve ONLY agents the

@@ -64,6 +64,12 @@ const ADDITIVE_COLUMNS: { table: string; column: string; ddl: string }[] = [
   { table: "ClosingFrameCreation", column: "renderEmailError", ddl: '"renderEmailError" TEXT' },
   { table: "ClosingFrameCreation", column: "renderEmailAttempts", ddl: '"renderEmailAttempts" INTEGER DEFAULT 0' },
   { table: "ClosingFrameCreation", column: "renderEmailClaimedAt", ddl: '"renderEmailClaimedAt" DATETIME' },
+  // Factory Package purchase lock (Dave, 2026-12-04): a completed
+  // package serves only its preview until an operator unlocks it
+  // after a verified purchase (handoff unlock door). The table
+  // shipped earlier the same day, so the flag + stamp are additive.
+  { table: "FactoryPackageRequest", column: "unlocked", ddl: '"unlocked" BOOLEAN NOT NULL DEFAULT false' },
+  { table: "FactoryPackageRequest", column: "unlockedAt", ddl: '"unlockedAt" DATETIME' },
 ];
 
 const db = new Database(path, { create: true });

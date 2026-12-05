@@ -115,6 +115,12 @@ a{-webkit-tap-highlight-color:transparent}
 .config-box{background:var(--green-deep);color:#e9e6da;border-radius:12px;padding:18px;margin-top:14px;overflow-x:auto}
 .config-box pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;white-space:pre}
 .config-actions{display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+/* locked package (preview free, buying unlocks) */
+.locked-box pre{filter:blur(4px);opacity:.5;user-select:none;pointer-events:none}
+.toc-h{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);margin:16px 0 4px}
+.unlock-panel{margin-top:18px;border-top:1px solid var(--border);padding-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.unlock-price{font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--green)}
+.unlock-launch{color:var(--muted);font-size:13.5px;line-height:1.6}
 .link-btn{background:none;border:none;color:var(--green);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 .link-btn:disabled{opacity:.4;cursor:default}
 .step-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;counter-reset:tstep}
@@ -268,7 +274,66 @@ footer{border-top:1px solid var(--border);padding:40px 0}
           <p id="dossier-notes" style="margin-top:14px"></p>
         </div>
         <div>
-          <div class="pkg-card">
+          <!-- opus-review-slot -->
+          <div class="pkg-card" id="pkg-review" hidden>
+            <h3>Opus review</h3>
+            <p id="review-meta"></p>
+            <p style="margin-top:10px"><span class="unlock-price" id="review-score"></span></p>
+            <p id="review-summary" style="margin-top:8px"></p>
+            <p style="margin-top:10px"><strong>Top improvement:</strong> <span id="review-top"></span></p>
+            <p id="review-locked-note" style="margin-top:10px">The full findings and suggestions are part of the package — they unlock with it. The review only comments, flags, and suggests; it never changes a sourced fact.</p>
+            <div id="review-full" hidden>
+              <div class="toc-h">Findings</div>
+              <ul class="fact-list" id="review-findings"></ul>
+              <div class="toc-h">Suggestions — review suggestions; your sourced facts are unchanged</div>
+              <ul class="fact-list" id="review-suggestions"></ul>
+            </div>
+          </div>
+          <div class="pkg-card" id="pkg-locked" hidden>
+            <h3>2 · Your Factory config — locked</h3>
+            <p>Your preview is the real research — the dossier and the Space walkthrough are yours to keep. Unlocking buys the stack, not just a file: the full build-ready package (every config value with its source, every item with its price, the YAML prompt your Muse consumes), the complete Opus review, your full onboarding, and the working stack below — plus a complimentary Space. One unlock, one price, one time.</p>
+            <div class="toc-h">Your stack — included on unlock</div>
+            <ul class="fact-list">
+              <li><span class="f-name">Opus</span><span class="f-val">Review + heavy reasoning</span></li>
+              <li><span class="f-name">Fable</span><span class="f-val">In the same model stack</span></li>
+              <li><span class="f-name">Codex</span><span class="f-val">Builds, alongside your Muse</span></li>
+              <li><span class="f-name">Wholesale tokens</span><span class="f-val">Your own keys, the wholesale route — not retail list prices</span></li>
+              <li><span class="f-name">Plunder &amp; Riffle engine</span><span class="f-val">Wired in — every creative from the engine</span></li>
+              <li><span class="f-name">Muse Mail + Meta lanes</span><span class="f-val">Connected through onboarding, on your accounts</span></li>
+              <li><span class="f-name">Complimentary: Thank You Engine Space</span><span class="f-val">Bundled in — installed during onboarding as your first working Space</span></li>
+            </ul>
+            <div class="toc-h">Inside the package — profile (18 fields, each sourced)</div>
+            <ul class="fact-list" id="toc-fields"></ul>
+            <div class="toc-h">Your items (names — prices unlock)</div>
+            <ul class="fact-list" id="toc-items"></ul>
+            <div class="toc-h">Your commands</div>
+            <div class="chips" id="toc-commands"></div>
+            <div class="toc-h">Your crew seats</div>
+            <div class="chips" id="toc-crew"></div>
+            <div class="toc-h" id="toc-onboarding-h">Onboarding — <span id="toc-onboarding-count"></span> steps, included on unlock</div>
+            <ul class="fact-list" id="toc-onboarding"></ul>
+            <div class="config-box locked-box" style="margin-top:16px" aria-hidden="true"><pre>profile:
+  name: ••••••••••••
+  website: ••••••••••••
+  city: ••••••••••••
+  offeringText: ••••••••••••
+  priceRange: ••••••••••••
+  hours: ••••••••••••
+  locations: ••••••••••••
+  brandColors: ••••••••••••
+  # …every field, every source, every price…
+items: [ •••••••••••• ]
+commands: [ •••••••••••• ]
+crew: [ •••••••••••• ]</pre></div>
+            <p style="margin-top:10px">That frosted block is where your YAML prompt sits — the exact file your Muse pastes in to build your Space. It unlocks below.</p>
+            <ol class="step-list" id="unlock-steps"></ol>
+            <div class="unlock-panel">
+              <span class="unlock-price" id="unlock-price"></span>
+              <a class="btn" id="unlock-buy" href="#" target="_blank" rel="noopener">Unlock my package</a>
+              <p class="unlock-launch" id="unlock-launch" hidden>Checkout opens at launch — your preview stays saved to this page.</p>
+            </div>
+          </div>
+          <div class="pkg-card" id="pkg-config-full">
             <h3>2 · Your Factory config</h3>
             <p>The filled config your Space is built from — every fact carries its source, and anything your site didn’t state is a bracketed placeholder for you to clear.</p>
             <div class="config-box"><pre id="config-yaml" tabindex="0"></pre></div>
@@ -277,9 +342,20 @@ footer{border-top:1px solid var(--border);padding:40px 0}
               <span id="config-copied" style="color:var(--muted);font-size:13px" hidden>Copied.</span>
             </div>
           </div>
-          <div class="pkg-card" style="margin-top:24px">
+          <div class="pkg-card" id="pkg-takeover-full" style="margin-top:24px">
             <h3>3 · Taking it over</h3>
             <ol class="step-list" id="takeover-steps"></ol>
+          </div>
+          <div class="pkg-card" id="pkg-onboarding-full" style="margin-top:24px" hidden>
+            <h3>4 · Your onboarding</h3>
+            <p>The full takeover, generated from your config — including, in the placeholders step, the exact fields your site didn’t state, listed by name.</p>
+            <div id="onboarding-steps"></div>
+          </div>
+          <div class="pkg-card" id="pkg-stack-full" style="margin-top:24px" hidden>
+            <h3>5 · Your stack</h3>
+            <p>What your Muse works with, unlocked with this package.</p>
+            <ul class="fact-list" id="stack-list"></ul>
+            <p id="stack-comp" style="margin-top:14px"></p>
           </div>
         </div>
       </div>
@@ -454,6 +530,12 @@ footer{border-top:1px solid var(--border);padding:40px 0}
 (function(){
   "use strict";
   var KEY = "factory_pkg_token";
+  /* The package unlock — mirrors FACTORY_PACKAGE_CHECKOUT_URL /
+     FACTORY_PACKAGE_PRICE_LABEL in src/lib/factory-package.ts:
+     the preview is free; the build-ready config + YAML prompt
+     unlock only on buying. */
+  var FACTORY_PACKAGE_CHECKOUT_URL = "https://whop.com/checkout/plan_9eUMaZqz9f8lU";
+  var FACTORY_PACKAGE_PRICE_LABEL = "$99 one-time";
   var token = null;
   var pollTimer = null;
   try { token = localStorage.getItem(KEY); } catch (e) { token = null; }
@@ -617,11 +699,109 @@ footer{border-top:1px solid var(--border);padding:40px 0}
     });
 
     el("dossier-notes").textContent = d.researchNotes || "";
-    el("config-yaml").textContent = pkg.configYaml || "";
 
-    var steps = el("takeover-steps");
-    steps.innerHTML = "";
-    (pkg.takeoverSteps || []).forEach(function(s, i){
+    /* The lock: a locked package never receives its config values
+       or YAML from the server (the withholding is server-side) —
+       the page shows the table of contents + unlock panel instead.
+       An unlocked package gets the full config card + real steps. */
+    var locked = pkg.locked !== false;
+    el("pkg-locked").hidden = !locked;
+    el("pkg-config-full").hidden = locked;
+    el("pkg-takeover-full").hidden = locked;
+    renderReview(pkg);
+    if (locked) {
+      el("pkg-onboarding-full").hidden = true;
+      el("pkg-stack-full").hidden = true;
+      renderLocked(pkg);
+    } else {
+      el("config-yaml").textContent = pkg.configYaml || "";
+      fillSteps(el("takeover-steps"), pkg.takeoverSteps || []);
+      renderOnboarding(pkg);
+      renderStack(pkg);
+    }
+
+    renderPreview(pkg);
+  }
+
+  /* ── Opus review (effect layer above the lock) ──────────── */
+  function renderReview(pkg){
+    var rv = pkg.opusReview;
+    var card = el("pkg-review");
+    if (!rv) { card.hidden = true; return; }
+    card.hidden = false;
+    el("review-meta").textContent = "Reviewed by " + rv.model + " · " +
+      rv.findingsCount + (rv.findingsCount === 1 ? " finding" : " findings");
+    el("review-score").textContent = rv.score + " / 100 build-readiness";
+    el("review-summary").textContent = rv.summary;
+    el("review-top").textContent = rv.topImprovement;
+    if (rv.findings) {
+      el("review-locked-note").hidden = true;
+      el("review-full").hidden = false;
+      var fl = el("review-findings");
+      fl.innerHTML = "";
+      rv.findings.forEach(function(f){
+        var li = document.createElement("li");
+        var left = document.createElement("span");
+        left.className = "f-name";
+        left.textContent = f.area;
+        var tag = document.createElement("span");
+        tag.className = "tag" + (f.severity !== "low" ? " warn" : "");
+        tag.textContent = f.severity;
+        left.appendChild(tag);
+        var right = document.createElement("span");
+        right.className = "f-val";
+        right.textContent = f.note;
+        li.appendChild(left); li.appendChild(right);
+        fl.appendChild(li);
+      });
+      var sl = el("review-suggestions");
+      sl.innerHTML = "";
+      (rv.suggestions || []).forEach(function(s){
+        var li = document.createElement("li");
+        var left = document.createElement("span");
+        left.className = "f-name";
+        left.textContent = s.area;
+        var right = document.createElement("span");
+        right.className = "f-val";
+        right.textContent = s.suggestion;
+        li.appendChild(left); li.appendChild(right);
+        sl.appendChild(li);
+      });
+    } else {
+      el("review-locked-note").hidden = false;
+      el("review-full").hidden = true;
+    }
+  }
+
+  /* ── full onboarding (unlocked delivery) ────────────────── */
+  function renderOnboarding(pkg){
+    var card = el("pkg-onboarding-full");
+    var ob = pkg.onboarding;
+    if (!ob) { card.hidden = true; return; }
+    card.hidden = false;
+    var wrap = el("onboarding-steps");
+    wrap.innerHTML = "";
+    var ol = document.createElement("ol");
+    ol.className = "step-list";
+    (ob.steps || []).forEach(function(s, i){
+      var li = document.createElement("li");
+      var n = document.createElement("span");
+      n.className = "n";
+      n.textContent = (i + 1) + ".";
+      var body = document.createElement("span");
+      var strong = document.createElement("strong");
+      strong.textContent = s.title + " — ";
+      body.appendChild(strong);
+      body.appendChild(document.createTextNode(s.body));
+      li.appendChild(n); li.appendChild(body);
+      ol.appendChild(li);
+    });
+    wrap.appendChild(ol);
+  }
+
+  function fillSteps(listEl, steps){
+    listEl.innerHTML = "";
+    steps.forEach(function(s, i){
       var li = document.createElement("li");
       var n = document.createElement("span");
       n.className = "n";
@@ -629,10 +809,116 @@ footer{border-top:1px solid var(--border);padding:40px 0}
       var body = document.createElement("span");
       body.textContent = s;
       li.appendChild(n); li.appendChild(body);
-      steps.appendChild(li);
+      listEl.appendChild(li);
+    });
+  }
+
+  /* ── your stack (unlocked delivery) ─────────────────────── */
+  function renderStack(pkg){
+    var card = el("pkg-stack-full");
+    var stack = pkg.stack;
+    if (!stack) { card.hidden = true; return; }
+    card.hidden = false;
+    var list = el("stack-list");
+    list.innerHTML = "";
+    (stack.benefits || []).forEach(function(b){
+      var li = document.createElement("li");
+      var left = document.createElement("span");
+      left.className = "f-name";
+      left.textContent = b.title;
+      var right = document.createElement("span");
+      right.className = "f-val";
+      right.textContent = b.body;
+      li.appendChild(left); li.appendChild(right);
+      list.appendChild(li);
+    });
+    el("stack-comp").textContent = stack.complimentarySpace
+      ? "Complimentary Space — " + stack.complimentarySpace.name + ": " + stack.complimentarySpace.note
+      : "";
+  }
+
+  /* ── locked package panel ───────────────────────────────── */
+  function renderLocked(pkg){
+    var toc = pkg.configToc || { profileFields: [], items: [], commands: [], crew: [] };
+
+    var fields = el("toc-fields");
+    fields.innerHTML = "";
+    (toc.profileFields || []).forEach(function(f){
+      var li = document.createElement("li");
+      var left = document.createElement("span");
+      left.className = "f-name";
+      left.textContent = f.field;
+      var tag = document.createElement("span");
+      tag.className = "tag" + (f.sourceKind === "placeholder" ? " warn" : "");
+      tag.textContent = f.sourceKind === "sniper" ? "researched" : f.sourceKind;
+      left.appendChild(tag);
+      li.appendChild(left);
+      fields.appendChild(li);
     });
 
-    renderPreview(pkg);
+    var items = el("toc-items");
+    items.innerHTML = "";
+    (toc.items || []).forEach(function(item){
+      var li = document.createElement("li");
+      var n = document.createElement("span");
+      n.className = "f-name";
+      n.textContent = item.name;
+      li.appendChild(n);
+      items.appendChild(li);
+    });
+
+    var cmds = el("toc-commands");
+    cmds.innerHTML = "";
+    (toc.commands || []).forEach(function(label){
+      var s = document.createElement("span");
+      s.textContent = label;
+      cmds.appendChild(s);
+    });
+
+    var crew = el("toc-crew");
+    crew.innerHTML = "";
+    (toc.crew || []).forEach(function(seat){
+      var s = document.createElement("span");
+      s.textContent = seat;
+      crew.appendChild(s);
+    });
+
+    /* onboarding table of contents — step titles only */
+    var tocTitles = pkg.onboardingToc || [];
+    el("toc-onboarding-h").hidden = tocTitles.length === 0;
+    el("toc-onboarding-count").textContent = tocTitles.length;
+    var tocList = el("toc-onboarding");
+    tocList.innerHTML = "";
+    tocList.hidden = tocTitles.length === 0;
+    tocTitles.forEach(function(title){
+      var li = document.createElement("li");
+      var n = document.createElement("span");
+      n.className = "f-name";
+      n.textContent = title;
+      li.appendChild(n);
+      tocList.appendChild(li);
+    });
+
+    fillSteps(el("unlock-steps"), pkg.takeoverSteps || []);
+
+    /* The buy wiring (the /foodtruck #ft-buy lesson): the href is
+       actually set from the checkout constant when one exists;
+       with no checkout configured, the panel says so honestly. */
+    var url = (pkg.unlock && pkg.unlock.checkoutUrl) || FACTORY_PACKAGE_CHECKOUT_URL;
+    var label = (pkg.unlock && pkg.unlock.priceLabel) || FACTORY_PACKAGE_PRICE_LABEL;
+    var buy = el("unlock-buy");
+    if (url) {
+      buy.setAttribute("href", url);
+      buy.hidden = false;
+      el("unlock-price").textContent = label || "";
+      el("unlock-price").hidden = !label;
+      el("unlock-launch").hidden = true;
+    } else {
+      buy.hidden = true;
+      buy.removeAttribute("href");
+      el("unlock-price").hidden = true;
+      el("unlock-launch").hidden = false;
+    }
   }
 
   el("config-copy").addEventListener("click", function(){

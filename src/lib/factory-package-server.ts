@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import {
   MAX_PACKAGE_RESULT_JSON_CHARS,
   PACKAGE_CLAIM_LEASE_MS,
+  planUnlockChange,
   validateFactoryPackageResult,
   type NormalizedFactoryPackageInput,
 } from "@/lib/factory-package";
@@ -34,6 +35,11 @@ import {
  *     row "failed" with the reason stored, where the page shows it
  *     honestly. A failed row is never silently dropped or re-queued.
  *
+ *   setPackageUnlocked(rowId, unlocked) — the purchase lock: a
+ *     completed package serves only its preview until this flag is
+ *     set (by the operator, after a verified purchase, through the
+ *     handoff unlock door). Idempotent both ways.
+ *
  * Reads for the page go through findPackageByToken: the per-request
  * token issued at submit is the only key — no token, no row. The
  * package is viewed on the page by token and never emailed.
@@ -61,6 +67,8 @@ const VIEW_SELECT = {
   resultJson: true,
   error: true,
   completedAt: true,
+  unlocked: true,
+  unlockedAt: true,
 } as const;
 
 export async function findPackageByToken(token: string) {
@@ -141,6 +149,35 @@ export async function completePackageRequest(rowId: string, result: unknown): Pr
   });
   if (updated.count !== 1) return { ok: true, alreadyDone: true, status: "completed" };
   return { ok: true, alreadyDone: false, status: "completed" };
+}
+
+export type SetPackageUnlockedResult =
+  | { ok: true; alreadyDone: boolean; unlocked: boolean }
+  | { ok: false; reason: "not_found" };
+
+/**
+ * The operator-side unlock toggle (Dave, 2026-12-04): after a
+ * verified purchase, the executor/admin sets the row's unlocked
+ * flag through the secret-gated handoff door, and the status view
+ * starts serving the full package. Idempotent both ways — setting
+ * the flag to the value it already carries reports alreadyDone and
+ * changes nothing (unlockedAt is stamped on unlock, cleared on
+ * re-lock). There is deliberately NO visitor-facing unlock path:
+ * the flag moves only through the handoff door.
+ */
+export async function setPackageUnlocked(rowId: string, unlocked: boolean): Promise<SetPackageUnlockedResult> {
+  const row = await db.factoryPackageRequest.findUnique({
+    where: { id: rowId },
+    select: { id: true, unlocked: true },
+  });
+  if (!row) return { ok: false, reason: "not_found" };
+  const plan = planUnlockChange(row.unlocked, unlocked);
+  if (plan.alreadyDone) return { ok: true, alreadyDone: true, unlocked: plan.unlocked };
+  await db.factoryPackageRequest.update({
+    where: { id: rowId },
+    data: { unlocked: plan.unlocked, unlockedAt: plan.stampUnlockedAt ? new Date() : null },
+  });
+  return { ok: true, alreadyDone: false, unlocked: plan.unlocked };
 }
 
 export type FailPackageResult =

@@ -774,6 +774,8 @@ model FactoryPackageRequest {
   claimedAt             DateTime? // executor lease stamp
   createdAt             DateTime  @default(now())
   completedAt           DateTime?
+  unlocked              Boolean   @default(false) // purchase lock (Dave, 2026-12-04): preview serves until an operator unlocks after a verified purchase
+  unlockedAt            DateTime? // stamped on unlock, cleared on re-lock
 
   @@index([status])
   @@index([createdAt])

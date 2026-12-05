@@ -20,6 +20,13 @@
  * polls by the row's per-request token — issued exactly once, at
  * submit. The package is viewed on the page by token, never emailed.
  *
+ * The package is LOCKED until bought (Dave, 2026-12-04): the page
+ * view (publicPackageView) serves a preview — dossier surface,
+ * replica, config table of contents — and withholds the config
+ * values and the YAML prompt server-side until the row's unlocked
+ * flag is set through the handoff unlock door after a verified
+ * purchase.
+ *
  * Honesty rules (Factory Template Fixture 3, enforced mechanically):
  *  - Every config.profile field carries a profileSources record —
  *    kind "sniper" (sourced from the business's own site by the
@@ -35,6 +42,29 @@
 
 /** A claimed package row becomes claimable again once its lease is this old. */
 export const PACKAGE_CLAIM_LEASE_MS = 30 * 60 * 1000;
+
+/**
+ * The package unlock (Dave, 2026-12-04): the preview is free — the
+ * dossier summary, headline facts, and the replica — but the
+ * build-ready config + YAML prompt unlock ONLY on buying. The
+ * checkout is the "Package Unlock" plan on the Whop product
+ * "Muse Factory Package". Mirrored by the twin constants in
+ * public/factory/index.html.
+ */
+export const FACTORY_PACKAGE_CHECKOUT_URL = "https://whop.com/checkout/plan_9eUMaZqz9f8lU";
+export const FACTORY_PACKAGE_PRICE_LABEL = "$99 one-time";
+
+/**
+ * The takeover steps a LOCKED package serves instead of the real
+ * ones: what buying unlocks and how takeover works after unlock —
+ * generic on purpose, they carry none of the package's contents.
+ */
+export const LOCKED_TAKEOVER_STEPS: string[] = [
+  "Unlock the package — one purchase releases the full build-ready config, the YAML prompt your Muse consumes, and your real takeover steps, right here on this page.",
+  "Hand the unlocked package to your Muse — the config is the complete input for the build: every fact with its source, every item with its price.",
+  "Your Muse builds your Space from the config and walks you through clearing the bracketed placeholders in one sitting.",
+  "Your crew of one-tap commands starts running your marketing with you.",
+];
 
 /** The complete door refuses result payloads above this size. */
 export const MAX_PACKAGE_RESULT_JSON_CHARS = 256 * 1024;
@@ -209,12 +239,221 @@ export interface SpacePreview {
   localFacts: { label: string; value: string; source: string }[];
 }
 
+/* ─── Opus review (Dave, 2026-12-04) ────────────────────────────── */
+
+/**
+ * The Opus review: after the Sniper research builds the package,
+ * an Opus pass over dossier+config scores build-readiness and
+ * flags weaknesses. HARD RULE: the review can only comment, flag,
+ * score, and suggest — it can NEVER alter a sourced fact. It is
+ * stored ALONGSIDE the config, never inside it; the config is
+ * byte-identical with or without the review. A package never
+ * blocks on its review: a failed review completes with
+ * opusReview null and a note in the dossier's researchNotes.
+ */
+export interface OpusReviewFinding {
+  severity: "high" | "medium" | "low";
+  area: string;
+  note: string;
+}
+
+export interface OpusReviewSuggestion {
+  area: string;
+  suggestion: string;
+}
+
+export interface OpusReview {
+  model: string;
+  reviewedAt: string;
+  score: number;
+  summary: string;
+  findings: OpusReviewFinding[];
+  suggestions: OpusReviewSuggestion[];
+  topImprovement: string;
+}
+
+/**
+ * What the page view serves of the review. The score, summary,
+ * top improvement, and findings COUNT are the for-effect layer —
+ * visible above the lock. The full findings + suggestions lists
+ * are null while locked and served only on unlock.
+ */
+export interface OpusReviewView {
+  model: string;
+  reviewedAt: string;
+  score: number;
+  summary: string;
+  topImprovement: string;
+  findingsCount: number;
+  findings: OpusReviewFinding[] | null;
+  suggestions: OpusReviewSuggestion[] | null;
+}
+
+export function opusReviewView(review: OpusReview | null, locked: boolean): OpusReviewView | null {
+  if (!review) return null;
+  return {
+    model: review.model,
+    reviewedAt: review.reviewedAt,
+    score: review.score,
+    summary: review.summary,
+    topImprovement: review.topImprovement,
+    findingsCount: review.findings.length,
+    findings: locked ? null : review.findings,
+    suggestions: locked ? null : review.suggestions,
+  };
+}
+
+/* ─── The stack (Addition C, Dave, 2026-12-04) ──────────────────── */
+
+/**
+ * The stack the unlock buys into — static delivery copy, attached
+ * to the UNLOCKED view (never stored per-package, never a fact
+ * about the visitor's business): the model/agent stack the
+ * member's Muse works with (Opus, Fable, Codex), wholesale
+ * tokens through the house route on the member's own key setup,
+ * the P&R engine wired in, and the Muse Mail + Meta lanes —
+ * plus the complimentary Thank You Engine Space bundled with the
+ * package. Honesty rules: no savings percentages, no invented
+ * prices or entitlements, no claim that tokens are free —
+ * wholesale means wholesale. Access runs through the standard
+ * member onboarding / BYOK saves; nothing here invents an
+ * entitlement mechanism.
+ */
+export interface FactoryStackBenefit {
+  title: string;
+  body: string;
+}
+
+export interface FactoryStack {
+  heading: string;
+  benefits: FactoryStackBenefit[];
+  complimentarySpace: { name: string; note: string };
+}
+
+export const FACTORY_STACK: FactoryStack = {
+  heading: "Your stack",
+  benefits: [
+    {
+      title: "Opus — review + heavy reasoning",
+      body: "The review in this package, and the heavy reasoning your Muse can call on when a job needs depth.",
+    },
+    {
+      title: "Fable — in the same stack",
+      body: "Fable rides in the same model stack for fast, creative passes alongside Opus.",
+    },
+    {
+      title: "Codex — builds",
+      body: "Codex does build work alongside your Muse when a job calls for a second pair of hands.",
+    },
+    {
+      title: "Wholesale tokens",
+      body: "Your own key setup buys tokens at wholesale through the house route — not retail API list prices. Wholesale means wholesale: your keys, your accounts, your costs.",
+    },
+    {
+      title: "The Plunder & Riffle engine, wired in",
+      body: "Every creative your Space makes comes from the P&R engine through your bridge connection — the engine is the sauce; your Muse runs it.",
+    },
+    {
+      title: "Muse Mail + Meta lanes",
+      body: "Muse Mail and the direct Facebook/Instagram lanes connect through onboarding — outreach and posts run on your own accounts, with your approval on each item.",
+    },
+  ],
+  complimentarySpace: {
+    name: "Thank You Engine",
+    note: "A complimentary Space, bundled with this package: your Muse installs the Thank You Engine kit as your first working Space. Send is the free lane — thank-yous to your own customers, your first win the same day.",
+  },
+};
+
+/* ─── Onboarding (the full delivery, Dave, 2026-12-04) ──────────── */
+
+export interface OnboardingStep {
+  title: string;
+  body: string;
+}
+
+export interface FactoryOnboarding {
+  steps: OnboardingStep[];
+  placeholderFields: ProfileField[];
+}
+
+/** The config's placeholder fields, in canonical PROFILE_FIELDS order. */
+export function placeholderFieldsOf(config: FactoryConfig): ProfileField[] {
+  return PROFILE_FIELDS.filter((field) => config.profileSources[field].kind === "placeholder");
+}
+
+/**
+ * The per-business takeover onboarding, generated FROM the config
+ * in the shape of the Factory Template kit's ONBOARDING.md. The
+ * killer detail is step 6: it enumerates THIS business's actual
+ * placeholder fields by name — the exact fields the owner must
+ * supply because their site didn't state them. Deterministic: the
+ * same config always produces the same onboarding.
+ */
+export function buildOnboarding(config: FactoryConfig): FactoryOnboarding {
+  const name = String(config.profile.name ?? "your business");
+  const placeholders = placeholderFieldsOf(config);
+  const firstCommand = config.commands[0]?.label ?? "your first command";
+  const placeholderBody = placeholders.length
+    ? `Your site didn't state these, so they are bracketed placeholders in your config: ${placeholders.join(", ")}. ` +
+      `Clear each one with the real fact in one sitting with your Muse — until then, any output that touches a placeholder field says so instead of guessing.`
+    : `Good news: this config has no placeholders — every field came in sourced from your site or your own input. Nothing to clear before the build.`;
+  const steps: OnboardingStep[] = [
+    {
+      title: "Save the package into your Muse workspace",
+      body: `Copy the full config (the YAML in this package) into your Muse workspace as ${name}'s Factory config. This file is the single source the build runs from — keep the original package somewhere safe as the record of what the research found.`,
+    },
+    {
+      title: "Install the skills bundle",
+      body: "Install the Factory skills bundle that ships with the template (the kit's SKILLS.md list) so your Muse runs every command the same way the package specifies — research, creatives through the engine, outreach drafts, and the approval gates.",
+    },
+    {
+      title: "Install your complimentary Space — Thank You Engine",
+      body: "This package includes a complimentary Space: the Thank You Engine. Your Muse installs its kit as your first working Space — Send is the free lane, so your first thank-yous to your own customers can go out the same day, before your own Space is even built.",
+    },
+    {
+      title: "Connect the P&R bridge and verify",
+      body: "Connect your Muse to the Plunder & Riffle bridge and verify the connection answers before anything is built on top of it. Every creative in your Space is made by the engine through this connection — never generated inside the Space itself.",
+    },
+    {
+      title: "Connect Muse Mail",
+      body: "Connect Muse Mail so outreach your Space drafts can be sent from your own mailbox — only ever after you approve each message, word for word. Drafts wait for your yes; nothing sends itself.",
+    },
+    {
+      title: "Connect your socials",
+      body: "Connect your Facebook Page and Instagram for direct posting. TikTok, YouTube, and X stay manual lanes until a real connection exists — your Space tracks them as manual and never pretends a post went out.",
+    },
+    {
+      title: "Fill the placeholders",
+      body: placeholderBody,
+    },
+    {
+      title: "Build the Space from the config",
+      body: `Your Muse builds your Space from the config: your profile, your items, your ten commands, and your crew — the same Space you toured in the preview, now live and loaded with your facts.`,
+    },
+    {
+      title: "Run your first-win command",
+      body: `Start with ${firstCommand} — the fastest command in your grid to a visible result. One real output in your Vault on day one beats a week of setup polish.`,
+    },
+    {
+      title: "Set the executor cadence",
+      body: "Your Space queues the slow work (creatives, research, outreach drafts) and an executor drains the queues on a cadence — every 15 minutes is the house standard. Nothing slow ever runs inside a tap.",
+    },
+    {
+      title: "Keep the handover record",
+      body: "Note what was connected, what was verified live, and which placeholders remain open. The record is what lets any future session pick your Factory up exactly where you left it.",
+    },
+  ];
+  return { steps, placeholderFields: placeholders };
+}
+
 export interface FactoryPackageResult {
   dossier: FactoryDossier;
   config: FactoryConfig;
   configYaml: string;
   spacePreview: SpacePreview;
   takeoverSteps: string[];
+  opusReview: OpusReview | null;
+  onboarding: FactoryOnboarding | null;
 }
 
 export type PackageResultValidation =
@@ -528,7 +767,100 @@ export function validateFactoryPackageResult(value: unknown): PackageResultValid
     takeoverSteps.push(step);
   }
 
-  const result: FactoryPackageResult = { dossier, config, configYaml, spacePreview: preview, takeoverSteps };
+  /* opusReview — optional (a package never blocks on its review,
+     and packages stored before the review existed carry none).
+     When present it is validated on its own bounds; it is data
+     ABOUT the package and can never reach into the config. */
+  let opusReview: OpusReview | null = null;
+  if (root.opusReview != null) {
+    if (!isRecord(root.opusReview)) return fail("opusReview is not an object.");
+    const r = root.opusReview;
+    const model = cappedText(r.model, 80);
+    const reviewedAt = cappedText(r.reviewedAt, 40);
+    const summary = cappedText(r.summary, 1200);
+    const topImprovement = cappedText(r.topImprovement, 400);
+    const score = typeof r.score === "number" ? r.score : NaN;
+    if (!model) return fail("opusReview is missing its model.");
+    if (!reviewedAt) return fail("opusReview is missing its reviewedAt.");
+    if (!Number.isFinite(score) || score < 0 || score > 100) return fail("opusReview score is outside 0..100.");
+    if (!summary) return fail("opusReview summary is empty.");
+    if (!topImprovement) return fail("opusReview is missing its topImprovement.");
+    const findingsRaw = Array.isArray(r.findings) ? r.findings : [];
+    if (findingsRaw.length > 12) return fail("Too many opusReview findings (max 12).");
+    const findings: OpusReviewFinding[] = [];
+    for (const entry of findingsRaw) {
+      if (!isRecord(entry)) return fail("An opusReview finding is not an object.");
+      if (entry.severity !== "high" && entry.severity !== "medium" && entry.severity !== "low") {
+        return fail("An opusReview finding has an invalid severity.");
+      }
+      const area = cappedText(entry.area, 80);
+      const note = cappedText(entry.note, 400);
+      if (!area || !note) return fail("An opusReview finding is missing its area or note.");
+      findings.push({ severity: entry.severity, area, note });
+    }
+    const suggestionsRaw = Array.isArray(r.suggestions) ? r.suggestions : [];
+    if (suggestionsRaw.length > 12) return fail("Too many opusReview suggestions (max 12).");
+    const suggestions: OpusReviewSuggestion[] = [];
+    for (const entry of suggestionsRaw) {
+      if (!isRecord(entry)) return fail("An opusReview suggestion is not an object.");
+      const area = cappedText(entry.area, 80);
+      const suggestion = cappedText(entry.suggestion, 400);
+      if (!area || !suggestion) return fail("An opusReview suggestion is missing its area or suggestion.");
+      suggestions.push({ area, suggestion });
+    }
+    opusReview = { model, reviewedAt, score: Math.round(score), summary, findings, suggestions, topImprovement };
+  }
+
+  /* onboarding — optional for stored packages that predate it.
+     When present: steps carry title + body, placeholderFields
+     must equal the config's actual placeholder fields exactly,
+     and the placeholder step must enumerate them by name. */
+  let onboarding: FactoryOnboarding | null = null;
+  if (root.onboarding != null) {
+    if (!isRecord(root.onboarding)) return fail("onboarding is not an object.");
+    const o = root.onboarding;
+    const stepsRaw = Array.isArray(o.steps) ? o.steps : [];
+    if (stepsRaw.length < 3 || stepsRaw.length > 12) return fail("Onboarding steps must be 3..12.");
+    const steps: OnboardingStep[] = [];
+    for (const entry of stepsRaw) {
+      if (!isRecord(entry)) return fail("An onboarding step is not an object.");
+      const title = cappedText(entry.title, 120);
+      const body = cappedText(entry.body, 900);
+      if (!title || !body) return fail("An onboarding step is missing its title or body.");
+      steps.push({ title, body });
+    }
+    const expectedPlaceholders = placeholderFieldsOf(config);
+    const declaredRaw = Array.isArray(o.placeholderFields) ? o.placeholderFields : null;
+    if (!declaredRaw) return fail("onboarding is missing its placeholderFields.");
+    const declared = declaredRaw.map((f) => cappedText(f, 40));
+    if (JSON.stringify(declared) !== JSON.stringify(expectedPlaceholders)) {
+      return fail("onboarding placeholderFields do not match the config's placeholder fields.");
+    }
+    const placeholderStep = steps.find((s) => /placeholder/i.test(s.title));
+    if (!placeholderStep) return fail("Onboarding has no placeholder step.");
+    if (expectedPlaceholders.length === 0) {
+      if (!/no placeholders/i.test(placeholderStep.body)) {
+        return fail("Onboarding placeholder step must say there are no placeholders when the config has none.");
+      }
+    } else {
+      for (const field of expectedPlaceholders) {
+        if (!placeholderStep.body.includes(field)) {
+          return fail(`Onboarding placeholder step does not enumerate "${field}".`);
+        }
+      }
+    }
+    onboarding = { steps, placeholderFields: expectedPlaceholders };
+  }
+
+  const result: FactoryPackageResult = {
+    dossier,
+    config,
+    configYaml,
+    spacePreview: preview,
+    takeoverSteps,
+    opusReview,
+    onboarding,
+  };
   if (JSON.stringify(result).length > MAX_PACKAGE_RESULT_JSON_CHARS) {
     return fail("Result is too large to store.");
   }
@@ -545,9 +877,26 @@ export interface PackageRowShape {
   resultJson: string | null;
   error: string | null;
   completedAt: Date | null;
+  unlocked: boolean;
+  unlockedAt: Date | null;
 }
 
 export type PackageStage = "queued" | "working" | "done" | "failed";
+
+/** One row of the locked config's table of contents: the field NAME
+ *  and the KIND of its source — never the value (Dave, 2026-12-04:
+ *  preview free, the prompt unlocks only on buying). */
+export interface ConfigTocField {
+  field: ProfileField;
+  sourceKind: SourceKind;
+}
+
+export interface ConfigTableOfContents {
+  profileFields: ConfigTocField[];
+  items: { name: string }[];
+  commands: string[];
+  crew: string[];
+}
 
 export interface PublicPackage {
   id: string;
@@ -559,9 +908,75 @@ export interface PublicPackage {
   dossier: FactoryDossier | null;
   config: FactoryConfig | null;
   configYaml: string | null;
+  configToc: ConfigTableOfContents | null;
   spacePreview: SpacePreview | null;
   takeoverSteps: string[];
+  opusReview: OpusReviewView | null;
+  onboarding: FactoryOnboarding | null;
+  onboardingToc: string[] | null;
+  stack: FactoryStack | null;
+  locked: boolean;
+  unlock: { priceLabel: string; checkoutUrl: string };
   error: string | null;
+}
+
+/**
+ * The dossier a LOCKED package serves: the showable surface only —
+ * business name, city, trade, the summary, the rating, the services
+ * list, and competitor NAMES. The sourced fact list, review quotes,
+ * photos, and research notes stay behind the lock with the config.
+ */
+export function previewDossier(dossier: FactoryDossier): FactoryDossier {
+  return {
+    businessName: dossier.businessName,
+    website: dossier.website,
+    city: dossier.city,
+    trade: dossier.trade,
+    summary: dossier.summary,
+    services: [...dossier.services],
+    hours: null,
+    phone: null,
+    rating: dossier.rating ? { ...dossier.rating } : null,
+    reviewEvidence: [],
+    competitors: dossier.competitors.map((c) => ({ name: c.name, note: "", source: "" })),
+    photos: [],
+    facts: [],
+    researchNotes: "",
+  };
+}
+
+/**
+ * The locked config's table of contents: profile field NAMES with
+ * each field's source KIND, item names (no prices, no sources),
+ * command labels, crew seat names. Nothing here can rebuild the
+ * package — it proves the package exists and shows its shape.
+ */
+export function configTableOfContents(config: FactoryConfig): ConfigTableOfContents {
+  return {
+    profileFields: PROFILE_FIELDS.map((field) => ({
+      field,
+      sourceKind: config.profileSources[field].kind,
+    })),
+    items: config.items.map((item) => ({ name: item.name })),
+    commands: config.commands.map((command) => command.label),
+    crew: config.crew.map((seat) => seat.seat),
+  };
+}
+
+/**
+ * The unlock toggle's pure decision (the handoff unlock door is
+ * idempotent both ways): setting the flag to the value it already
+ * carries changes nothing and reports alreadyDone; unlockedAt is
+ * stamped on the lock→unlock edge and cleared on re-lock.
+ */
+export function planUnlockChange(
+  currentUnlocked: boolean,
+  targetUnlocked: boolean,
+): { alreadyDone: boolean; unlocked: boolean; stampUnlockedAt: boolean } {
+  if (currentUnlocked === targetUnlocked) {
+    return { alreadyDone: true, unlocked: currentUnlocked, stampUnlockedAt: false };
+  }
+  return { alreadyDone: false, unlocked: targetUnlocked, stampUnlockedAt: targetUnlocked };
 }
 
 /**
@@ -569,6 +984,14 @@ export interface PublicPackage {
  * the visitor's Google link bookkeeping beyond the site they gave.
  * A stored result that no longer validates reads as no result —
  * the row stays "working" rather than showing a broken package.
+ *
+ * THE LOCK (Dave, 2026-12-04): until the row is unlocked by a
+ * purchase, the view is a PREVIEW — the dossier's showable surface,
+ * the full replica preview (the replica IS the preview), a config
+ * table of contents with no values, generic unlock steps in place
+ * of the real takeover steps, and NO configYaml at all. The full
+ * package is served only when row.unlocked is true. The withholding
+ * happens here, server-side — the locked values never leave.
  */
 export function publicPackageView(row: PackageRowShape): PublicPackage {
   let stage: PackageStage;
@@ -587,6 +1010,59 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     }
   }
 
+  const locked = !row.unlocked;
+  const unlock = { priceLabel: FACTORY_PACKAGE_PRICE_LABEL, checkoutUrl: FACTORY_PACKAGE_CHECKOUT_URL };
+
+  if (!result) {
+    return {
+      id: row.id,
+      stage,
+      status: row.status,
+      website: row.website,
+      createdAt: row.createdAt.toISOString(),
+      completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+      dossier: null,
+      config: null,
+      configYaml: null,
+      configToc: null,
+      spacePreview: null,
+      takeoverSteps: [],
+      opusReview: null,
+      onboarding: null,
+      onboardingToc: null,
+      stack: null,
+      locked,
+      unlock,
+      error: row.status === "failed" ? row.error : null,
+    };
+  }
+
+  if (locked) {
+    return {
+      id: row.id,
+      stage,
+      status: row.status,
+      website: row.website,
+      createdAt: row.createdAt.toISOString(),
+      completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+      dossier: previewDossier(result.dossier),
+      config: null,
+      configYaml: null,
+      configToc: configTableOfContents(result.config),
+      spacePreview: result.spacePreview,
+      takeoverSteps: [...LOCKED_TAKEOVER_STEPS],
+      /* the review's effect layer rides above the lock; its full
+         findings + suggestions stay behind it */
+      opusReview: opusReviewView(result.opusReview, true),
+      onboarding: null,
+      onboardingToc: result.onboarding ? result.onboarding.steps.map((s) => s.title) : null,
+      stack: null,
+      locked: true,
+      unlock,
+      error: row.status === "failed" ? row.error : null,
+    };
+  }
+
   return {
     id: row.id,
     stage,
@@ -594,11 +1070,18 @@ export function publicPackageView(row: PackageRowShape): PublicPackage {
     website: row.website,
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt ? row.completedAt.toISOString() : null,
-    dossier: result?.dossier ?? null,
-    config: result?.config ?? null,
-    configYaml: result?.configYaml ?? null,
-    spacePreview: result?.spacePreview ?? null,
-    takeoverSteps: result?.takeoverSteps ?? [],
+    dossier: result.dossier,
+    config: result.config,
+    configYaml: result.configYaml,
+    configToc: null,
+    spacePreview: result.spacePreview,
+    takeoverSteps: result.takeoverSteps,
+    opusReview: opusReviewView(result.opusReview, false),
+    onboarding: result.onboarding,
+    onboardingToc: null,
+    stack: FACTORY_STACK,
+    locked: false,
+    unlock,
     error: row.status === "failed" ? row.error : null,
   };
 }
