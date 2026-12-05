@@ -116,3 +116,51 @@ export function boardTokens(assignment: readonly string[]): number {
 
 export const isSlot = (v: unknown): v is number =>
   Number.isInteger(v) && (v as number) >= 0 && (v as number) < BTCGAME_CASE_COUNT;
+
+/**
+ * ─── Prize drawing (Muse retheme, Dave 2026-12-05) ─────────────────
+ * Every finished game may enter the Space drawing once. The ladder is
+ * fixed and published on the page: the first name drawn wins a custom
+ * Space built with the winner; the next two each win one of the named
+ * store Spaces below (live $19 catalog entries, granted free via the
+ * gift-invite rails). Slugs must stay in step with SPACE_CATALOG —
+ * btcgame-logic.test.ts pins them against the catalog so a prize can
+ * never point at a Space that is not actually sold in the store.
+ */
+export const PRIZE_CUSTOM_SPACE = "custom-space";
+
+export interface PrizeSpace {
+  slug: string;
+  name: string;
+}
+
+export const PRIZE_SPACES: readonly PrizeSpace[] = [
+  { slug: "super-muse-studios", name: "Super Muse Studios" },
+  { slug: "seo-audit-stage", name: "SEO Audit Stage" },
+];
+
+export const prizeForDrawPosition = (position: number): string | null =>
+  position === 0 ? PRIZE_CUSTOM_SPACE : position >= 1 && position <= PRIZE_SPACES.length ? `space:${PRIZE_SPACES[position - 1]!.slug}` : null;
+
+/**
+ * Clean a drawing entry's two fields. The intake is deliberately the
+ * house minimum: a name and ONE contact channel (email, phone, or a
+ * social/Telegram handle) the winner can actually be reached at.
+ * Returns null for anything unusable — the route maps that to a 400,
+ * never a stored junk row.
+ */
+export function cleanPrizeEntryInput(name: unknown, contact: unknown): { name: string; contact: string } | null {
+  if (typeof name !== "string" || typeof contact !== "string") return null;
+  const cleanName = name.replace(/\s+/g, " ").trim();
+  const cleanContact = contact.replace(/\s+/g, " ").trim();
+  if (cleanName.length < 1 || cleanName.length > 80) return null;
+  if (cleanContact.length < 3 || cleanContact.length > 120) return null;
+  // A contact channel must be minimally reachable: an email shape, a
+  // phone shape, or an @handle. Anything else cannot be contacted.
+  const looksReachable =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact) ||
+    /^\+?[\d][\d\s().-]{5,}$/.test(cleanContact) ||
+    /^@[\w.]{2,}$/.test(cleanContact);
+  if (!looksReachable) return null;
+  return { name: cleanName, contact: cleanContact };
+}

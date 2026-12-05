@@ -857,6 +857,7 @@ model BtcgameSession {
   createdAt      DateTime       @default(now())
   finishedAt     DateTime?
   events         BtcgameEvent[]
+  prizeEntries   GamePrizeEntry[]
 
   @@index([createdAt])
 }
@@ -864,11 +865,34 @@ model BtcgameSession {
 model BtcgameEvent {
   id        String         @id @default(cuid())
   sessionId String
-  type      String // game_start | case_pick | reveal | offer_presented | offer_accepted | offer_declined | game_finish | claim_minted
+  type      String // game_start | case_pick | reveal | offer_presented | offer_accepted | offer_declined | game_finish | claim_minted | prize_entry
   payload   String? // JSON-encoded
   createdAt DateTime       @default(now())
   session   BtcgameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@index([sessionId])
   @@index([type])
+}
+
+// ─── Case Game prize drawing (Muse retheme, 2026-12-05) ──────────
+// One entry per FINISHED game session: the player leaves a name and one
+// contact channel, and the row is the drawing pool. Winners are drawn
+// from these rows by the operator; status/prize/drawnAt are written at
+// draw time, and fulfillment rides the gift-invite rails (Space prizes)
+// or a tracked build commitment (the custom Space top prize).
+model GamePrizeEntry {
+  id        String         @id @default(cuid())
+  game      String         @default("btcgame") // internal namespace of the /play game
+  sessionId String         @unique // one entry per finished game
+  name      String
+  contact   String // one contact channel the winner can be reached at
+  status    String         @default("entered") // entered | winner | fulfilled
+  prize     String? // custom-space | space:super-muse-studios | space:seo-audit-stage
+  drawnAt   DateTime?
+  notes     String?
+  createdAt DateTime       @default(now())
+  session   BtcgameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([createdAt])
 }

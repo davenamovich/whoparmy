@@ -7,6 +7,7 @@ import {
   boardDisplay,
   boardTokens,
   BTCGAME_CASE_COUNT,
+  cleanPrizeEntryInput,
   drawBoard,
   gensForTokens,
   isSlot,
@@ -251,6 +252,36 @@ export async function finishBtcgameSession(sessionId: string, acceptedOfferGens:
   await logEvent(session.id, "game_finish", { finalTokens, gensAwarded: gens, acceptedOfferGens });
   if (token) await logEvent(session.id, "claim_minted", { gens });
   return finishPayload(session);
+}
+
+/**
+ * Prize drawing entry (Muse retheme, 2026-12-05): one entry per
+ * FINISHED session. The row is the drawing pool — winners are drawn
+ * from these rows by the operator, and the entry is the tracked
+ * commitment the prizes are fulfilled against (gift-invite grants for
+ * the Space prizes; a build commitment for the custom Space).
+ */
+export async function enterBtcgamePrizeDrawing(sessionId: unknown, name: unknown, contact: unknown) {
+  if (typeof sessionId !== "string" || !sessionId) fail("invalid_entry");
+  const cleaned = cleanPrizeEntryInput(name, contact);
+  if (!cleaned) fail("invalid_entry");
+  const session = await readSession(sessionId as string);
+  if (!session) fail("session_not_found", 404);
+  if (session.state !== "finished") fail("game_not_finished");
+  const existing = await btcgameDb.gamePrizeEntry.findUnique({ where: { sessionId: session.id } });
+  if (existing) fail("already_entered", 409);
+  let entry: { id: string };
+  try {
+    entry = await btcgameDb.gamePrizeEntry.create({
+      data: { game: "btcgame", sessionId: session.id, name: cleaned.name, contact: cleaned.contact },
+    });
+  } catch (err) {
+    // Unique sessionId: a racing second submit is an already-entered, not a 500.
+    if ((err as { code?: string })?.code === "P2002") fail("already_entered", 409);
+    throw err;
+  }
+  await logEvent(session.id, "prize_entry", { entryId: entry.id });
+  return { entered: true as const, entryId: entry.id };
 }
 
 export async function bankBtcgameSession(sessionId: unknown) {

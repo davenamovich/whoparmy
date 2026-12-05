@@ -735,6 +735,30 @@ CREATE INDEX "BtcgameEvent_sessionId_idx" ON "BtcgameEvent"("sessionId");
 CREATE INDEX "BtcgameEvent_type_idx" ON "BtcgameEvent"("type");
 
 -- CreateTable
+CREATE TABLE "GamePrizeEntry" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "game" TEXT NOT NULL DEFAULT 'btcgame',
+    "sessionId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "contact" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'entered',
+    "prize" TEXT,
+    "drawnAt" DATETIME,
+    "notes" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "GamePrizeEntry_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "BtcgameSession" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "GamePrizeEntry_sessionId_key" ON "GamePrizeEntry"("sessionId");
+
+-- CreateIndex
+CREATE INDEX "GamePrizeEntry_status_idx" ON "GamePrizeEntry"("status");
+
+-- CreateIndex
+CREATE INDEX "GamePrizeEntry_createdAt_idx" ON "GamePrizeEntry"("createdAt");
+
+-- CreateTable
 CREATE TABLE "FoodTruckDemoRequest" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "token" TEXT NOT NULL,

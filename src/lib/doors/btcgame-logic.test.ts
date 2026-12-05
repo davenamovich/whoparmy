@@ -5,15 +5,20 @@ import {
   BOARD_TOTAL_TOKENS,
   BTCGAME_CASE_COUNT,
   OFFER_MILESTONES,
+  PRIZE_CUSTOM_SPACE,
+  PRIZE_SPACES,
   boardDisplay,
   boardTokens,
+  cleanPrizeEntryInput,
   drawBoard,
   gensForTokens,
   isSlot,
   offerAt,
   payoutTokens,
+  prizeForDrawPosition,
   tileById,
 } from "./btcgame-logic.ts";
+import { SPACE_CATALOG } from "../kit-gate.ts";
 
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
@@ -108,5 +113,45 @@ describe("BTC or No BTC slots", () => {
     assert.equal(isSlot(-1), false);
     assert.equal(isSlot(1.5), false);
     assert.equal(isSlot("3"), false);
+  });
+});
+
+describe("Case Game prize drawing", () => {
+  it("names exactly two runner-up Spaces, both live $19 catalog entries with real Whop plans", () => {
+    assert.equal(PRIZE_SPACES.length, 2);
+    for (const prize of PRIZE_SPACES) {
+      const entry = SPACE_CATALOG[prize.slug];
+      assert.ok(entry, `prize slug ${prize.slug} must exist in SPACE_CATALOG`);
+      assert.equal(entry.name, prize.name);
+      assert.equal(entry.paid, true);
+      assert.equal(entry.priceUsd, 19);
+      assert.equal(entry.requiresKey, false);
+      assert.ok(entry.whopPlanId, "prize Space must have a live Whop plan to grant against");
+      assert.ok(entry.checkoutUrl, "prize Space must have a live checkout URL");
+    }
+  });
+
+  it("maps draw positions to the published ladder: custom Space, then the two Spaces", () => {
+    assert.equal(prizeForDrawPosition(0), PRIZE_CUSTOM_SPACE);
+    assert.equal(prizeForDrawPosition(1), `space:${PRIZE_SPACES[0]!.slug}`);
+    assert.equal(prizeForDrawPosition(2), `space:${PRIZE_SPACES[1]!.slug}`);
+    assert.equal(prizeForDrawPosition(3), null);
+    assert.equal(prizeForDrawPosition(-1), null);
+  });
+
+  it("cleans entry input and refuses anything unusable or unreachable", () => {
+    assert.deepEqual(cleanPrizeEntryInput("  Ada   Lovelace ", " ada@example.com "), { name: "Ada Lovelace", contact: "ada@example.com" });
+    assert.deepEqual(cleanPrizeEntryInput("Bo", "+1 (513) 555-0100"), { name: "Bo", contact: "+1 (513) 555-0100" });
+    assert.deepEqual(cleanPrizeEntryInput("Cy", "@cybuilds"), { name: "Cy", contact: "@cybuilds" });
+    assert.equal(cleanPrizeEntryInput("", "ada@example.com"), null);
+    assert.equal(cleanPrizeEntryInput("   ", "ada@example.com"), null);
+    assert.equal(cleanPrizeEntryInput("Ada", ""), null);
+    assert.equal(cleanPrizeEntryInput("Ada", "not a contact"), null);
+    assert.equal(cleanPrizeEntryInput("Ada", "ada@nope"), null);
+    assert.equal(cleanPrizeEntryInput("Ada", "ab"), null);
+    assert.equal(cleanPrizeEntryInput(42, "ada@example.com"), null);
+    assert.equal(cleanPrizeEntryInput("Ada", null), null);
+    assert.equal(cleanPrizeEntryInput("x".repeat(81), "ada@example.com"), null);
+    assert.equal(cleanPrizeEntryInput("Ada", "a".repeat(121) + "@x.co"), null);
   });
 });
