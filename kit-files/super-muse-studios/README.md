@@ -1,11 +1,13 @@
 # Super Muse Studios — Replication Kit
 
-**Published by Plunder & Riffle (Dave Namovich).** This is a private GitHub
-repo. If you're reading this, read-only access was granted to your GitHub
-account by the seller — that's the whole delivery: no zip, no anonymous
-host, no expiring link.
+**Published by Plunder & Riffle (Dave Namovich).** This kit is delivered on
+one permanent gated page — https://www.plunderandriffle.com/kits/super-muse-studios.
+If you're reading this, the kit is on your record (invited or purchased) and
+you signed in to open it — that's the whole delivery: no zip, no anonymous
+host, no expiring link, and no other route. A here.now temp page is never a
+delivery route for this kit.
 
-**Nothing in this repo executes.** It is markdown and images only — no
+**Nothing in this kit executes.** It is markdown and images only — no
 scripts, no code, no installers. Read every file before building anything.
 `MANIFEST.md` lists every file with its sha256 so you can verify what you
 received is what was published.
@@ -73,8 +75,12 @@ way: an invite carries one Space.) The flow runs in exactly this order:
 - `README.md` — this file
 - `STEPS.md` — the recipient flow (free commercial → Whop $19 → rebuild as
   your own) + build order
-- `BUILD-PROMPT.md` — the full build prompt, verbatim from the Space's
-  Replicate panel, with the replication section updated to the git model
+- `BUILD-PROMPT.md` — the complete build prompt, verbatim from the Space's
+  'Handing this Studio to a new Muse' panel, covering every lane the Studio
+  has now (storylines, commercials, roasts, Demo Creator, Free Mosaic Film,
+  Journey Film, Creative Studio, Sitdown, Space submissions, social
+  packaging, Video Library + Stats, the production lane, and this
+  replication flow — permanent gated page only)
 - `KEYS.md` — names-only checklist for the new owner
 - `VOICE-LAB-KAGGLE.md` — a free voice for the characters: the Kaggle +
   IndexTTS-2 voice-lab setup (account, token, GPU notebook, proof line),

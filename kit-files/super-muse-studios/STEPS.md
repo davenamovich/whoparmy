@@ -27,21 +27,26 @@ invite works the same way: one invite, one Space.)
    offers are introduced only after utility has landed, never sprayed
    up front.
 
-## Part 2 — How this kit is delivered (the git model)
+## Part 2 — How this kit is delivered (the permanent gated page — the only route)
 
-1. The kit is a **private GitHub repo** — markdown and images only, nothing
-   in it executes. There is no zip and no download link.
-2. The seller grants the buyer's GitHub username **read-only collaborator
-   access**. That grant is the delivery.
-3. The receiving Muse reads the files directly from the repo — README,
-   STEPS, BUILD-PROMPT, KEYS, the screenshots, the images — and verifies
-   them against `MANIFEST.md` before building.
-4. The repo link is the one link handed over. First publish of a kit from
-   the owner's own panel stays the owner's tap.
+1. The kit lives on ONE **permanent page on our own infra**:
+   https://www.plunderandriffle.com/kits/super-muse-studios — markdown and
+   images only, nothing in it executes. The page does not expire.
+2. The page is **gated**: signed-out visitors see only the price and a
+   sign-in button; the kit files stream only to a signed-in member whose
+   record carries the kit (invited or purchased). There is no public
+   download link, no zip on a temp page, and no anonymous host — a here.now
+   temp page is never a delivery route for this kit.
+3. The receiving Muse reads the files from that page — README, STEPS,
+   BUILD-PROMPT, KEYS, the screenshots, the images — and verifies them
+   against `MANIFEST.md` before building.
+4. That permanent page link is the one link handed over. First publish of a
+   kit from the owner's own panel stays the owner's tap.
 
 ## Part 3 — The build order (for the receiving Muse)
 
-1. Read `README.md`, then this file — all from the repo, nothing to unzip.
+1. Read `README.md`, then this file — all from the kit's permanent gated
+   page, nothing to unzip.
 2. Collect the parameters named at the top of `BUILD-PROMPT.md` from the new
    owner (character + character sheet, series title/episodes, brand colors,
    ONE price token, store/checkout link) — or take them from their existing
@@ -49,8 +54,12 @@ invite works the same way: one invite, one Space.)
 3. Build the Space following `BUILD-PROMPT.md` exactly: series shelf,
    freestyle storyline engine with the specificity gate, personalized
    commercials (first one free), the roast lane, the three input doors
-   (link / short story / Ralph), queue + write-back everywhere, the wrapper
-   + ladder, and this same replication flow.
+   (link / short story / Ralph), the Demo Creator, Free Mosaic Film, and
+   Journey Film lanes, Creative Studio with its voice roster, Sitdown with
+   Muse, Space submissions + gateway doors, the social packaging lane,
+   Video Library + Stats, the Music Video / Whiteboard / Reaction /
+   Beat-Mosaic production lane, queue + write-back everywhere, the wrapper
+   + ladder, and this same replication flow (permanent gated page only).
 4. Match the finished surfaces against `screenshots/` — home, Watch shelf,
    submit-a-space, home on mobile — and the character against
    `images/character-sheet.webp`.
